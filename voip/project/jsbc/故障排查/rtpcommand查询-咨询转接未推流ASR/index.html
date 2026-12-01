@@ -1,0 +1,1421 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/2.0.0" theme-name="Stellar" theme-version="2.0.0">
+  
+  
+  <meta name="generator" content="Hexo 8.1.2">
+  <meta http-equiv="x-dns-prefetch-control" content="on">
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title data-stellar-page-meta="">VoIP 通信技术：rtpcommand查询-咨询转接未推流ASR - 小熊🐻</title>
+  <script data-stellar-script="core">
+    (function () {
+      var key = 'stellar:v2:leftbar-state';
+      var fallback = "expanded";
+      try {
+        var value = localStorage.getItem(key);
+        document.documentElement.dataset.leftbarState = value === 'collapsed' || value === 'expanded' ? value : fallback;
+      } catch (error) {
+        document.documentElement.dataset.leftbarState = fallback;
+      }
+    })();
+  </script>
+
+  <meta name="description" content="记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。" data-stellar-page-meta="">
+<meta property="og:type" content="website" data-stellar-page-meta="">
+<meta property="og:title" content="rtpcommand查询-咨询转接未推流ASR" data-stellar-page-meta="">
+<meta property="og:url" content="https://abbyz.js.org/voip/project/jsbc/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/rtpcommand%E6%9F%A5%E8%AF%A2-%E5%92%A8%E8%AF%A2%E8%BD%AC%E6%8E%A5%E6%9C%AA%E6%8E%A8%E6%B5%81ASR/" data-stellar-page-meta="">
+<meta property="og:site_name" content="小熊🐻" data-stellar-page-meta="">
+<meta property="og:description" content="记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。" data-stellar-page-meta="">
+<meta property="og:locale" content="zh_CN" data-stellar-page-meta="">
+<meta property="og:image" content="https://abbyz.js.org/voip/images/rtp-command-callid.jpg" data-stellar-page-meta="">
+<meta property="article:author" content="小周周" data-stellar-page-meta="">
+<meta name="twitter:card" content="summary" data-stellar-page-meta="">
+<meta name="twitter:image" content="https://abbyz.js.org/voip/images/rtp-command-callid.jpg" data-stellar-page-meta=""><meta name="twitter:title" content="rtpcommand查询-咨询转接未推流ASR" data-stellar-page-meta="">
+  
+  
+  <meta name="keywords" content="JSBC,RTP,故障排查" data-stellar-page-meta="">
+
+  <!-- feed -->
+  
+
+  <link rel="preload" href="/css/main.css?v=2.0.0" as="style">
+  <link rel="stylesheet" href="/css/main.css?v=2.0.0">
+  <style>:root{--text-loading:"正在加载";--text-loading-error:"加载失败，请稍后重试。"}</style>
+
+
+  
+
+  
+
+  <script type="application/ld+json" data-stellar-page-meta="">{"@context":"https://schema.org","@type":"WebPage","@id":"https://abbyz.js.org/voip/project/jsbc/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/rtpcommand%E6%9F%A5%E8%AF%A2-%E5%92%A8%E8%AF%A2%E8%BD%AC%E6%8E%A5%E6%9C%AA%E6%8E%A8%E6%B5%81ASR/","name":"rtpcommand查询-咨询转接未推流ASR","description":"记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。","url":"https://abbyz.js.org/voip/project/jsbc/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/rtpcommand%E6%9F%A5%E8%AF%A2-%E5%92%A8%E8%AF%A2%E8%BD%AC%E6%8E%A5%E6%9C%AA%E6%8E%A8%E6%B5%81ASR/","isPartOf":{"@type":"WebSite","name":"小熊🐻","url":"https://abbyz.js.org"}}</script>
+  <link rel="stylesheet" href="/custom-purple.css">
+
+  <link rel="stylesheet" href="/css/stellar-icons.css?v=7c185ad1a9a79674">
+  <link rel="preload" as="script" href="/js/stellar-icons.js?v=39c6ac17e854ffe2">
+  
+  
+</head>
+<body data-page-type="content" data-page-layout="page" data-article-style="tech"><div data-stellar-runtime-region="" id="site-cover" class="site-cover"></div><div class="site-shell" id="start" data-regions="leftbar rightbar"><div class="site-workspace">
+<aside data-stellar-runtime-region="" id="leftbar-region" class="site-region site-region--leftbar" data-region="leftbar" aria-label="Leftbar"><div class="site-region__surface ui-surface"><div class="site-region__decoration" aria-hidden="true"></div><div class="site-region__viewport"><header class="site-region__header site-region__zone site-region__zone--top">
+    <div class="widget-instance widget-instance--brand" data-widget-id="leftbar:fixed:brand" data-presentation="leftbar" data-leftbar-rail="">
+<header class="brand-header brand-header--regular"><div class="brand-navigation"><a class="brand-navigation__back cap" href="/wiki/"><span class="ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"></path></svg></span><span>所有项目</span></a></div><div class="brand-navigation-rail">
+<nav class="menu dis-select">
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight is-icon-only" href="/wiki/" title="所有项目" aria-label="所有项目">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"></path></svg></span>
+  
+  
+  
+  
+</a>
+
+  
+</div>
+
+</nav>
+</div><div class="brand-wrap"><a class="brand-title" href="/wiki/voip/"><div class="brand-name">VoIP 通信技术</div><div class="brand-tagline cap">OpenSIPS · SIP 协议 · 故障排查</div></a></div><div class="brand-search">
+
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<button class="ui-collection__item ui-interactive card-hover card-hover--spotlight search-trigger has-hover-surface" type="button" title="搜索" aria-label="搜索" data-shell-action="open-search" data-search-instance="leftbar-brand-search" data-search-domain="wiki:voip" data-search-domain-label="VoIP 通信技术" data-search-domain-blog="false">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"></path><circle cx="14" cy="11" r="4"></circle></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">搜索</span>
+      
+      
+    </span>
+  
+  <kbd class="search-shortcut" aria-hidden="true">⌘K</kbd>
+
+  
+</button>
+
+  
+</div>
+
+
+</div></header>
+</div>
+  </header>
+  <div class="site-region__body site-region__zone site-region__zone--body">
+    
+    <div class="widgets widget-stack widget-stack--leftbar widget-stack--body"><div class="widget-instance widget-instance--tree" data-widget-id="leftbar:0:tree" data-presentation="leftbar" data-leftbar-rail="">
+
+
+<widget class="widget-wrapper doc-tree-widget" data-wiki="voip">
+  
+  <div class="widget-body"><section class="widget-section"><div class="widget-header dis-select"><span class="name">SIP 协议</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/sip/osi-model-voice-protocols/" title="OSI 模型与语音协议对照">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">OSI 模型与语音协议对照</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/sip/rtp-rtcp-in-sdp/" title="SDP 中的 RTP 与 RTCP">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SDP 中的 RTP 与 RTCP</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/sip/sdp-protocol/" title="SDP 协议详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SDP 协议详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/sip/sip-components/" title="SIP 组件详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 组件详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/sip/sip-dialog-transaction/" title="SIP Dialog 与 Transaction 详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP Dialog 与 Transaction 详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/sip/sip-invite-flow/" title="INVITE 请求与响应流程">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">I</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">INVITE 请求与响应流程</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/sip/sip-messages/" title="SIP 消息类型详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 消息类型详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/sip/sip-response-codes/" title="SIP 响应码详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 响应码详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/sip/webrtc-protocols/" title="WebRTC 协议栈详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">W</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">WebRTC 协议栈详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">FreeSWITCH</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/CentOS7%E5%AE%89%E8%A3%85FreeSWITCH/" title="CentOS7安装FreeSWITCH">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">C</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">CentOS7安装FreeSWITCH</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/FreeSWITCH%E5%91%BC%E5%85%A5%E6%8E%A5%E5%85%A5%E5%85%AC%E5%8F%B8%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" title="FreeSWITCH呼入接入公司环境配置">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FreeSWITCH呼入接入公司环境配置</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/FreeSWITCH%E6%A8%A1%E5%9D%97%E6%9E%B6%E6%9E%84/" title="FreeSWITCH模块架构">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FreeSWITCH模块架构</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/XML%E9%85%8D%E7%BD%AE%E6%B3%A8%E9%87%8A%E9%97%AE%E9%A2%98%E5%A4%84%E7%90%86/" title="XML配置注释问题处理">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">X</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">XML配置注释问题处理</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/dialplan/" title="Dialplan 拨号计划">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Dialplan 拨号计划</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/fs-cli%E5%91%BD%E4%BB%A4%E8%A1%8C/" title="fs-cli命令行">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs-cli命令行</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/macOS%E5%AE%89%E8%A3%85FreeSWITCH/" title="macOS安装FreeSWITCH">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">macOS安装FreeSWITCH</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/say-%E6%94%BE%E9%9F%B3%E6%8A%A5%E9%94%99%EF%BC%9ACan-t-find-language-zh/" title="say 放音报错：Can't find language zh">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">say 放音报错：Can't find language zh</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/488-Not-Acceptable-Here-SDP%E5%8A%A0%E5%AF%86%E6%9C%AA%E8%A7%A3%E5%AF%86%E9%97%AE%E9%A2%98/" title="488 Not Acceptable Here-SDP加密未解密问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">488 Not Acceptable Here-SDP加密未解密问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/FS%E4%B8%BB%E5%8A%A8%E5%8F%91%E8%B5%B7%E6%8C%82%E6%96%AD-EMS%E9%80%9A%E8%AF%9D%E8%AF%86%E5%88%AB%E9%80%9A%E8%AF%9D%E4%B8%AD/" title="FS主动发起挂断-EMS通话识别通话中">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FS主动发起挂断-EMS通话识别通话中</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/MRCP%E5%A4%B4%E5%AD%97%E6%AE%B5%E8%B6%851024%E4%B8%8A%E9%99%90-vendor-specific%E8%86%A8%E8%83%80/" title="MRCP头字段超1024上限-vendor-specific膨胀">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">MRCP头字段超1024上限-vendor-specific膨胀</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/Media-bug-add-failed-%E6%8C%82%E6%96%AD%E4%B8%8EASR%E5%90%AF%E5%8A%A8%E7%AB%9E%E6%80%81/" title="Media bug add failed-挂断与ASR启动竞态">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Media bug add failed-挂断与ASR启动竞态</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/RECOGNIZE%E7%BB%84%E8%A3%85MRCPv2%E5%A4%B1%E8%B4%A5-vendor%E5%A4%B4%E8%B6%85%E9%95%BF/" title="RECOGNIZE组装MRCPv2失败-vendor头超长">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">RECOGNIZE组装MRCPv2失败-vendor头超长</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/fs-%E5%90%AF%E5%8A%A8%E6%9C%89%E6%8A%A5%E9%94%99/" title="fs 启动有报错">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs 启动有报错</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/fs-cli%E8%BF%9E%E6%8E%A5%E9%97%AE%E9%A2%98/" title="fs_cli连接问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs_cli连接问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/playback%E6%94%BE%E9%9F%B3%E7%A7%92%E6%8C%82%E9%97%AE%E9%A2%98/" title="playback放音秒挂问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">P</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">playback放音秒挂问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/unhold-SDP-recvonly%E5%AF%BC%E8%87%B4%E5%92%A8%E8%AF%A2%E5%88%86%E6%9C%BA%E6%94%B6%E4%B8%8D%E5%88%B0%E4%BF%9D%E6%8C%81%E4%BA%8B%E4%BB%B6/" title="unhold-SDP-recvonly导致咨询分机收不到保持事件">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">U</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">unhold-SDP-recvonly导致咨询分机收不到保持事件</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E4%BF%AE%E6%94%B9%E9%85%8D%E7%BD%AE%E6%9C%AA%E7%94%9F%E6%95%88/" title="修改配置未生效">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">修</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">修改配置未生效</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E5%91%BC%E5%8F%ABAbandoned-WRONG-CALL-STATE/" title="呼叫Abandoned-WRONG_CALL_STATE">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">呼</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">呼叫Abandoned-WRONG_CALL_STATE</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E5%91%BC%E5%8F%AB%E5%8D%95%E4%BE%A7%E6%97%A0%E5%A3%B0%E9%9F%B3/" title="呼叫单侧无声音">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">呼</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">呼叫单侧无声音</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E5%A4%96%E5%91%BC%E5%A4%B1%E8%B4%A5-NORMAL-TEMPORARY-FAILURE/" title="外呼失败-NORMAL_TEMPORARY_FAILURE">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">外</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">外呼失败-NORMAL_TEMPORARY_FAILURE</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E6%8E%A5%E9%80%9A%E5%90%8E%E7%A7%92%E6%8C%82-ICE-STUN%E7%BC%96%E8%A7%A3%E7%A0%81%E5%99%A8%E9%97%AE%E9%A2%98/" title="接通后秒挂-ICE-STUN编解码器问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">接</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">接通后秒挂-ICE-STUN编解码器问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E6%9C%89%E9%80%9A%E8%AF%9D%E6%97%B6%E9%95%BF%E6%97%A0%E5%BD%95%E9%9F%B3-%E7%9F%AD%E5%BD%95%E9%9F%B3%E8%A2%AB%E4%B8%A2%E5%BC%83/" title="有通话时长无录音-短录音被丢弃">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">有</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">有通话时长无录音-短录音被丢弃</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">OpenSIPS</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/408-Request-Timeout-%E7%BD%91%E5%85%B3%E4%BF%A1%E4%BB%A4%E4%B8%8D%E9%80%9A/" title="408 Request Timeout-网关信令不通">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">408 Request Timeout-网关信令不通</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/422-Session-Timer-Too-Small/" title="422-Session-Timer-Too-Small">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">422-Session-Timer-Too-Small</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/484-Address-Incomplete/" title="484-Address-Incomplete">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">484-Address-Incomplete</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/485-cr-route-failed-%E8%BF%90%E8%90%A5%E5%95%86ID%E9%87%8D%E5%A4%8D/" title="485-cr_route_failed-运营商ID重复">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">485-cr_route_failed-运营商ID重复</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/499-Edge-Send-Timeout/" title="499-Edge-Send-Timeout">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">499-Edge-Send-Timeout</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/JSBC-SIP%E9%94%99%E8%AF%AF%E5%93%8D%E5%BA%94%E5%88%86%E6%9E%90/" title="JSBC SIP 错误响应分析">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">JSBC SIP 错误响应分析</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/REGISTER%E5%A4%B1%E8%B4%A5-Path%E5%A4%B4%E8%B6%85255-SBC%E9%95%BF%E5%9F%9F%E5%90%8D%E7%B4%AF%E8%AE%A1/" title="REGISTER失败-Path头超255-SBC长域名累计">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">REGISTER失败-Path头超255-SBC长域名累计</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/core-edge-%E6%97%A5%E5%BF%97ERROR%E5%85%B3%E9%94%AE%E5%AD%97%E6%8E%92%E6%9F%A5/" title="Core/Edge 日志 ERROR 关键字排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">C</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Core/Edge 日志 ERROR 关键字排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/dispatcher-gray-traffic-routing/" title="Dispatcher 灰度流量路由异常">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Dispatcher 灰度流量路由异常</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/fs-%E8%BF%94%E5%9B%9ENO-ROUTE-DESTINATION-%E8%BD%AC%E6%8E%A5B%E8%AE%BE%E5%A4%87%E5%8F%B7%E4%B8%8D%E5%AD%98%E5%9C%A8/" title="fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E5%A4%96%E5%91%BC480-Temporarily-Unavailable/" title="外呼480-Temporarily-Unavailable">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">外</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">外呼480-Temporarily-Unavailable</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E8%AF%AD%E6%B3%95%E9%94%99%E8%AF%AF-set-advertised-port%E5%8F%82%E6%95%B0%E4%B8%BA%E7%A9%BA/" title="配置文件语法错误-set_advertised_port参数为空">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">配</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">配置文件语法错误-set_advertised_port参数为空</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%9E%B6%E6%9E%84%E5%8F%82%E8%80%83/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A1%A8%E5%8A%9F%E8%83%BD%E8%AF%B4%E6%98%8E/" title="数据库表功能说明">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">数</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">数据库表功能说明</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/402-no-trunk-group/" title="OpenSIPS 故障排查：402 No Trunk Group">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">OpenSIPS 故障排查：402 No Trunk Group</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">RTPEngine</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/rtpengine/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/edge%E4%BE%A7%E6%97%A0%E4%B8%8A%E8%A1%8CRTP%E6%B5%81-MEDIA-TIMEOUT604%E6%8C%82%E6%96%AD/" title="edge侧无上行RTP流-MEDIA_TIMEOUT604挂断">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">E</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">edge侧无上行RTP流-MEDIA_TIMEOUT604挂断</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/rtpengine/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/subscribe-answer%E7%A9%BA%E6%8C%87%E9%92%88%E5%B4%A9%E6%BA%83-%E8%BF%9B%E7%A8%8B%E9%87%8D%E5%90%AF%E6%8C%87%E4%BB%A4%E8%B6%85%E6%97%B6/" title="subscribe-answer空指针崩溃-进程重启指令超时">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">subscribe-answer空指针崩溃-进程重启指令超时</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">JSBC 项目</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/project/jsbc/504-Outbound-Forbidden%EF%BC%88%E8%A2%AB%E7%A6%81%E5%91%BC%EF%BC%89/" title="504 Outbound Forbidden（被禁呼）">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">5</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">504 Outbound Forbidden（被禁呼）</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/project/jsbc/jsbc-%E6%96%B0%E5%A2%9E%E7%9B%91%E6%8E%A7/" title="jsbc 新增监控">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">jsbc 新增监控</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/project/jsbc/jsbc-%E9%83%A8%E7%BD%B2/" title="jsbc 部署">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">jsbc 部署</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight is-active" href="/voip/project/jsbc/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/rtpcommand%E6%9F%A5%E8%AF%A2-%E5%92%A8%E8%AF%A2%E8%BD%AC%E6%8E%A5%E6%9C%AA%E6%8E%A8%E6%B5%81ASR/" title="rtpcommand查询-咨询转接未推流ASR" aria-current="page">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">rtpcommand查询-咨询转接未推流ASR</span>
+      
+      
+    </span>
+  
+  
+  <span class="ui-collection__indicator"></span>
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/project/jsbc/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E6%A8%A1%E6%8B%9F%E5%91%BC%E5%85%A5%E6%97%A0userData%E6%8E%92%E6%9F%A5/" title="模拟呼入无userData排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">模</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">模拟呼入无userData排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/project/%E7%9F%A5%E8%AF%86%E5%B0%8F%E7%BB%93/opensips-cfg-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E6%9F%A5%E7%9C%8B/" title="opensips.cfg 配置文件查看">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">opensips.cfg 配置文件查看</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">工具</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/Docker%E9%95%9C%E5%83%8F%E7%A6%BB%E7%BA%BF%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA/" title="Docker 镜像离线导入导出">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Docker 镜像离线导入导出</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/%E5%B7%A5%E5%85%B7%E7%B1%BB/Linux-nginx-%E5%AE%89%E8%A3%85/" title="Linux nginx 安装">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">L</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Linux nginx 安装</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/%E5%B7%A5%E5%85%B7%E7%B1%BB/sipp-SIP%E5%8E%8B%E5%8A%9B%E6%B5%8B%E8%AF%95%E5%B7%A5%E5%85%B7/" title="sipp-SIP压力测试工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sipp-SIP压力测试工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/%E5%B7%A5%E5%85%B7%E7%B1%BB/sngrep-%E5%8F%AF%E8%A7%86%E5%8C%96%E6%8A%93%E5%8C%85%E5%B7%A5%E5%85%B7/" title="sngrep-可视化抓包工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sngrep-可视化抓包工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/%E5%B7%A5%E5%85%B7%E7%B1%BB/sox-%E9%9F%B3%E9%A2%91%E5%A4%84%E7%90%86%E5%B7%A5%E5%85%B7/" title="sox-音频处理工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sox-音频处理工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/%E5%B7%A5%E5%85%B7%E7%B1%BB/tcpdump-%E5%91%BD%E4%BB%A4%E8%AF%A6%E8%A7%A3/" title="tcpdump-命令详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">T</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">tcpdump-命令详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">...</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/" title="VoIP 通信技术文档">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">V</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">VoIP 通信技术文档</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section></div>
+  
+</widget>
+
+
+</div></div>
+  </div>
+  <footer class="site-region__footer">
+    
+    <div class="site-region__system ui-collection" data-layout="inline" data-variant="nav" data-density="compact">
+      <div class="site-region__settings"><div class="widget-instance widget-instance--settings" data-widget-id="leftbar:fixed:settings" data-presentation="leftbar" data-leftbar-rail="">
+<a class="settings-widget ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/settings/" data-profile-provider="" data-profile-identity-enabled="false" data-profile-fallback-avatar="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg" data-settings-placement="leftbar" data-settings-label="设置" aria-label="设置" title="设置">
+  <span class="settings-widget__avatar" aria-hidden="true">
+    <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M12.4277 2C11.3139 2 10.2995 2.6007 8.27081 3.80211L7.58466 4.20846C5.55594 5.40987 4.54158 6.01057 3.98466 7C3.42773 7.98943 3.42773 9.19084 3.42773 11.5937V12.4063C3.42773 14.8092 3.42773 16.0106 3.98466 17C4.54158 17.9894 5.55594 18.5901 7.58466 19.7915L8.27081 20.1979C10.2995 21.3993 11.3139 22 12.4277 22C13.5416 22 14.5559 21.3993 16.5847 20.1979L17.2708 19.7915C19.2995 18.5901 20.3139 17.9894 20.8708 17C21.4277 16.0106 21.4277 14.8092 21.4277 12.4063V11.5937C21.4277 9.19084 21.4277 7.98943 20.8708 7C20.3139 6.01057 19.2995 5.40987 17.2708 4.20846L16.5847 3.80211C14.5559 2.6007 13.5416 2 12.4277 2Z" clip-rule="evenodd" opacity=".5"></path><path d="M12.4277 8.25C10.3567 8.25 8.67773 9.92893 8.67773 12C8.67773 14.0711 10.3567 15.75 12.4277 15.75C14.4988 15.75 16.1777 14.0711 16.1777 12C16.1777 9.92893 14.4988 8.25 12.4277 8.25Z"></path></g></svg></span>
+  </span>
+  <span class="settings-widget__name ui-collection__title">设置</span>
+</a>
+</div></div>
+      <button type="button" class="leftbar-state-toggle ui-collection__item ui-interactive card-hover card-hover--spotlight is-icon-only" aria-label="Collapse leftbar" aria-expanded="true" data-shell-action="toggle-leftbar"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M3.172 4.172C2 5.343 2 7.229 2 11v2c0 3.771 0 5.657 1.172 6.828S6.229 21 10 21h5V3h-5C6.229 3 4.343 3 3.172 4.172" clip-rule="evenodd" opacity=".5"></path><path fill="currentColor" d="M5.5 9.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zm1 4a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5zM22 13v-2c0-3.771 0-5.657-1.172-6.828c-.974-.975-3.192-1.139-5.828-1.166v17.988c2.636-.027 4.854-.191 5.828-1.166C22 18.657 22 16.771 22 13"></path></svg></span></button>
+    </div>
+  </footer></div></div></aside>
+<main data-stellar-runtime-region="" class="site-main" id="main">
+
+
+<div class="article-banner-wrap slide-up"><div class="article banner top">
+  <div class="content">
+    
+    <div class="top bread-nav footnote"><div class="top-row"><div class="left" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">文档</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/voip/sip/osi-model-voice-protocols/">VoIP 通信技术</a>
+</div></div><div class="meta-row">
+<div class="flex-row" id="post-meta"><span class="text created">更新于：<time datetime="2026-12-01T03:00:52.652Z">2026-12-01</time></span></div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>rtpcommand查询-咨询转接未推流ASR</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div></div>
+<article class="md-text content slide-up"><h1 id="rtpcommand-查询咨询转接没有推流-ASR-的问题排查"><a href="#rtpcommand-查询咨询转接没有推流-ASR-的问题排查" class="headerlink" title="rtpcommand 查询咨询转接没有推流 ASR 的问题排查"></a>rtpcommand 查询咨询转接没有推流 ASR 的问题排查</h1><h2 id="问题现象"><a href="#问题现象" class="headerlink" title="问题现象"></a>问题现象</h2><p>咨询转接（consultation transfer）后，ASR 收不到媒体流（识别不到语音）。需要用 rtpcommand 逐步查询 rtpengine 的媒体转发状态，从 callid 一路缩小到「哪个方向的媒体没推到 ASR」。</p>
+<h2 id="日志（排查步骤）"><a href="#日志（排查步骤）" class="headerlink" title="日志（排查步骤）"></a>日志（排查步骤）</h2><p>排查链路：<strong>callid → tagId → sip call-id 查会话 → 收发字节定位方向</strong>，逐级缩小范围。</p>
+<h3 id="步骤-1：按-callid-查询-rtpcommand"><a href="#步骤-1：按-callid-查询-rtpcommand" class="headerlink" title="步骤 1：按 callid 查询 rtpcommand"></a>步骤 1：按 callid 查询 rtpcommand</h3><p>根据通话的 call-id，用 rtpcommand 查询当前会话，定位该通话在 rtpengine 中的会话。</p>
+<p><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="/voip/images/rtp-command-callid.jpg" alt="rtp-command-callid" onerror="this.onerror=null;this.src=&quot;/images/stellar-error.491ee870f4940739.svg&quot;" width="1374" height="520" data-stellar-image-dimensions="true" data-stellar-image-color="{&quot;size&quot;:64,&quot;hsla&quot;:[255.9514,18.85,29.4061,1]}" data-stellar-image-source="/voip/images/rtp-command-callid.jpg"></p>
+<h3 id="步骤-2：拿到-tagId"><a href="#步骤-2：拿到-tagId" class="headerlink" title="步骤 2：拿到 tagId"></a>步骤 2：拿到 tagId</h3><p>从上一步结果中取出对应媒体 leg 的 tagId（tag），后续按 tag 区分不同媒体方向。</p>
+<p><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="/voip/images/rtp-tagId.jpg" alt="rtp-tagId" onerror="this.onerror=null;this.src=&quot;/images/stellar-error.491ee870f4940739.svg&quot;" width="1378" height="980" data-stellar-image-dimensions="true" data-stellar-image-color="{&quot;size&quot;:64,&quot;hsla&quot;:[258.6888,15.311,32.6861,1]}" data-stellar-image-source="/voip/images/rtp-tagId.jpg"></p>
+<h3 id="步骤-3：按-sip-call-id-查-rtpengine-会话"><a href="#步骤-3：按-sip-call-id-查-rtpengine-会话" class="headerlink" title="步骤 3：按 sip call-id 查 rtpengine 会话"></a>步骤 3：按 sip call-id 查 rtpengine 会话</h3><p>用 sip call-id 查询 rtpengine 会话详情，确认 local / remote tag、媒体流是否建立、双方媒体地址与编解码是否协商一致。</p>
+<p><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="/voip/images/rtpengine-sipcallid.jpg" alt="rtpengine-sipcallid" onerror="this.onerror=null;this.src=&quot;/images/stellar-error.491ee870f4940739.svg&quot;" width="1388" height="891" data-stellar-image-dimensions="true" data-stellar-image-color="{&quot;size&quot;:64,&quot;hsla&quot;:[253.3554,19.6675,29.2376,1]}" data-stellar-image-source="/voip/images/rtpengine-sipcallid.jpg"></p>
+<h3 id="步骤-4：查-rtpengine-收发字节，定位没推流的方向"><a href="#步骤-4：查-rtpengine-收发字节，定位没推流的方向" class="headerlink" title="步骤 4：查 rtpengine 收发字节，定位没推流的方向"></a>步骤 4：查 rtpengine 收发字节，定位没推流的方向</h3><p>查看该会话各 call leg 的收发字节 / 包统计：</p>
+<ul>
+<li><strong>已推流的 leg</strong>：能看到实际推流的字节大小（<code>bytes</code> / <code>packets</code> 非 0 且持续增长），说明该方向媒体正常</li>
+<li><strong>没推流的 leg</strong>：某方向 <code>bytes</code> / <code>packets</code> 为 0 且不增长 → 该方向没有媒体流</li>
+</ul>
+<p>据此判断媒体是断在 caller→rtpengine，还是 rtpengine→ASR（或反向）。</p>
+<p><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="/voip/images/rtpengine-btyes.jpg" alt="rtpengine-btyes" onerror="this.onerror=null;this.src=&quot;/images/stellar-error.491ee870f4940739.svg&quot;" width="1563" height="765" data-stellar-image-dimensions="true" data-stellar-image-color="{&quot;size&quot;:64,&quot;hsla&quot;:[252.7107,20.5664,28.5109,1]}" data-stellar-image-source="/voip/images/rtpengine-btyes.jpg"></p>
+<h2 id="原因"><a href="#原因" class="headerlink" title="原因"></a>原因</h2><p>咨询转接场景下 ASR 收不到流，结合步骤 4 的字节统计，常见于：</p>
+<ul>
+<li><strong>媒体 leg 未正确关联</strong>：转接后新的 leg 与 ASR 所在 leg 的 tag 没有正确关联，rtpengine 不向 ASR 推流</li>
+<li><strong>方向（SDP）变化</strong>：转接触发的 re-INVITE 改变了媒体方向（如变成 sendonly / recvonly / inactive），rtpengine 按新方向不再向 ASR 转发</li>
+<li><strong>上游媒体未到达</strong>：某侧 NAT / 地址不通，rtpengine 该方向收不到上游 RTP（对应方向 <code>bytes</code> 为 0）</li>
+</ul>
+<h2 id="修复"><a href="#修复" class="headerlink" title="修复"></a>修复</h2><p>根据步骤 4 定位的断流方向：</p>
+<ul>
+<li><strong>caller→rtpengine 方向为 0</strong>：排查转接后的 re-INVITE 是否正确下发、上游媒体地址是否可达 rtpengine</li>
+<li><strong>rtpengine→ASR 方向为 0</strong>：排查转接后 ASR 所在 leg 的媒体挂载是否丢失或未重建（detect_speech / media bug 是否还挂在该 channel）</li>
+</ul>
+<h2 id="验证"><a href="#验证" class="headerlink" title="验证"></a>验证</h2><p>重新执行步骤 4，确认原先为 0 的方向字节开始持续增长，ASR 端恢复接收语音、识别正常。</p>
+<h2 id="RFC"><a href="#RFC" class="headerlink" title="RFC"></a>RFC</h2><ul>
+<li>在咨询转接流程的转接前 / 转接后分别采集 rtpengine 收发字节快照，对比转接前后哪些方向流量中断，便于一键定位</li>
+<li>可把 rtpcommand 查询封装成脚本：输入 callid → 自动输出会话信息 + 各 leg 收发统计</li>
+</ul>
+<h2 id="相关文档"><a href="#相关文档" class="headerlink" title="相关文档"></a>相关文档</h2><ul>
+<li><a href="voip/project/jsbc/jsbc-%E9%83%A8%E7%BD%B2/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>jsbc 部署</a></li>
+<li><a href="voip/project/jsbc/jsbc-%E6%96%B0%E5%A2%9E%E7%9B%91%E6%8E%A7/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>jsbc 新增监控</a></li>
+</ul>
+</article>
+
+
+<div class="article-footer slide-up">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section></div>
+
+<div class="related-wrap slide-up" id="read-next"><section class="body"><div class="item" id="prev"><div class="note"><svg class="icon" viewBox="0 0 1 1" data-icon="default:arrow-left" aria-hidden="true"></svg> 回顾上一篇</div><a href="/voip/project/jsbc/jsbc-%E9%83%A8%E7%BD%B2/">jsbc 部署</a></div><div class="item" id="next"><div class="note">接下来阅读 <svg class="icon" viewBox="0 0 1 1" data-icon="default:arrow-right" aria-hidden="true"></svg></div><a href="/voip/project/jsbc/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E6%A8%A1%E6%8B%9F%E5%91%BC%E5%85%A5%E6%97%A0userData%E6%8E%92%E6%9F%A5/">模拟呼入无userData排查</a></div></section></div>
+
+
+
+
+<footer class="page-footer slide-up footnote"><hr><div class="text"><p>© 2018–2026 小周周 · 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar">Stellar</a> 构建</p>
+</div></footer>
+</main>
+<aside data-stellar-runtime-region="" id="rightbar-region" class="site-region site-region--rightbar" data-region="rightbar" aria-label="Rightbar"><div class="site-region__surface ui-drawer-surface"><div class="site-region__viewport"><div class="widgets widget-stack widget-stack--rightbar widget-stack--rightbar"><div class="widget-instance widget-instance--toc" data-widget-id="rightbar:1:toc" data-presentation="rightbar">
+
+
+<widget class="widget-wrapper slide-up toc" id="data-toc" collapse="false">
+  
+    <div class="widget-header dis-select">
+      <span class="name">本文目录</span>
+      <button type="button" class="cap-action ui-interactive card-hover card-hover--spotlight" data-shell-action="toggle-toc" aria-label="Toggle table of contents" aria-pressed="false"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg></span></button>
+    </div>
+  
+  <div class="widget-body"><ol class="toc ui-collection-adapter"><li class="toc-item toc-level-1"><a class="toc-link ui-interactive" href="#rtpcommand-%E6%9F%A5%E8%AF%A2%E5%92%A8%E8%AF%A2%E8%BD%AC%E6%8E%A5%E6%B2%A1%E6%9C%89%E6%8E%A8%E6%B5%81-ASR-%E7%9A%84%E9%97%AE%E9%A2%98%E6%8E%92%E6%9F%A5"><span class="toc-text">rtpcommand 查询咨询转接没有推流 ASR 的问题排查</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E9%97%AE%E9%A2%98%E7%8E%B0%E8%B1%A1"><span class="toc-text">问题现象</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E6%97%A5%E5%BF%97%EF%BC%88%E6%8E%92%E6%9F%A5%E6%AD%A5%E9%AA%A4%EF%BC%89"><span class="toc-text">日志（排查步骤）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E6%AD%A5%E9%AA%A4-1%EF%BC%9A%E6%8C%89-callid-%E6%9F%A5%E8%AF%A2-rtpcommand"><span class="toc-text">步骤 1：按 callid 查询 rtpcommand</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E6%AD%A5%E9%AA%A4-2%EF%BC%9A%E6%8B%BF%E5%88%B0-tagId"><span class="toc-text">步骤 2：拿到 tagId</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E6%AD%A5%E9%AA%A4-3%EF%BC%9A%E6%8C%89-sip-call-id-%E6%9F%A5-rtpengine-%E4%BC%9A%E8%AF%9D"><span class="toc-text">步骤 3：按 sip call-id 查 rtpengine 会话</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E6%AD%A5%E9%AA%A4-4%EF%BC%9A%E6%9F%A5-rtpengine-%E6%94%B6%E5%8F%91%E5%AD%97%E8%8A%82%EF%BC%8C%E5%AE%9A%E4%BD%8D%E6%B2%A1%E6%8E%A8%E6%B5%81%E7%9A%84%E6%96%B9%E5%90%91"><span class="toc-text">步骤 4：查 rtpengine 收发字节，定位没推流的方向</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E5%8E%9F%E5%9B%A0"><span class="toc-text">原因</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%BF%AE%E5%A4%8D"><span class="toc-text">修复</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E9%AA%8C%E8%AF%81"><span class="toc-text">验证</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#RFC"><span class="toc-text">RFC</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E7%9B%B8%E5%85%B3%E6%96%87%E6%A1%A3"><span class="toc-text">相关文档</span></a></li></ol></li></ol></div>
+  <div class="widget-footer"><a class="top ui-interactive" onclick="util.scrollTop()"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" d="M20.536 3.464C22 4.93 22 7.286 22 12s0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12s0-7.071 1.464-8.536C4.93 2 7.286 2 12 2s7.071 0 8.535 1.464" opacity=".5"></path><path fill="currentColor" d="M9.53 12.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 9.56z"></path><path fill="currentColor" d="M9.53 16.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 13.56z"></path></svg></span><span>回到顶部</span></a></div>
+</widget>
+
+
+</div></div></div></div></aside>
+</div><button type="button" class="site-scrim" data-shell-action="dismiss-drawer" aria-label="Close navigation" tabindex="-1"></button><div data-stellar-runtime-region="" class="site-dock" role="group" aria-label="Layout panels">
+  <button type="button" class="site-dock__button site-dock__button--rightbar ui-interactive" aria-label="Open rightbar" aria-controls="rightbar-region" aria-expanded="false" data-shell-action="toggle-rightbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
+  </button>
+  <button type="button" class="site-dock__button site-dock__button--leftbar ui-interactive" aria-label="Open leftbar" aria-controls="leftbar-region" aria-expanded="false" data-shell-action="toggle-leftbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"></path><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"></path></g></svg>
+  </button>
+</div>
+
+<dialog data-stellar-runtime-region="" class="search-dialog" id="site-search-dialog" aria-labelledby="site-search-title">
+  <div class="search-dialog__panel search-wrapper" id="site-search-wrapper" searching="false">
+    <div class="search-dialog__header">
+      <div class="search-form" role="search">
+        <span class="search-button" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"></path><circle cx="14" cy="11" r="4"></circle></g></svg></span>
+        <input type="search" class="search-input" id="site-search-input" aria-labelledby="site-search-title" placeholder="搜索">
+      </div>
+      <button type="button" class="search-dialog__close" data-shell-action="close-search" aria-label="关闭搜索">×</button>
+    </div>
+    
+      <div class="search-dialog__scope" role="radiogroup" aria-labelledby="site-search-title" hidden="">
+        <label class="search-dialog__scope-option" data-search-scope-option="all">
+          <input class="ui-radio" type="radio" name="site-search-scope" value="all">
+          <span>全站</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="blog" hidden="">
+          <input class="ui-radio" type="radio" name="site-search-scope" value="blog">
+          <span>博客</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="current" hidden="">
+          <input class="ui-radio" type="radio" name="site-search-scope" value="current">
+          <span data-search-scope-current-label=""></span>
+        </label>
+      </div>
+    
+    <h2 class="search-dialog__title" id="site-search-title">站内搜索</h2>
+    <div class="search-result" id="site-search-result"></div>
+    <div class="search-no-result">没有找到内容！</div>
+  </div>
+</dialog>
+</div><div class="site-scripts">
+<script data-stellar-script="core" src="/js/stellar-icons.js?v=39c6ac17e854ffe2"></script>
+
+<script data-stellar-script="defines">
+  window.canonical = window.stellarClientData.canonical;
+  const ctx = window.stellarClientData.ctx;
+  window.canonical.param = {permalink: "https://abbyz.js.org/voip/project/jsbc/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/rtpcommand%E6%9F%A5%E8%AF%A2-%E5%92%A8%E8%AF%A2%E8%BD%AC%E6%8E%A5%E6%9C%AA%E6%8E%A8%E6%B5%81ASR/", checklink: ctx.services.video.js};
+  ctx.date_suffix = {"just":"刚刚","min":"分钟前","hour":"小时前","day":"天前"};
+  if (ctx.search) Object.assign(ctx.search, {"more":"更多","no_more":"没有更多了"});
+  const def = window.stellarClientData.def;
+  window.ctx = ctx;
+  window.def = def;
+</script>
+
+
+<!-- core: 迁移期 DOM/资源兼容工具；Extension 注册与生命周期由 ESM runtime 所有 -->
+<script data-stellar-script="core" src="/js/utils.js?v=2.0.0"></script>
+<script data-stellar-script="core" src="/js/main.js?v=2.0.0" defer=""></script>
+<script data-stellar-script="core" defer="" src="/js/profile.js?v=2.0.0"></script>
+
+
+
+
+
+<script data-stellar-script="core" type="application/json" id="stellar-runtime-config">{"version":1,"root":"/","policy":{"cache":{"enabled":true,"defaultTtl":3600,"ttl":{"giscus":600,"waline":600,"artalk":600,"memos":600,"memos-user":86400,"sites":86400,"friends":86400,"friends_and_posts":86400,"siteinfo":86400},"maxEntries":200},"request":{"retries":2,"timeoutMs":5000,"idleTimeoutMs":3000,"maxCacheEntryBytes":204800},"features":{"codeCopyToastMs":2500},"providers":{"linkPrefetch":"flying_pages","lightbox":"fancybox","diagrams":"mermaid"}},"extensions":[{"id":"pin-slider","module":"/js/runtime/extensions/pin-slider.js","scope":"region","when":{"selector":".pin-slider"},"config":{}},{"id":"page-controls","module":"/js/runtime/extensions/page-controls.js","scope":"region","when":{"always":true},"config":{"highlight":"/js/search/highlight.js","tagtree":"/js/tagtree.js"}},{"id":"partial-navigation","module":"/js/runtime/extensions/partial-navigation.js","scope":"document","when":{"always":true},"config":{}},{"id":"color-scheme-switch","module":"/js/runtime/extensions/color-scheme-switch.js","scope":"document","when":{"always":true},"config":{"messages":{"light":"切换到浅色模式","dark":"切换到深色模式","auto":"切换到跟随系统配色"}}},{"id":"search","module":"/js/runtime/extensions/search.js","scope":"document","when":{"selector":".search-input"},"config":{"provider":"local","options":{"scope":"all","includeContent":true,"cacheTtlSeconds":86400},"assets":{"client":null,"provider":"/js/search/local-search.js","shortcut":"/js/search/shortcut.js"}}},{"id":"hero-parallax","module":"/js/runtime/extensions/hero-parallax.js","scope":"region","when":{"selector":".wiki-hero"},"config":{}},{"id":"hero-effect","module":"/js/runtime/extensions/hero-effect.js","scope":"region","when":{"selector":"canvas[data-hero-effect]"},"config":{}},{"id":"lazy-loading","module":"/js/runtime/extensions/lazy-loading.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"}},{"id":"deferred-icons","module":"/js/runtime/extensions/deferred-icons.js","scope":"region","when":{"selector":"svg.icon[data-icon]"},"config":{}},{"id":"dropdown","module":"/js/runtime/extensions/dropdown.js","scope":"region","when":{"selector":"details.dropdown"},"config":{}},{"id":"services","module":"/js/runtime/extensions/services.js","scope":"region","when":{"selector":"#artalk_container, #twikoo_container, #waline_container, .data-service, [class*='ds-'], a[cardlink], a[data-md-link][data-siteinfo-api], .site-card [data-siteinfo-api], .voice\u003eaudio, .video\u003evideo, .chat-file"},"config":{"marked":"https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js"}},{"id":"settings","module":"/js/runtime/extensions/settings.js","scope":"region","when":{"selector":".settings-page"},"config":{}},{"id":"link-prefetch","module":"/js/runtime/extensions/link-prefetch.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"}},{"id":"lightbox","module":"/js/runtime/extensions/lightbox.js","scope":"region","when":{"selector":"[data-fancybox]:not(.error), .with-fancybox, .ds-memos, .timenode p\u003eimg"},"config":{"enabled":true,"selector":".timenode p\u003eimg","assets":{"localCss":"/css/plugins/fancybox.css","js":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js","css":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"}}},{"id":"reveal","module":"/js/runtime/extensions/reveal.js","scope":"region","when":{"selector":".slide-up"},"config":{"enabled":true,"duration":800,"interval":200,"distance":8,"blur":4}},{"id":"code-copy","module":"/js/runtime/extensions/code-copy.js","scope":"region","when":{"selector":".code"},"config":{"assets":{"js":"/js/plugins/copycode.js"},"messages":{"label":"复制","copied":"复制成功","denied":"未获得剪贴板权限","unsupported":"当前浏览器不支持剪贴板或页面不是 HTTPS"}}},{"id":"adaptive-text","module":"/js/runtime/extensions/adaptive-text.js","scope":"region","when":{"selector":"[data-text-adaptive]"},"config":{"assets":{"colorJs":"/js/color.js","js":"/js/plugins/adaptive-text.js"}}},{"id":"swiper","module":"/js/runtime/extensions/swiper.js","scope":"region","when":{"selector":"#swiper-api"},"config":{"assets":{"localCss":"/css/plugins/swiper.css","js":"https://unpkg.com/swiper@10.3/swiper-bundle.min.js","css":"https://unpkg.com/swiper@10.3/swiper-bundle.min.css"}}}]}</script>
+<script data-stellar-script="core" type="module" src="/js/runtime/index.js?v=2.0.0&amp;runtime=1"></script>
+
+
+<!-- inject -->
+<script src="/js/list-full-title.js" defer=""></script>
+
+<script data-stellar-script="core" defer="" src="/js/navigation-init.js?v=2.0.0"></script>
+</div>
+
+</body></html>

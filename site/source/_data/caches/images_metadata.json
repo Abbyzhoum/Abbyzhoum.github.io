@@ -1,6 +1,26 @@
 {
   "version": 1,
   "images": {
+    "https://abbyz.js.org/images/1683f08f-b239-44f2-9da8-919e2f9e2dc2_capture.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.515Z",
+      "error": "Local image route not found: images/1683f08f-b239-44f2-9da8-919e2f9e2dc2_capture.jpg",
+      "retryAfter": 1796179924515
+    },
+    "https://abbyz.js.org/images/26ded07d-5b52-48ff-af77-886de75de884_capture.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.515Z",
+      "error": "Local image route not found: images/26ded07d-5b52-48ff-af77-886de75de884_capture.jpg",
+      "retryAfter": 1796179924515
+    },
+    "https://abbyz.js.org/images/7efa3d6e-c635-461c-b398-6452daa5ac40_capture.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.514Z",
+      "error": "Local image route not found: images/7efa3d6e-c635-461c-b398-6452daa5ac40_capture.jpg",
+      "retryAfter": 1796179924514
+    },
+    "https://abbyz.js.org/images/89926def-e7a5-461c-aa30-1a177846f0c1_1ffe93e9-dba1-4fa8-b412-3d72e18cc27c.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.515Z",
+      "error": "Local image route not found: images/89926def-e7a5-461c-aa30-1a177846f0c1_1ffe93e9-dba1-4fa8-b412-3d72e18cc27c.jpg",
+      "retryAfter": 1796179924515
+    },
     "https://abbyz.js.org/images/audio-wavesurfer.jpeg": {
       "updatedAt": "2026-11-24T06:17:14.825Z",
       "dimensions": {
@@ -21,14 +41,14 @@
       }
     },
     "https://abbyz.js.org/images/vi.png": {
-      "updatedAt": "2026-11-24T06:17:14.826Z",
+      "updatedAt": "2026-12-01T02:52:04.540Z",
       "error": "Local image route not found: images/vi.png",
-      "retryAfter": 1795587434826
+      "retryAfter": 1796179924540
     },
     "https://abbyz.js.org/images/vi1.png": {
-      "updatedAt": "2026-11-24T06:17:14.826Z",
+      "updatedAt": "2026-12-01T02:52:04.540Z",
       "error": "Local image route not found: images/vi1.png",
-      "retryAfter": 1795587434826
+      "retryAfter": 1796179924540
     },
     "https://abbyz.js.org/images/vscode-my-background.png": {
       "updatedAt": "2026-11-24T06:17:14.854Z",
@@ -68,6 +88,44 @@
         ]
       }
     },
+    "https://abbyz.js.org/voip/images/1683f08f-b239-44f2-9da8-919e2f9e2dc2_capture.jpg": {
+      "updatedAt": "2026-12-01T02:56:14.821Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1841,
+        "height": 872
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          37.4201,
+          3.514,
+          95.0884,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/26ded07d-5b52-48ff-af77-886de75de884_capture.jpg": {
+      "updatedAt": "2026-12-01T02:56:14.800Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1170,
+        "height": 897
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          12.9073,
+          5.2805,
+          96.0535,
+          1
+        ]
+      }
+    },
     "https://abbyz.js.org/voip/images/402-sbc.png": {
       "updatedAt": "2026-11-24T06:17:14.804Z",
       "dimensions": {
@@ -102,6 +160,614 @@
           115.0189,
           0.2197,
           21.7339,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/480-temporarily-unavailable.png": {
+      "updatedAt": "2026-12-01T02:52:04.522Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1449,
+        "height": 627
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          175.0192,
+          22.7853,
+          5.1369,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/499-edge-send-timeout.png": {
+      "updatedAt": "2026-12-01T02:52:04.517Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1815,
+        "height": 822
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          293.4302,
+          2.1316,
+          94.8853,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/5130bd13-64fd-4fdd-8f0b-9f8ac4f40747_capture.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.500Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1374,
+        "height": 803
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          239.6461,
+          1.7057,
+          67.9018,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/7efa3d6e-c635-461c-b398-6452daa5ac40_capture.jpg": {
+      "updatedAt": "2026-12-01T02:56:14.816Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1837,
+        "height": 772
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          331.3713,
+          2.6319,
+          94.6236,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/89926def-e7a5-461c-aa30-1a177846f0c1_1ffe93e9-dba1-4fa8-b412-3d72e18cc27c.jpg": {
+      "updatedAt": "2026-12-01T02:56:14.816Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1903,
+        "height": 901
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          31.271,
+          6.4422,
+          95.2855,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/conf.png": {
+      "updatedAt": "2026-12-01T02:52:04.481Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1212,
+        "height": 1008
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          242.7273,
+          0.0324,
+          92.1571,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/dialplan.png": {
+      "updatedAt": "2026-12-01T02:52:04.473Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1209,
+        "height": 75
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          0,
+          0,
+          92.5919,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/edge_timeout.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.508Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1542,
+        "height": 965
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          34.7338,
+          1.5946,
+          94.9468,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/freeswitch-struct.png": {
+      "updatedAt": "2026-12-01T02:52:04.475Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 740,
+        "height": 597
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          180.5687,
+          0.3308,
+          96.2416,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/grafana-dashboards.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.501Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1654,
+        "height": 958
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          234.8831,
+          9.2071,
+          12.1169,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/grafana-jsbc-overview.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.506Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1656,
+        "height": 924
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          200.544,
+          7.6986,
+          12.2328,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/jsbc-cms-trunkname.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.539Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1380,
+        "height": 286
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          258.7298,
+          13.7559,
+          34.9877,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/jsbc-core-x-trunk-name.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.544Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1076,
+        "height": 886
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          34.4187,
+          11.6897,
+          6.5032,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/jsbc-invoke-userdata.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.541Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1384,
+        "height": 679
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          255.167,
+          16.9467,
+          31.4841,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/nlark-1ea35776e6.png": {
+      "updatedAt": "2026-12-01T02:52:04.493Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1078,
+        "height": 1026
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          189.6013,
+          5.0423,
+          23.7345,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/nlark-46e5bbc0d6.png": {
+      "updatedAt": "2026-12-01T02:52:04.522Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 941,
+        "height": 156
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          19.5696,
+          6.7337,
+          14.7995,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/no_route_destination.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.513Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1621,
+        "height": 861
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          74.9463,
+          2.9935,
+          94.115,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/Pasted%20image%2020260128145619.png": {
+      "updatedAt": "2026-12-01T02:52:04.497Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1000,
+        "height": 286
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          300,
+          0.0139,
+          91.4006,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/Pasted%20image%2020260128163620.png": {
+      "updatedAt": "2026-12-01T02:52:04.486Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 700,
+        "height": 383
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          208.4446,
+          30.7603,
+          92.3544,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/Pasted%20image%2020260128163655.png": {
+      "updatedAt": "2026-12-01T02:52:04.495Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1064,
+        "height": 854
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          61.619,
+          3.032,
+          95.1538,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/Pasted%20image%2020260128163722.png": {
+      "updatedAt": "2026-12-01T02:52:04.494Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 747,
+        "height": 496
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          98.5289,
+          0.7149,
+          87.6529,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/Pasted%20image%2020260128163741.png": {
+      "updatedAt": "2026-12-01T02:52:04.480Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 600,
+        "height": 465
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          209.9399,
+          54.0051,
+          80.6357,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/Pasted%20image%2020260128170154.png": {
+      "updatedAt": "2026-12-01T02:52:04.487Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 700,
+        "height": 520
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          40.2356,
+          4.9455,
+          93.5352,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/Pasted%20image%2020260128171549.png": {
+      "updatedAt": "2026-12-01T02:52:04.523Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 772,
+        "height": 336
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          335.8627,
+          4.662,
+          97.538,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/Pasted%20image%2020260128171825.png": {
+      "updatedAt": "2026-12-01T02:52:04.453Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1640,
+        "height": 414
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          284.8639,
+          3.5684,
+          97.0433,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/Pasted%20image%2020260128171832.png": {
+      "updatedAt": "2026-12-01T02:52:04.469Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1595,
+        "height": 816
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          4.0376,
+          19.8588,
+          98.159,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/Pasted%20image%2020260128171838.png": {
+      "updatedAt": "2026-12-01T02:52:04.469Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1678,
+        "height": 640
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          251.3208,
+          4.9269,
+          98.4895,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/prometheus-targets.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.502Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1661,
+        "height": 721
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          226.5221,
+          14.7461,
+          87.5467,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/rtp-command-callid.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.530Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1374,
+        "height": 520
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          255.9514,
+          18.85,
+          29.4061,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/rtp-tagId.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.535Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1378,
+        "height": 980
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          258.6888,
+          15.311,
+          32.6861,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/rtpengine-btyes.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.537Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1563,
+        "height": 765
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          252.7107,
+          20.5664,
+          28.5109,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/rtpengine-sipcallid.jpg": {
+      "updatedAt": "2026-12-01T02:52:04.533Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1388,
+        "height": 891
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          253.3554,
+          19.6675,
+          29.2376,
           1
         ]
       }

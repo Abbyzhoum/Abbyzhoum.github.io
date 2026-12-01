@@ -1,0 +1,1825 @@
+
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/2.0.0" theme-name="Stellar" theme-version="2.0.0">
+  
+  
+  <meta name="generator" content="Hexo 8.1.2">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title data-stellar-page-meta>VoIP 通信技术：tcpdump-命令详解 - 小熊🐻</title>
+  <script data-stellar-script="core">
+    (function () {
+      var key = 'stellar:v2:leftbar-state';
+      var fallback = "expanded";
+      try {
+        var value = localStorage.getItem(key);
+        document.documentElement.dataset.leftbarState = value === 'collapsed' || value === 'expanded' ? value : fallback;
+      } catch (error) {
+        document.documentElement.dataset.leftbarState = fallback;
+      }
+    })();
+  </script>
+
+  <meta name="description" content="记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。" data-stellar-page-meta="">
+<meta property="og:type" content="website" data-stellar-page-meta="">
+<meta property="og:title" content="tcpdump-命令详解" data-stellar-page-meta="">
+<meta property="og:url" content="https://abbyz.js.org/voip/%E5%B7%A5%E5%85%B7%E7%B1%BB/tcpdump-%E5%91%BD%E4%BB%A4%E8%AF%A6%E8%A7%A3/" data-stellar-page-meta="">
+<meta property="og:site_name" content="小熊🐻" data-stellar-page-meta="">
+<meta property="og:description" content="记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。" data-stellar-page-meta="">
+<meta property="og:locale" content="zh_CN" data-stellar-page-meta="">
+<meta property="article:author" content="小周周" data-stellar-page-meta="">
+<meta name="twitter:card" content="summary" data-stellar-page-meta=""><meta name="twitter:title" content="tcpdump-命令详解" data-stellar-page-meta="">
+  
+  
+  <meta name="keywords" content="tcpdump" data-stellar-page-meta="">
+
+  <!-- feed -->
+  
+
+  <link rel="preload" href="/css/main.css?v=2.0.0" as="style">
+  <link rel="stylesheet" href="/css/main.css?v=2.0.0">
+  <style>:root{--text-loading:"正在加载";--text-loading-error:"加载失败，请稍后重试。"}</style>
+
+
+  
+
+  
+
+  <script type="application/ld+json" data-stellar-page-meta="">{"@context":"https://schema.org","@type":"WebPage","@id":"https://abbyz.js.org/voip/%E5%B7%A5%E5%85%B7%E7%B1%BB/tcpdump-%E5%91%BD%E4%BB%A4%E8%AF%A6%E8%A7%A3/","name":"tcpdump-命令详解","description":"记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。","url":"https://abbyz.js.org/voip/%E5%B7%A5%E5%85%B7%E7%B1%BB/tcpdump-%E5%91%BD%E4%BB%A4%E8%AF%A6%E8%A7%A3/","isPartOf":{"@type":"WebSite","name":"小熊🐻","url":"https://abbyz.js.org"}}</script>
+  <link rel="stylesheet" href="/custom-purple.css">
+
+  <link rel="stylesheet" href="/css/stellar-icons.css?v=7c185ad1a9a79674">
+  <link rel="preload" as="script" href="/js/stellar-icons.js?v=39c6ac17e854ffe2">
+  
+  
+</head>
+<body data-page-type="content" data-page-layout="page" data-article-style="tech"><div data-stellar-runtime-region id="site-cover" class="site-cover"></div><div class="site-shell" id="start" data-regions="leftbar rightbar"><div class="site-workspace">
+<aside data-stellar-runtime-region id="leftbar-region" class="site-region site-region--leftbar" data-region="leftbar" aria-label="Leftbar"><div class="site-region__surface ui-surface"><div class="site-region__decoration" aria-hidden="true"></div><div class="site-region__viewport"><header class="site-region__header site-region__zone site-region__zone--top">
+    <div class="widget-instance widget-instance--brand" data-widget-id="leftbar:fixed:brand" data-presentation="leftbar" data-leftbar-rail>
+<header class="brand-header brand-header--regular"><div class="brand-navigation"><a class="brand-navigation__back cap" href="/wiki/"><span class="ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></span><span>所有项目</span></a></div><div class="brand-navigation-rail">
+<nav class="menu dis-select">
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight is-icon-only" href="&#x2F;wiki&#x2F;" title="所有项目" aria-label="所有项目">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></span>
+  
+  
+  
+  
+</a>
+
+  
+</div>
+
+</nav>
+</div><div class="brand-wrap"><a class="brand-title" href="&#x2F;wiki&#x2F;voip&#x2F;"><div class="brand-name">VoIP 通信技术</div><div class="brand-tagline cap">OpenSIPS · SIP 协议 · 故障排查</div></a></div><div class="brand-search">
+
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<button class="ui-collection__item ui-interactive card-hover card-hover--spotlight search-trigger has-hover-surface" type="button" title="搜索" aria-label="搜索" data-shell-action="open-search" data-search-instance="leftbar-brand-search" data-search-domain="wiki:voip" data-search-domain-label="VoIP 通信技术" data-search-domain-blog="false">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"/><circle cx="14" cy="11" r="4"/></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">搜索</span>
+      
+      
+    </span>
+  
+  <kbd class="search-shortcut" aria-hidden="true">⌘K</kbd>
+
+  
+</button>
+
+  
+</div>
+
+
+</div></header>
+</div>
+  </header>
+  <div class="site-region__body site-region__zone site-region__zone--body">
+    
+    <div class="widgets widget-stack widget-stack--leftbar widget-stack--body"><div class="widget-instance widget-instance--tree" data-widget-id="leftbar:0:tree" data-presentation="leftbar" data-leftbar-rail>
+
+
+<widget class="widget-wrapper doc-tree-widget" data-wiki="voip">
+  
+  <div class="widget-body"><section class="widget-section"><div class="widget-header dis-select"><span class="name">SIP 协议</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;osi-model-voice-protocols&#x2F;" title="OSI 模型与语音协议对照">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">OSI 模型与语音协议对照</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;rtp-rtcp-in-sdp&#x2F;" title="SDP 中的 RTP 与 RTCP">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SDP 中的 RTP 与 RTCP</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sdp-protocol&#x2F;" title="SDP 协议详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SDP 协议详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-components&#x2F;" title="SIP 组件详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 组件详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-dialog-transaction&#x2F;" title="SIP Dialog 与 Transaction 详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP Dialog 与 Transaction 详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-invite-flow&#x2F;" title="INVITE 请求与响应流程">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">I</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">INVITE 请求与响应流程</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-messages&#x2F;" title="SIP 消息类型详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 消息类型详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-response-codes&#x2F;" title="SIP 响应码详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 响应码详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;webrtc-protocols&#x2F;" title="WebRTC 协议栈详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">W</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">WebRTC 协议栈详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">FreeSWITCH</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;CentOS7%E5%AE%89%E8%A3%85FreeSWITCH&#x2F;" title="CentOS7安装FreeSWITCH">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">C</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">CentOS7安装FreeSWITCH</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;FreeSWITCH%E5%91%BC%E5%85%A5%E6%8E%A5%E5%85%A5%E5%85%AC%E5%8F%B8%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE&#x2F;" title="FreeSWITCH呼入接入公司环境配置">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FreeSWITCH呼入接入公司环境配置</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;FreeSWITCH%E6%A8%A1%E5%9D%97%E6%9E%B6%E6%9E%84&#x2F;" title="FreeSWITCH模块架构">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FreeSWITCH模块架构</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;XML%E9%85%8D%E7%BD%AE%E6%B3%A8%E9%87%8A%E9%97%AE%E9%A2%98%E5%A4%84%E7%90%86&#x2F;" title="XML配置注释问题处理">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">X</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">XML配置注释问题处理</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;dialplan&#x2F;" title="Dialplan 拨号计划">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Dialplan 拨号计划</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;fs-cli%E5%91%BD%E4%BB%A4%E8%A1%8C&#x2F;" title="fs-cli命令行">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs-cli命令行</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;macOS%E5%AE%89%E8%A3%85FreeSWITCH&#x2F;" title="macOS安装FreeSWITCH">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">macOS安装FreeSWITCH</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;say-%E6%94%BE%E9%9F%B3%E6%8A%A5%E9%94%99%EF%BC%9ACan-t-find-language-zh&#x2F;" title="say 放音报错：Can&#39;t find language zh">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">say 放音报错：Can&#39;t find language zh</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;488-Not-Acceptable-Here-SDP%E5%8A%A0%E5%AF%86%E6%9C%AA%E8%A7%A3%E5%AF%86%E9%97%AE%E9%A2%98&#x2F;" title="488 Not Acceptable Here-SDP加密未解密问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">488 Not Acceptable Here-SDP加密未解密问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;FS%E4%B8%BB%E5%8A%A8%E5%8F%91%E8%B5%B7%E6%8C%82%E6%96%AD-EMS%E9%80%9A%E8%AF%9D%E8%AF%86%E5%88%AB%E9%80%9A%E8%AF%9D%E4%B8%AD&#x2F;" title="FS主动发起挂断-EMS通话识别通话中">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FS主动发起挂断-EMS通话识别通话中</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;MRCP%E5%A4%B4%E5%AD%97%E6%AE%B5%E8%B6%851024%E4%B8%8A%E9%99%90-vendor-specific%E8%86%A8%E8%83%80&#x2F;" title="MRCP头字段超1024上限-vendor-specific膨胀">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">MRCP头字段超1024上限-vendor-specific膨胀</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;Media-bug-add-failed-%E6%8C%82%E6%96%AD%E4%B8%8EASR%E5%90%AF%E5%8A%A8%E7%AB%9E%E6%80%81&#x2F;" title="Media bug add failed-挂断与ASR启动竞态">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Media bug add failed-挂断与ASR启动竞态</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;RECOGNIZE%E7%BB%84%E8%A3%85MRCPv2%E5%A4%B1%E8%B4%A5-vendor%E5%A4%B4%E8%B6%85%E9%95%BF&#x2F;" title="RECOGNIZE组装MRCPv2失败-vendor头超长">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">RECOGNIZE组装MRCPv2失败-vendor头超长</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;fs-%E5%90%AF%E5%8A%A8%E6%9C%89%E6%8A%A5%E9%94%99&#x2F;" title="fs 启动有报错">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs 启动有报错</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;fs-cli%E8%BF%9E%E6%8E%A5%E9%97%AE%E9%A2%98&#x2F;" title="fs_cli连接问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs_cli连接问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;playback%E6%94%BE%E9%9F%B3%E7%A7%92%E6%8C%82%E9%97%AE%E9%A2%98&#x2F;" title="playback放音秒挂问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">P</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">playback放音秒挂问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;unhold-SDP-recvonly%E5%AF%BC%E8%87%B4%E5%92%A8%E8%AF%A2%E5%88%86%E6%9C%BA%E6%94%B6%E4%B8%8D%E5%88%B0%E4%BF%9D%E6%8C%81%E4%BA%8B%E4%BB%B6&#x2F;" title="unhold-SDP-recvonly导致咨询分机收不到保持事件">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">U</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">unhold-SDP-recvonly导致咨询分机收不到保持事件</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E4%BF%AE%E6%94%B9%E9%85%8D%E7%BD%AE%E6%9C%AA%E7%94%9F%E6%95%88&#x2F;" title="修改配置未生效">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">修</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">修改配置未生效</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%91%BC%E5%8F%ABAbandoned-WRONG-CALL-STATE&#x2F;" title="呼叫Abandoned-WRONG_CALL_STATE">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">呼</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">呼叫Abandoned-WRONG_CALL_STATE</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%91%BC%E5%8F%AB%E5%8D%95%E4%BE%A7%E6%97%A0%E5%A3%B0%E9%9F%B3&#x2F;" title="呼叫单侧无声音">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">呼</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">呼叫单侧无声音</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%A4%96%E5%91%BC%E5%A4%B1%E8%B4%A5-NORMAL-TEMPORARY-FAILURE&#x2F;" title="外呼失败-NORMAL_TEMPORARY_FAILURE">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">外</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">外呼失败-NORMAL_TEMPORARY_FAILURE</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E6%8E%A5%E9%80%9A%E5%90%8E%E7%A7%92%E6%8C%82-ICE-STUN%E7%BC%96%E8%A7%A3%E7%A0%81%E5%99%A8%E9%97%AE%E9%A2%98&#x2F;" title="接通后秒挂-ICE-STUN编解码器问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">接</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">接通后秒挂-ICE-STUN编解码器问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E6%9C%89%E9%80%9A%E8%AF%9D%E6%97%B6%E9%95%BF%E6%97%A0%E5%BD%95%E9%9F%B3-%E7%9F%AD%E5%BD%95%E9%9F%B3%E8%A2%AB%E4%B8%A2%E5%BC%83&#x2F;" title="有通话时长无录音-短录音被丢弃">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">有</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">有通话时长无录音-短录音被丢弃</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">OpenSIPS</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;408-Request-Timeout-%E7%BD%91%E5%85%B3%E4%BF%A1%E4%BB%A4%E4%B8%8D%E9%80%9A&#x2F;" title="408 Request Timeout-网关信令不通">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">408 Request Timeout-网关信令不通</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;422-Session-Timer-Too-Small&#x2F;" title="422-Session-Timer-Too-Small">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">422-Session-Timer-Too-Small</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;484-Address-Incomplete&#x2F;" title="484-Address-Incomplete">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">484-Address-Incomplete</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;485-cr-route-failed-%E8%BF%90%E8%90%A5%E5%95%86ID%E9%87%8D%E5%A4%8D&#x2F;" title="485-cr_route_failed-运营商ID重复">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">485-cr_route_failed-运营商ID重复</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;499-Edge-Send-Timeout&#x2F;" title="499-Edge-Send-Timeout">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">499-Edge-Send-Timeout</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;JSBC-SIP%E9%94%99%E8%AF%AF%E5%93%8D%E5%BA%94%E5%88%86%E6%9E%90&#x2F;" title="JSBC SIP 错误响应分析">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">JSBC SIP 错误响应分析</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;REGISTER%E5%A4%B1%E8%B4%A5-Path%E5%A4%B4%E8%B6%85255-SBC%E9%95%BF%E5%9F%9F%E5%90%8D%E7%B4%AF%E8%AE%A1&#x2F;" title="REGISTER失败-Path头超255-SBC长域名累计">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">REGISTER失败-Path头超255-SBC长域名累计</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;core-edge-%E6%97%A5%E5%BF%97ERROR%E5%85%B3%E9%94%AE%E5%AD%97%E6%8E%92%E6%9F%A5&#x2F;" title="Core&#x2F;Edge 日志 ERROR 关键字排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">C</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Core/Edge 日志 ERROR 关键字排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;dispatcher-gray-traffic-routing&#x2F;" title="Dispatcher 灰度流量路由异常">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Dispatcher 灰度流量路由异常</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;fs-%E8%BF%94%E5%9B%9ENO-ROUTE-DESTINATION-%E8%BD%AC%E6%8E%A5B%E8%AE%BE%E5%A4%87%E5%8F%B7%E4%B8%8D%E5%AD%98%E5%9C%A8&#x2F;" title="fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%A4%96%E5%91%BC480-Temporarily-Unavailable&#x2F;" title="外呼480-Temporarily-Unavailable">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">外</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">外呼480-Temporarily-Unavailable</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E8%AF%AD%E6%B3%95%E9%94%99%E8%AF%AF-set-advertised-port%E5%8F%82%E6%95%B0%E4%B8%BA%E7%A9%BA&#x2F;" title="配置文件语法错误-set_advertised_port参数为空">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">配</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">配置文件语法错误-set_advertised_port参数为空</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%9E%B6%E6%9E%84%E5%8F%82%E8%80%83&#x2F;%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A1%A8%E5%8A%9F%E8%83%BD%E8%AF%B4%E6%98%8E&#x2F;" title="数据库表功能说明">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">数</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">数据库表功能说明</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;402-no-trunk-group&#x2F;" title="OpenSIPS 故障排查：402 No Trunk Group">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">OpenSIPS 故障排查：402 No Trunk Group</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">RTPEngine</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;rtpengine&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;edge%E4%BE%A7%E6%97%A0%E4%B8%8A%E8%A1%8CRTP%E6%B5%81-MEDIA-TIMEOUT604%E6%8C%82%E6%96%AD&#x2F;" title="edge侧无上行RTP流-MEDIA_TIMEOUT604挂断">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">E</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">edge侧无上行RTP流-MEDIA_TIMEOUT604挂断</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;rtpengine&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;subscribe-answer%E7%A9%BA%E6%8C%87%E9%92%88%E5%B4%A9%E6%BA%83-%E8%BF%9B%E7%A8%8B%E9%87%8D%E5%90%AF%E6%8C%87%E4%BB%A4%E8%B6%85%E6%97%B6&#x2F;" title="subscribe-answer空指针崩溃-进程重启指令超时">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">subscribe-answer空指针崩溃-进程重启指令超时</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">JSBC 项目</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;504-Outbound-Forbidden%EF%BC%88%E8%A2%AB%E7%A6%81%E5%91%BC%EF%BC%89&#x2F;" title="504 Outbound Forbidden（被禁呼）">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">5</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">504 Outbound Forbidden（被禁呼）</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;jsbc-%E6%96%B0%E5%A2%9E%E7%9B%91%E6%8E%A7&#x2F;" title="jsbc 新增监控">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">jsbc 新增监控</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;jsbc-%E9%83%A8%E7%BD%B2&#x2F;" title="jsbc 部署">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">jsbc 部署</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;rtpcommand%E6%9F%A5%E8%AF%A2-%E5%92%A8%E8%AF%A2%E8%BD%AC%E6%8E%A5%E6%9C%AA%E6%8E%A8%E6%B5%81ASR&#x2F;" title="rtpcommand查询-咨询转接未推流ASR">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">rtpcommand查询-咨询转接未推流ASR</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E6%A8%A1%E6%8B%9F%E5%91%BC%E5%85%A5%E6%97%A0userData%E6%8E%92%E6%9F%A5&#x2F;" title="模拟呼入无userData排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">模</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">模拟呼入无userData排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;%E7%9F%A5%E8%AF%86%E5%B0%8F%E7%BB%93&#x2F;opensips-cfg-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E6%9F%A5%E7%9C%8B&#x2F;" title="opensips.cfg 配置文件查看">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">opensips.cfg 配置文件查看</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">工具</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;Docker%E9%95%9C%E5%83%8F%E7%A6%BB%E7%BA%BF%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA&#x2F;" title="Docker 镜像离线导入导出">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Docker 镜像离线导入导出</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;Linux-nginx-%E5%AE%89%E8%A3%85&#x2F;" title="Linux nginx 安装">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">L</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Linux nginx 安装</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;sipp-SIP%E5%8E%8B%E5%8A%9B%E6%B5%8B%E8%AF%95%E5%B7%A5%E5%85%B7&#x2F;" title="sipp-SIP压力测试工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sipp-SIP压力测试工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;sngrep-%E5%8F%AF%E8%A7%86%E5%8C%96%E6%8A%93%E5%8C%85%E5%B7%A5%E5%85%B7&#x2F;" title="sngrep-可视化抓包工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sngrep-可视化抓包工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;sox-%E9%9F%B3%E9%A2%91%E5%A4%84%E7%90%86%E5%B7%A5%E5%85%B7&#x2F;" title="sox-音频处理工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sox-音频处理工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight is-active" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;tcpdump-%E5%91%BD%E4%BB%A4%E8%AF%A6%E8%A7%A3&#x2F;" title="tcpdump-命令详解" aria-current="page">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">T</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">tcpdump-命令详解</span>
+      
+      
+    </span>
+  
+  
+  <span class="ui-collection__indicator"></span>
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">...</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;" title="VoIP 通信技术文档">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">V</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">VoIP 通信技术文档</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section></div>
+  
+</widget>
+
+
+</div></div>
+  </div>
+  <footer class="site-region__footer">
+    
+    <div class="site-region__system ui-collection" data-layout="inline" data-variant="nav" data-density="compact">
+      <div class="site-region__settings"><div class="widget-instance widget-instance--settings" data-widget-id="leftbar:fixed:settings" data-presentation="leftbar" data-leftbar-rail>
+<a class="settings-widget ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;settings&#x2F;" data-profile-provider="" data-profile-identity-enabled="false" data-profile-fallback-avatar="https:&#x2F;&#x2F;gcore.jsdelivr.net&#x2F;gh&#x2F;cdn-x&#x2F;placeholder@1.0.12&#x2F;avatar&#x2F;round&#x2F;3442075.svg" data-settings-placement="leftbar" data-settings-label="设置" aria-label="设置" title="设置">
+  <span class="settings-widget__avatar" aria-hidden="true">
+    <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M12.4277 2C11.3139 2 10.2995 2.6007 8.27081 3.80211L7.58466 4.20846C5.55594 5.40987 4.54158 6.01057 3.98466 7C3.42773 7.98943 3.42773 9.19084 3.42773 11.5937V12.4063C3.42773 14.8092 3.42773 16.0106 3.98466 17C4.54158 17.9894 5.55594 18.5901 7.58466 19.7915L8.27081 20.1979C10.2995 21.3993 11.3139 22 12.4277 22C13.5416 22 14.5559 21.3993 16.5847 20.1979L17.2708 19.7915C19.2995 18.5901 20.3139 17.9894 20.8708 17C21.4277 16.0106 21.4277 14.8092 21.4277 12.4063V11.5937C21.4277 9.19084 21.4277 7.98943 20.8708 7C20.3139 6.01057 19.2995 5.40987 17.2708 4.20846L16.5847 3.80211C14.5559 2.6007 13.5416 2 12.4277 2Z" clip-rule="evenodd" opacity=".5"/><path d="M12.4277 8.25C10.3567 8.25 8.67773 9.92893 8.67773 12C8.67773 14.0711 10.3567 15.75 12.4277 15.75C14.4988 15.75 16.1777 14.0711 16.1777 12C16.1777 9.92893 14.4988 8.25 12.4277 8.25Z"/></g></svg></span>
+  </span>
+  <span class="settings-widget__name ui-collection__title">设置</span>
+</a>
+</div></div>
+      <button type="button" class="leftbar-state-toggle ui-collection__item ui-interactive card-hover card-hover--spotlight is-icon-only" aria-label="Collapse leftbar" aria-expanded="true" data-shell-action="toggle-leftbar"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M3.172 4.172C2 5.343 2 7.229 2 11v2c0 3.771 0 5.657 1.172 6.828S6.229 21 10 21h5V3h-5C6.229 3 4.343 3 3.172 4.172" clip-rule="evenodd" opacity=".5"/><path fill="currentColor" d="M5.5 9.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zm1 4a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5zM22 13v-2c0-3.771 0-5.657-1.172-6.828c-.974-.975-3.192-1.139-5.828-1.166v17.988c2.636-.027 4.854-.191 5.828-1.166C22 18.657 22 16.771 22 13"/></svg></span></button>
+    </div>
+  </footer></div></div></aside>
+<main data-stellar-runtime-region class="site-main" id="main">
+
+
+<div class="article-banner-wrap slide-up"><div class="article banner top">
+  <div class="content">
+    
+    <div class="top bread-nav footnote"><div class="top-row"><div class="left" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">文档</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/voip/sip/osi-model-voice-protocols/">VoIP 通信技术</a>
+</div></div><div class="meta-row">
+<div class="flex-row" id="post-meta"><span class="text created">更新于：<time datetime="2026-12-01T03:00:52.690Z">2026-12-01</time></span></div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>tcpdump-命令详解</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div></div>
+<article class="md-text content slide-up"><blockquote>
+<p>基于 <a target="_blank" rel="noopener" href="https://man7.org/linux/man-pages/man1/tcpdump.1.html" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>tcpdump(1) - Linux man page</a> 翻译整理。
+tcpdump 是网络排障和抓包分析的基石工具，用于在网络上转储（dump）数据包。</p>
+</blockquote>
+<hr>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ul>
+<li><a href="#%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4%E9%80%9F%E6%9F%A5">常用命令速查</a></li>
+<li><a href="#1-%E5%90%8D%E7%A7%B0%E4%B8%8E%E6%A6%82%E8%BF%B0">1. 名称与概述</a></li>
+<li><a href="#2-%E8%AF%AD%E6%B3%95-synopsis">2. 语法 Synopsis</a></li>
+<li><a href="#3-%E9%80%89%E9%A1%B9-options">3. 选项 Options</a><ul>
+<li><a href="#%E5%B8%B8%E7%94%A8%E9%80%89%E9%A1%B9">常用选项</a></li>
+<li><a href="#%E8%BF%9B%E9%98%B6--%E4%B8%8D%E5%B8%B8%E7%94%A8%E9%80%89%E9%A1%B9">进阶 / 不常用选项</a></li>
+</ul>
+</li>
+<li><a href="#4-%E8%BF%87%E6%BB%A4%E8%A1%A8%E8%BE%BE%E5%BC%8F-expression">4. 过滤表达式 expression</a></li>
+<li><a href="#5-%E8%BE%93%E5%87%BA%E6%A0%BC%E5%BC%8F">5. 输出格式</a></li>
+<li><a href="#6-%E5%B8%B8%E7%94%A8%E7%A4%BA%E4%BE%8B">6. 常用示例</a></li>
+<li><a href="#7-%E5%85%BC%E5%AE%B9%E6%80%A7%E4%B8%8E%E7%9B%B8%E5%85%B3%E6%96%87%E6%A1%A3">7. 兼容性与相关文档</a></li>
+</ul>
+<hr>
+<h2 id="常用命令速查"><a href="#常用命令速查" class="headerlink" title="常用命令速查"></a>常用命令速查</h2><blockquote>
+<p>一般都用 <code>-w</code> 写入文件再用 Wireshark 分析，所以下面命令默认不带 <code>-n</code>。一句话：<strong>实时看加 <code>-n</code>，存文件不用 <code>-n</code></strong>；两个参数常合并写成 <code>-ni any</code>。</p>
+</blockquote>
+<h3 id="常用命令"><a href="#常用命令" class="headerlink" title="常用命令"></a>常用命令</h3><figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 抓取所有网卡的流量，写入文件</span></span><br><span class="line">tcpdump -i any -w /tmp/all.pcap</span><br><span class="line"></span><br><span class="line"><span class="comment"># 抓取与「对接推流 IP」之间的 RTP/UDP 流量并存盘（按 100MB 滚动）</span></span><br><span class="line">tcpdump -i any udp and host &lt;对接推流IP&gt; -w /tmp/flow.pcap -C 100</span><br><span class="line"></span><br><span class="line"><span class="comment"># 抓某个端口，如 SIP 信令 5060</span></span><br><span class="line">tcpdump -i any <span class="string">'port 5060'</span> -w /tmp/sip.pcap</span><br><span class="line"></span><br><span class="line"><span class="comment"># 抓与某个 IP 之间的所有包</span></span><br><span class="line">tcpdump -i any host 192.0.2.1 -w /tmp/host.pcap</span><br><span class="line"></span><br><span class="line"><span class="comment"># 只抓包头前 96 字节（省空间，通常够分析 header）</span></span><br><span class="line">tcpdump -i any <span class="string">'port 5060'</span> -s 96 -w /tmp/sip.pcap</span><br><span class="line"></span><br><span class="line"><span class="comment"># 抓 100 个包后自动停止</span></span><br><span class="line">tcpdump -i any -c 100 <span class="string">'port 5060'</span> -w /tmp/sip.pcap</span><br><span class="line"></span><br><span class="line"><span class="comment"># 长时间抓包：每 100MB 或每小时滚动、最多保留 10 个、旧文件自动 gzip</span></span><br><span class="line">tcpdump -i any <span class="string">'port 5060'</span> -C 100 -W 10 -G 3600 -z gzip -w /tmp/sip.pcap</span><br><span class="line"></span><br><span class="line"><span class="comment"># 从已保存的 pcap 读取分析（读文件时才加 -n）</span></span><br><span class="line">tcpdump -nr /tmp/flow.pcap</span><br><span class="line"></span><br><span class="line"><span class="comment"># 实时查看（不加 -w，加 -n 直接看屏幕）</span></span><br><span class="line">tcpdump -ni any <span class="string">'port 5060'</span></span><br></pre></td></tr></tbody></table></figure>
+
+<blockquote>
+<p>抓完用 <code>scp</code> 或 <code>sz /tmp/xxx.pcap</code> 拉到本地用 Wireshark 打开；<code>-C</code> 滚动会生成 <code>xxx.pcap1</code>、<code>xxx.pcap2</code>……</p>
+</blockquote>
+<h3 id="扩展-不常用"><a href="#扩展-不常用" class="headerlink" title="扩展 / 不常用"></a>扩展 / 不常用</h3><figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 抓 TCP 会话的 SYN 和 FIN 包（连接建立与结束）—— 按位过滤</span></span><br><span class="line">tcpdump -i any <span class="string">'tcp[tcpflags] &amp; (tcp-syn|tcp-fin) != 0'</span> -w /tmp/synfin.pcap</span><br><span class="line"></span><br><span class="line"><span class="comment"># 抓端口 80 上携带 HTTP 数据的包（payload 非空）—— 复杂表达式</span></span><br><span class="line">tcpdump -i any <span class="string">'tcp port 80 and (((ip[2:2] - ((ip[0]&amp;0xf)&lt;&lt;2)) - ((tcp[12]&amp;0xf0)&gt;&gt;2)) != 0)'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 抓特定协议：ICMP / ARP</span></span><br><span class="line">tcpdump -i any icmp -w /tmp/icmp.pcap</span><br><span class="line">tcpdump -i any arp -w /tmp/arp.pcap</span><br><span class="line"></span><br><span class="line"><span class="comment"># 按网段过滤</span></span><br><span class="line">tcpdump -i any net 192.168.0.0/24 -w /tmp/net.pcap</span><br><span class="line"></span><br><span class="line"><span class="comment"># 只抓某个方向（-Q in 收 / out 发 / inout 收发）</span></span><br><span class="line">tcpdump -i any -Q <span class="keyword">in</span> <span class="string">'port 5060'</span> -w /tmp/in.pcap</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h2 id="1-名称与概述"><a href="#1-名称与概述" class="headerlink" title="1. 名称与概述"></a>1. 名称与概述</h2><p><strong>tcpdump</strong> —— 转储网络上的流量。</p>
+<p>tcpdump 会根据用户指定的**布尔表达式（过滤条件）**输出匹配数据包的内容描述。默认情况下，每行输出前面会附加一个时间戳，格式为「自午夜起的时、分、秒以及秒的小数部分」。</p>
+<ul>
+<li>使用 <code>-w</code> 可把数据包<strong>写入文件</strong>，便于事后分析。</li>
+<li>使用 <code>-r</code> 可从<strong>已保存的文件</strong>读取数据包，而不是从网卡实时抓取。</li>
+<li>如果不指定 <code>-c</code>，抓包会持续进行，直到收到 <code>SIGINT</code>（Ctrl+C）或 <code>SIGTERM</code> 信号为止。</li>
+<li>结束时，tcpdump 会报告三类计数：<ul>
+<li><strong>captured</strong>：实际抓取到的包数；</li>
+<li><strong>received by filter</strong>：被过滤器接收的包数；</li>
+<li><strong>dropped by kernel</strong>：因内核缓冲区不足而丢弃的包数。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="2-语法-Synopsis"><a href="#2-语法-Synopsis" class="headerlink" title="2. 语法 Synopsis"></a>2. 语法 Synopsis</h2><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line">tcpdump [ -AbdDefghHIJKlLnNOpqStuUvxX# ]</span><br><span class="line">        [ -B buffer_size ]</span><br><span class="line">        [ -c count ]</span><br><span class="line">        [ --count ]</span><br><span class="line">        [ -C file_size ]</span><br><span class="line">        [ -G rotate_seconds ]</span><br><span class="line">        [ -H ]</span><br><span class="line">        [ -i interface ]</span><br><span class="line">        [ --immediate-mode ]</span><br><span class="line">        [ -j tstamp_type ]</span><br><span class="line">        [ --time-stamp-type=tstamp_type ]</span><br><span class="line">        [ --time-stamp-precision=tstamp_precision ]</span><br><span class="line">        [ -m module ]</span><br><span class="line">        [ -M secret ]</span><br><span class="line">        [ --number ]</span><br><span class="line">        [ --print ]</span><br><span class="line">        [ --print-sampling=nth ]</span><br><span class="line">        [ -Q in|out|inout ]</span><br><span class="line">        [ -r file ]</span><br><span class="line">        [ -s snaplen ]</span><br><span class="line">        [ --snapshot-length=snaplen ]</span><br><span class="line">        [ -T type ]</span><br><span class="line">        [ -V file ]</span><br><span class="line">        [ -w file ]</span><br><span class="line">        [ -W filecount ]</span><br><span class="line">        [ -y datalinktype ]</span><br><span class="line">        [ -z postrotate-command ]</span><br><span class="line">        [ -Z user ]</span><br><span class="line">        [ expression ]</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h2 id="3-选项-Options"><a href="#3-选项-Options" class="headerlink" title="3. 选项 Options"></a>3. 选项 Options</h2><h3 id="常用选项"><a href="#常用选项" class="headerlink" title="常用选项"></a>常用选项</h3><blockquote>
+<p>信令（SIP）、语音流（RTP）抓包最常用的一组。</p>
+</blockquote>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>选项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-i &lt;网卡&gt;</code></td>
+<td>指定监听网卡，<code>any</code> 抓所有网卡（信令/媒体可能走不同网卡，一般直接 <code>-i any</code>）</td>
+</tr>
+<tr>
+<td><code>-w &lt;文件&gt;</code></td>
+<td>把包写入 pcap 文件，用 Wireshark 离线分析</td>
+</tr>
+<tr>
+<td><code>-r &lt;文件&gt;</code></td>
+<td>从已保存的 pcap 读取分析（不再实时抓）</td>
+</tr>
+<tr>
+<td><code>-n</code></td>
+<td>不解析主机名/端口名，实时查看时加，加快显示</td>
+</tr>
+<tr>
+<td><code>-A</code></td>
+<td>以 ASCII 打印包内容，<strong>看 SIP/HTTP 文本信令</strong>最直观</td>
+</tr>
+<tr>
+<td><code>-X</code></td>
+<td>十六进制 + ASCII 打印，看二进制/媒体内容</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td>详细输出（可叠加 <code>-vv</code>、<code>-vvv</code>）</td>
+</tr>
+<tr>
+<td><code>-c &lt;个数&gt;</code></td>
+<td>抓够 N 个包后停止</td>
+</tr>
+<tr>
+<td><code>-s &lt;字节&gt;</code></td>
+<td>快照长度，每个包抓多少字节；<code>-s 0</code> 抓整包，<code>-s 96</code> 只抓包头省空间</td>
+</tr>
+<tr>
+<td><code>-C &lt;MB&gt;</code></td>
+<td>单文件达 N MB（单位百万字节）即滚动新建文件</td>
+</tr>
+<tr>
+<td><code>-G &lt;秒&gt;</code></td>
+<td>每隔 N 秒滚动一次文件</td>
+</tr>
+<tr>
+<td><code>-W &lt;个数&gt;</code></td>
+<td>配合 <code>-C</code>/<code>-G</code> 限制文件总数，循环覆盖</td>
+</tr>
+<tr>
+<td><code>-z &lt;命令&gt;</code></td>
+<td>文件滚动后对旧文件执行命令（如 <code>-z gzip</code> 自动压缩）</td>
+</tr>
+</tbody></table></div>
+<p>常用组合 demo：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 抓 SIP 信令（5060）写文件，按 100MB 滚动、最多留 10 个</span></span><br><span class="line">tcpdump -i any <span class="string">'port 5060'</span> -w sip.pcap -C 100 -W 10</span><br><span class="line"></span><br><span class="line"><span class="comment"># 抓 RTP 语音流（UDP 10000-20000 端口段）写文件，每小时滚动 + 自动 gzip</span></span><br><span class="line">tcpdump -i any <span class="string">'udp portrange 10000-20000'</span> -w rtp.pcap -G 3600 -W 10 -z gzip</span><br><span class="line"></span><br><span class="line"><span class="comment"># 实时查看 SIP 信令文本内容（带 -A）</span></span><br><span class="line">tcpdump -ni any -A <span class="string">'port 5060'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 抓信令但只存包头（省空间），抓 1000 个包停止</span></span><br><span class="line">tcpdump -i any <span class="string">'port 5060'</span> -s 96 -c 1000 -w sip.pcap</span><br><span class="line"></span><br><span class="line"><span class="comment"># 读取已保存的 pcap 分析</span></span><br><span class="line">tcpdump -nr sip.pcap</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="进阶-不常用选项"><a href="#进阶-不常用选项" class="headerlink" title="进阶 / 不常用选项"></a>进阶 / 不常用选项</h3><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>选项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-D</code> / <code>--list-interfaces</code></td>
+<td>列出可用网卡</td>
+</tr>
+<tr>
+<td><code>-L</code></td>
+<td>列出网卡支持的数据链路类型</td>
+</tr>
+<tr>
+<td><code>-y &lt;类型&gt;</code></td>
+<td>设置数据链路类型</td>
+</tr>
+<tr>
+<td><code>-I</code></td>
+<td>Wi-Fi 监听模式（monitor mode）</td>
+</tr>
+<tr>
+<td><code>-p</code></td>
+<td>不设混杂模式</td>
+</tr>
+<tr>
+<td><code>-B &lt;KiB&gt;</code></td>
+<td>设置抓包缓冲区大小</td>
+</tr>
+<tr>
+<td><code>-K</code></td>
+<td>跳过 IP/TCP/UDP 校验和验证</td>
+</tr>
+<tr>
+<td><code>-Q in/out/inout</code></td>
+<td>按方向抓包（收/发/收发）</td>
+</tr>
+<tr>
+<td><code>-e</code></td>
+<td>打印链路层头部（MAC 地址）</td>
+</tr>
+<tr>
+<td><code>-q</code></td>
+<td>快速简练模式</td>
+</tr>
+<tr>
+<td><code>-x</code> / <code>-xx</code></td>
+<td>十六进制打印（不含/含链路层头）</td>
+</tr>
+<tr>
+<td><code>-g</code></td>
+<td>verbose 下 IP 头后不换行</td>
+</tr>
+<tr>
+<td><code>-#</code> / <code>--number</code></td>
+<td>输出加包序号</td>
+</tr>
+<tr>
+<td><code>-N</code></td>
+<td>不显示主机名域名后缀</td>
+</tr>
+<tr>
+<td><code>-f</code></td>
+<td>外部 IPv4 地址用数字形式</td>
+</tr>
+<tr>
+<td><code>-t</code> / <code>-tt</code> / <code>-ttt</code> / <code>-tttt</code> / <code>-ttttt</code></td>
+<td>时间戳格式控制</td>
+</tr>
+<tr>
+<td><code>-j</code> / <code>--time-stamp-precision</code></td>
+<td>时间戳类型/精度（micro/nano）</td>
+</tr>
+<tr>
+<td><code>-S</code></td>
+<td>打印绝对 TCP 序列号</td>
+</tr>
+<tr>
+<td><code>-F &lt;文件&gt;</code></td>
+<td>从文件读过滤表达式</td>
+</tr>
+<tr>
+<td><code>-V &lt;文件&gt;</code></td>
+<td>读文件名列表批量处理</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td>输出编译后的过滤匹配码</td>
+</tr>
+<tr>
+<td><code>-O</code></td>
+<td>禁用过滤优化器</td>
+</tr>
+<tr>
+<td><code>-T &lt;类型&gt;</code></td>
+<td>强制按指定协议解释（domain/snmp/rpc）</td>
+</tr>
+<tr>
+<td><code>-E spi@ipaddr algo:secret</code></td>
+<td>解密 IPsec ESP 包</td>
+</tr>
+<tr>
+<td><code>-b</code></td>
+<td>BGP 用 asdot 表示 AS 号</td>
+</tr>
+<tr>
+<td><code>-M &lt;secret&gt;</code></td>
+<td>校验 TCP-MD5 摘要</td>
+</tr>
+<tr>
+<td><code>-m &lt;模块&gt;</code></td>
+<td>加载 SMI MIB 模块</td>
+</tr>
+<tr>
+<td><code>-H</code></td>
+<td>检测 802.11s mesh 头</td>
+</tr>
+<tr>
+<td><code>-l</code></td>
+<td>stdout 行缓冲</td>
+</tr>
+<tr>
+<td><code>-U</code></td>
+<td>按包缓冲输出</td>
+</tr>
+<tr>
+<td><code>--count</code></td>
+<td>只统计包数不打印</td>
+</tr>
+<tr>
+<td><code>--print</code></td>
+<td><code>-w</code> 写文件时同时打印</td>
+</tr>
+<tr>
+<td><code>--print-sampling=nth</code></td>
+<td>每 n 个包打印一次</td>
+</tr>
+<tr>
+<td><code>-Z &lt;用户&gt;</code></td>
+<td>抓包后降权到指定用户</td>
+</tr>
+<tr>
+<td><code>-h</code> / <code>--version</code></td>
+<td>帮助 / 版本</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="4-过滤表达式-expression"><a href="#4-过滤表达式-expression" class="headerlink" title="4. 过滤表达式 expression"></a>4. 过滤表达式 expression</h2><p>过滤表达式是一个<strong>布尔表达式</strong>，决定哪些包会被抓取。它由三类限定词（qualifier）组合而成：</p>
+<h3 id="4-1-三类限定词"><a href="#4-1-三类限定词" class="headerlink" title="4.1 三类限定词"></a>4.1 三类限定词</h3><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>类型限定词 type</strong></td>
+<td>标识后面的标识符属于什么类型</td>
+<td><code>host</code>、<code>net</code>、<code>port</code>、<code>portrange</code></td>
+</tr>
+<tr>
+<td><strong>方向限定词 dir</strong></td>
+<td>指明匹配方向（源或目的）</td>
+<td><code>src</code>、<code>dst</code></td>
+</tr>
+<tr>
+<td><strong>协议限定词 proto</strong></td>
+<td>限定匹配哪个协议</td>
+<td><code>ether</code>、<code>ip</code>、<code>ip6</code>、<code>tcp</code>、<code>udp</code>、<code>arp</code>、<code>icmp</code> 等</td>
+</tr>
+</tbody></table></div>
+<p>例如 <code>dst host 192.0.2.1</code>：<code>dst</code>（方向）+ <code>host</code>（类型）+ <code>192.0.2.1</code>（值）。</p>
+<h3 id="4-2-地址类原语（最常用）"><a href="#4-2-地址类原语（最常用）" class="headerlink" title="4.2 地址类原语（最常用）"></a>4.2 地址类原语（最常用）</h3><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>host 192.0.2.1</code></td>
+<td>源或目的是该主机</td>
+</tr>
+<tr>
+<td><code>src host 192.0.2.1</code></td>
+<td>源是该主机</td>
+</tr>
+<tr>
+<td><code>dst host 192.0.2.1</code></td>
+<td>目的是该主机</td>
+</tr>
+<tr>
+<td><code>gateway host1</code></td>
+<td>用作网关的数据包（源或目的解析不到该主机）</td>
+</tr>
+<tr>
+<td><code>net 192.168.0.0/24</code> 或 <code>net 192.168.0.0 mask 255.255.255.0</code></td>
+<td>匹配网段</td>
+</tr>
+<tr>
+<td><code>net 192.168.0</code></td>
+<td>匹配 192.168.0.0/16</td>
+</tr>
+<tr>
+<td><code>port 8080</code></td>
+<td>源或目的端口为 8080</td>
+</tr>
+<tr>
+<td><code>portrange 80-90</code></td>
+<td>端口范围</td>
+</tr>
+</tbody></table></div>
+<h3 id="4-3-协议类原语"><a href="#4-3-协议类原语" class="headerlink" title="4.3 协议类原语"></a>4.3 协议类原语</h3><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ip</code> / <code>ip6</code> / <code>arp</code> / <code>tcp</code> / <code>udp</code> / <code>icmp</code></td>
+<td>限定协议</td>
+</tr>
+<tr>
+<td><code>ether host 00:11:22:33:44:55</code></td>
+<td>匹配 MAC 地址</td>
+</tr>
+<tr>
+<td><code>tcp port 80</code></td>
+<td>TCP 协议且端口为 80</td>
+</tr>
+</tbody></table></div>
+<h3 id="4-4-逻辑与关系运算"><a href="#4-4-逻辑与关系运算" class="headerlink" title="4.4 逻辑与关系运算"></a>4.4 逻辑与关系运算</h3><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>运算符</th>
+<th>含义</th>
+<th>等价写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>and</code> / <code>&amp;&amp;</code></td>
+<td>与</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>or</code> / <code>||</code></td>
+<td>或</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>not</code> / <code>!</code></td>
+<td>非</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>=</code> / <code>==</code> / <code>!=</code> / <code>&lt;</code> / <code>&gt;</code> / <code>&lt;=</code> / <code>&gt;=</code></td>
+<td>关系比较</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>&amp;</code> <code>|</code> <code>&lt;&lt;</code> <code>&gt;&gt;</code></td>
+<td>算术/位运算</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<h3 id="4-5-按位抓包（高级）：TCP-标志位过滤"><a href="#4-5-按位抓包（高级）：TCP-标志位过滤" class="headerlink" title="4.5 按位抓包（高级）：TCP 标志位过滤"></a>4.5 按位抓包（高级）：TCP 标志位过滤</h3><p>TCP 头部第 13 字节存放控制位（URG/ACK/PSH/RST/SYN/FIN），可以用位运算精确匹配。</p>
+<ul>
+<li>只抓<strong>纯 SYN 包</strong>（只有 SYN 位置 1）：<code>tcp[13] == 2</code></li>
+<li>抓<strong>所有含 SYN 的包</strong>（含 SYN-ACK 等）：<code>tcp[13] &amp; 2 == 2</code></li>
+<li>抓 SYN/FIN 包：<code>tcp[tcpflags] &amp; (tcp-syn\|tcp-fin) != 0</code></li>
+</ul>
+<p>tcpdump 也提供了命名常量简化书写：<code>tcp-syn</code>、<code>tcp-fin</code>、<code>tcp-rst</code>、<code>tcp-ack</code>、<code>tcp-urg</code>、<code>tcp-psh</code>、<code>tcp-ece</code>、<code>tcp-cwr</code>。</p>
+<blockquote>
+<p><strong>小贴士</strong>：推荐优先用命名常量（<code>tcp[tcpflags] &amp; tcp-syn != 0</code>）而不是裸数字 <code>tcp[13] == 2</code>，可读性更好。</p>
+</blockquote>
+<hr>
+<h2 id="5-输出格式"><a href="#5-输出格式" class="headerlink" title="5. 输出格式"></a>5. 输出格式</h2><p>输出格式取决于被监控的协议：</p>
+<h3 id="链路层头部（-e）"><a href="#链路层头部（-e）" class="headerlink" title="链路层头部（-e）"></a>链路层头部（<code>-e</code>）</h3><p>显示以太网地址、协议、包长度。</p>
+<h3 id="IPv4-数据包"><a href="#IPv4-数据包" class="headerlink" title="IPv4 数据包"></a>IPv4 数据包</h3><p><code>-v</code> 详细模式会显示：<code>tos, ttl, id, offset, flags, proto, length, options</code>。</p>
+<h3 id="TCP-数据包"><a href="#TCP-数据包" class="headerlink" title="TCP 数据包"></a>TCP 数据包</h3><p>标准格式：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">src &gt; dst: Flags [tcpflags], seq data-seqno, ack ackno, win window, urg urgent, options [opts], length len</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>序列号默认是<strong>相对值</strong>，加 <code>-S</code> 显示绝对值。</li>
+<li>标志位符号：<code>S</code>=SYN、<code>A</code>=ACK、<code>F</code>=FIN、<code>R</code>=RST、<code>P</code>=PSH、<code>U</code>=URG。</li>
+</ul>
+<h3 id="UDP-数据包"><a href="#UDP-数据包" class="headerlink" title="UDP 数据包"></a>UDP 数据包</h3><p>格式简单：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">src &gt; dst: udp length</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="名称服务器请求-响应（DNS）"><a href="#名称服务器请求-响应（DNS）" class="headerlink" title="名称服务器请求/响应（DNS）"></a>名称服务器请求/响应（DNS）</h3><p>显示 DNS 查询与响应，标记符号含义：</p>
+<ul>
+<li><code>+</code> 表示期望递归（recursion desired）</li>
+<li><code>-</code> 表示递归可用（recursion available）</li>
+<li><code>*</code> 表示权威回答（authoritative answer）</li>
+</ul>
+<h3 id="其他协议"><a href="#其他协议" class="headerlink" title="其他协议"></a>其他协议</h3><p>对 SMB/CIFS/NFS/AFS 等有丰富的解码支持，会显示 RPC 调用、事务 ID、文件句柄等。</p>
+<hr>
+<h2 id="6-常用示例"><a href="#6-常用示例" class="headerlink" title="6. 常用示例"></a>6. 常用示例</h2><figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 抓取所有网卡上的包（Linux）</span></span><br><span class="line">tcpdump -ni any</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 抓取 8080 端口的所有包</span></span><br><span class="line">tcpdump -n <span class="string">'port 8080'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 抓取发往或来自 192.0.2.1 的所有包</span></span><br><span class="line">tcpdump -n <span class="string">'host 192.0.2.1'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 抓取来自 192.0.2.1 且端口为 53（DNS）的包</span></span><br><span class="line">tcpdump -n <span class="string">'src host 192.0.2.1 and port 53'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 抓取所有 ICMP 包</span></span><br><span class="line">tcpdump -n icmp</span><br><span class="line"></span><br><span class="line"><span class="comment"># 6. 把 8080 端口的包写入文件</span></span><br><span class="line">tcpdump -v -w out.pcap <span class="string">'port 8080'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 7. 在每行输出前打印包序号</span></span><br><span class="line">tcpdump -n -# <span class="string">'port 8080'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 8. 打印 TCP 会话的 SYN 和 FIN 包（连接建立与结束）</span></span><br><span class="line">tcpdump -n <span class="string">'tcp[tcpflags] &amp; (tcp-syn|tcp-fin) != 0'</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 9. 抓取所有 IPv4 中、端口 80 上携带 HTTP 数据的包</span></span><br><span class="line">tcpdump -n <span class="string">'tcp port 80 and (((ip[2:2] - ((ip[0]&amp;0xf)&lt;&lt;2)) - ((tcp[12]&amp;0xf0)&gt;&gt;2)) != 0)'</span></span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="实战技巧"><a href="#实战技巧" class="headerlink" title="实战技巧"></a>实战技巧</h3><ul>
+<li><strong>抓取后离线分析</strong>：先用 <code>-w file.pcap</code> 存盘，再用 <code>-r file.pcap</code> 读回分析，避免实时过滤耗时。</li>
+<li><strong>避免 DNS 反解拖慢抓包</strong>：永远加 <code>-n</code>（或 <code>-nn</code> 连端口号也不解析）。</li>
+<li><strong>长抓包文件滚动</strong>：<code>-C 100 -W 10 -G 3600 -z gzip</code>：每 100MB 或每小时滚动、最多保留 10 个、旧文件自动 gzip。</li>
+<li><strong>只抓包头节省空间</strong>：<code>-s 0</code> 或 <code>-s 96</code> 抓每个包前 96 字节（通常足够分析 header）。</li>
+<li><strong>生产环境抓包权限</strong>：用 <code>-Z tcpdump</code> 抓完即丢权限，更安全。</li>
+</ul>
+<hr>
+<h2 id="7-兼容性与相关文档"><a href="#7-兼容性与相关文档" class="headerlink" title="7. 兼容性与相关文档"></a>7. 兼容性与相关文档</h2><p><strong>运行依赖</strong>：需要 libpcap 1.0 或更高版本。TCP 标志位名称 <code>tcp-ece</code> 和 <code>tcp-cwr</code> 需要 libpcap 1.9.0+。</p>
+<p><strong>相关文档</strong>：<code>stty(1)</code>、<code>pcap(3PCAP)</code>、<code>pcap-savefile</code>、<code>pcap-filter</code>、<code>pcap-tstamp</code>。</p>
+<p><strong>作者</strong>：最初由 Lawrence Berkeley National Laboratory 的 Van Jacobson、Craig Leres 和 Steven McCanne 编写；现由 The Tcpdump Group 维护，IPv6/IPsec 支持来自 WIDE/KAME 项目。</p>
+<p><strong>已知缺陷</strong>：</p>
+<ul>
+<li>不能正确重组 IP 分片，导致长度计算不准确；</li>
+<li>DNS 反向查询（inverse query）无法正确 dump；</li>
+<li>跨夏令时切换的抓包，时间戳会偏差。</li>
+</ul>
+<hr>
+<blockquote>
+<p>文档整理自官方 man page，结合实际使用经验补充了实战技巧部分。如有疑问或发现疏漏，欢迎对照原版 man page 校验。</p>
+</blockquote>
+</article>
+
+
+<div class="article-footer slide-up">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section></div>
+
+<div class="related-wrap slide-up" id="read-next"><section class="body"><div class="item" id="prev"><div class="note"><svg class="icon" viewBox="0 0 1 1" data-icon="default:arrow-left" aria-hidden="true"></svg> 回顾上一篇</div><a href="/voip/%E5%B7%A5%E5%85%B7%E7%B1%BB/sox-%E9%9F%B3%E9%A2%91%E5%A4%84%E7%90%86%E5%B7%A5%E5%85%B7/">sox-音频处理工具</a></div><div class="item" id="next"></div></section></div>
+
+
+
+
+<footer class="page-footer slide-up footnote"><hr><div class="text"><p>© 2018–2026 小周周 · 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar">Stellar</a> 构建</p>
+</div></footer>
+</main>
+<aside data-stellar-runtime-region id="rightbar-region" class="site-region site-region--rightbar" data-region="rightbar" aria-label="Rightbar"><div class="site-region__surface ui-drawer-surface"><div class="site-region__viewport"><div class="widgets widget-stack widget-stack--rightbar widget-stack--rightbar"><div class="widget-instance widget-instance--toc" data-widget-id="rightbar:1:toc" data-presentation="rightbar">
+
+
+<widget class="widget-wrapper slide-up toc" id="data-toc" collapse="false">
+  
+    <div class="widget-header dis-select">
+      <span class="name">本文目录</span>
+      <button type="button" class="cap-action ui-interactive card-hover card-hover--spotlight" data-shell-action="toggle-toc" aria-label="Toggle table of contents" aria-pressed="false"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></span></button>
+    </div>
+  
+  <div class="widget-body"><ol class="toc ui-collection-adapter"><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4%E9%80%9F%E6%9F%A5"><span class="toc-text">常用命令速查</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4"><span class="toc-text">常用命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E6%89%A9%E5%B1%95-%E4%B8%8D%E5%B8%B8%E7%94%A8"><span class="toc-text">扩展 &#x2F; 不常用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#1-%E5%90%8D%E7%A7%B0%E4%B8%8E%E6%A6%82%E8%BF%B0"><span class="toc-text">1. 名称与概述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#2-%E8%AF%AD%E6%B3%95-Synopsis"><span class="toc-text">2. 语法 Synopsis</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#3-%E9%80%89%E9%A1%B9-Options"><span class="toc-text">3. 选项 Options</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E5%B8%B8%E7%94%A8%E9%80%89%E9%A1%B9"><span class="toc-text">常用选项</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E8%BF%9B%E9%98%B6-%E4%B8%8D%E5%B8%B8%E7%94%A8%E9%80%89%E9%A1%B9"><span class="toc-text">进阶 &#x2F; 不常用选项</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#4-%E8%BF%87%E6%BB%A4%E8%A1%A8%E8%BE%BE%E5%BC%8F-expression"><span class="toc-text">4. 过滤表达式 expression</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-1-%E4%B8%89%E7%B1%BB%E9%99%90%E5%AE%9A%E8%AF%8D"><span class="toc-text">4.1 三类限定词</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-2-%E5%9C%B0%E5%9D%80%E7%B1%BB%E5%8E%9F%E8%AF%AD%EF%BC%88%E6%9C%80%E5%B8%B8%E7%94%A8%EF%BC%89"><span class="toc-text">4.2 地址类原语（最常用）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-3-%E5%8D%8F%E8%AE%AE%E7%B1%BB%E5%8E%9F%E8%AF%AD"><span class="toc-text">4.3 协议类原语</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-4-%E9%80%BB%E8%BE%91%E4%B8%8E%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97"><span class="toc-text">4.4 逻辑与关系运算</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-5-%E6%8C%89%E4%BD%8D%E6%8A%93%E5%8C%85%EF%BC%88%E9%AB%98%E7%BA%A7%EF%BC%89%EF%BC%9ATCP-%E6%A0%87%E5%BF%97%E4%BD%8D%E8%BF%87%E6%BB%A4"><span class="toc-text">4.5 按位抓包（高级）：TCP 标志位过滤</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#5-%E8%BE%93%E5%87%BA%E6%A0%BC%E5%BC%8F"><span class="toc-text">5. 输出格式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E9%93%BE%E8%B7%AF%E5%B1%82%E5%A4%B4%E9%83%A8%EF%BC%88-e%EF%BC%89"><span class="toc-text">链路层头部（-e）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#IPv4-%E6%95%B0%E6%8D%AE%E5%8C%85"><span class="toc-text">IPv4 数据包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#TCP-%E6%95%B0%E6%8D%AE%E5%8C%85"><span class="toc-text">TCP 数据包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#UDP-%E6%95%B0%E6%8D%AE%E5%8C%85"><span class="toc-text">UDP 数据包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E5%90%8D%E7%A7%B0%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%AF%B7%E6%B1%82-%E5%93%8D%E5%BA%94%EF%BC%88DNS%EF%BC%89"><span class="toc-text">名称服务器请求&#x2F;响应（DNS）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E5%85%B6%E4%BB%96%E5%8D%8F%E8%AE%AE"><span class="toc-text">其他协议</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#6-%E5%B8%B8%E7%94%A8%E7%A4%BA%E4%BE%8B"><span class="toc-text">6. 常用示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E5%AE%9E%E6%88%98%E6%8A%80%E5%B7%A7"><span class="toc-text">实战技巧</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#7-%E5%85%BC%E5%AE%B9%E6%80%A7%E4%B8%8E%E7%9B%B8%E5%85%B3%E6%96%87%E6%A1%A3"><span class="toc-text">7. 兼容性与相关文档</span></a></li></ol></div>
+  <div class="widget-footer"><a class="top ui-interactive" onclick="util.scrollTop()"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" d="M20.536 3.464C22 4.93 22 7.286 22 12s0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12s0-7.071 1.464-8.536C4.93 2 7.286 2 12 2s7.071 0 8.535 1.464" opacity=".5"/><path fill="currentColor" d="M9.53 12.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 9.56z"/><path fill="currentColor" d="M9.53 16.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 13.56z"/></svg></span><span>回到顶部</span></a></div>
+</widget>
+
+
+</div></div></div></div></aside>
+</div><button type="button" class="site-scrim" data-shell-action="dismiss-drawer" aria-label="Close navigation" tabindex="-1"></button><div data-stellar-runtime-region class="site-dock" role="group" aria-label="Layout panels">
+  <button type="button" class="site-dock__button site-dock__button--rightbar ui-interactive" aria-label="Open rightbar" aria-controls="rightbar-region" aria-expanded="false" data-shell-action="toggle-rightbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type="button" class="site-dock__button site-dock__button--leftbar ui-interactive" aria-label="Open leftbar" aria-controls="leftbar-region" aria-expanded="false" data-shell-action="toggle-leftbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+
+<dialog data-stellar-runtime-region class="search-dialog" id="site-search-dialog" aria-labelledby="site-search-title">
+  <div class="search-dialog__panel search-wrapper" id="site-search-wrapper" searching="false">
+    <div class="search-dialog__header">
+      <div class="search-form" role="search">
+        <span class="search-button" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"/><circle cx="14" cy="11" r="4"/></g></svg></span>
+        <input type="search" class="search-input" id="site-search-input" aria-labelledby="site-search-title" placeholder="搜索">
+      </div>
+      <button type="button" class="search-dialog__close" data-shell-action="close-search" aria-label="关闭搜索">×</button>
+    </div>
+    
+      <div class="search-dialog__scope" role="radiogroup" aria-labelledby="site-search-title" hidden>
+        <label class="search-dialog__scope-option" data-search-scope-option="all">
+          <input class="ui-radio" type="radio" name="site-search-scope" value="all">
+          <span>全站</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="blog" hidden>
+          <input class="ui-radio" type="radio" name="site-search-scope" value="blog">
+          <span>博客</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="current" hidden>
+          <input class="ui-radio" type="radio" name="site-search-scope" value="current">
+          <span data-search-scope-current-label></span>
+        </label>
+      </div>
+    
+    <h2 class="search-dialog__title" id="site-search-title">站内搜索</h2>
+    <div class="search-result" id="site-search-result"></div>
+    <div class="search-no-result">没有找到内容！</div>
+  </div>
+</dialog>
+</div><div class="site-scripts">
+<script data-stellar-script="core" src="/js/stellar-icons.js?v=39c6ac17e854ffe2"></script>
+
+<script data-stellar-script="defines">
+  window.canonical = window.stellarClientData.canonical;
+  const ctx = window.stellarClientData.ctx;
+  window.canonical.param = {permalink: "https://abbyz.js.org/voip/%E5%B7%A5%E5%85%B7%E7%B1%BB/tcpdump-%E5%91%BD%E4%BB%A4%E8%AF%A6%E8%A7%A3/", checklink: ctx.services.video.js};
+  ctx.date_suffix = {"just":"刚刚","min":"分钟前","hour":"小时前","day":"天前"};
+  if (ctx.search) Object.assign(ctx.search, {"more":"更多","no_more":"没有更多了"});
+  const def = window.stellarClientData.def;
+  window.ctx = ctx;
+  window.def = def;
+</script>
+
+
+<!-- core: 迁移期 DOM/资源兼容工具；Extension 注册与生命周期由 ESM runtime 所有 -->
+<script data-stellar-script="core" src="/js/utils.js?v=2.0.0"></script>
+<script data-stellar-script="core" src="/js/main.js?v=2.0.0" defer></script>
+<script data-stellar-script="core" defer src="/js/profile.js?v=2.0.0"></script>
+
+
+
+
+
+<script data-stellar-script="core" type="application/json" id="stellar-runtime-config">{"version":1,"root":"/","policy":{"cache":{"enabled":true,"defaultTtl":3600,"ttl":{"giscus":600,"waline":600,"artalk":600,"memos":600,"memos-user":86400,"sites":86400,"friends":86400,"friends_and_posts":86400,"siteinfo":86400},"maxEntries":200},"request":{"retries":2,"timeoutMs":5000,"idleTimeoutMs":3000,"maxCacheEntryBytes":204800},"features":{"codeCopyToastMs":2500},"providers":{"linkPrefetch":"flying_pages","lightbox":"fancybox","diagrams":"mermaid"}},"extensions":[{"id":"pin-slider","module":"/js/runtime/extensions/pin-slider.js","scope":"region","when":{"selector":".pin-slider"},"config":{}},{"id":"page-controls","module":"/js/runtime/extensions/page-controls.js","scope":"region","when":{"always":true},"config":{"highlight":"/js/search/highlight.js","tagtree":"/js/tagtree.js"}},{"id":"partial-navigation","module":"/js/runtime/extensions/partial-navigation.js","scope":"document","when":{"always":true},"config":{}},{"id":"color-scheme-switch","module":"/js/runtime/extensions/color-scheme-switch.js","scope":"document","when":{"always":true},"config":{"messages":{"light":"切换到浅色模式","dark":"切换到深色模式","auto":"切换到跟随系统配色"}}},{"id":"search","module":"/js/runtime/extensions/search.js","scope":"document","when":{"selector":".search-input"},"config":{"provider":"local","options":{"scope":"all","includeContent":true,"cacheTtlSeconds":86400},"assets":{"client":null,"provider":"/js/search/local-search.js","shortcut":"/js/search/shortcut.js"}}},{"id":"hero-parallax","module":"/js/runtime/extensions/hero-parallax.js","scope":"region","when":{"selector":".wiki-hero"},"config":{}},{"id":"hero-effect","module":"/js/runtime/extensions/hero-effect.js","scope":"region","when":{"selector":"canvas[data-hero-effect]"},"config":{}},{"id":"lazy-loading","module":"/js/runtime/extensions/lazy-loading.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"}},{"id":"deferred-icons","module":"/js/runtime/extensions/deferred-icons.js","scope":"region","when":{"selector":"svg.icon[data-icon]"},"config":{}},{"id":"dropdown","module":"/js/runtime/extensions/dropdown.js","scope":"region","when":{"selector":"details.dropdown"},"config":{}},{"id":"services","module":"/js/runtime/extensions/services.js","scope":"region","when":{"selector":"#artalk_container, #twikoo_container, #waline_container, .data-service, [class*='ds-'], a[cardlink], a[data-md-link][data-siteinfo-api], .site-card [data-siteinfo-api], .voice\u003eaudio, .video\u003evideo, .chat-file"},"config":{"marked":"https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js"}},{"id":"settings","module":"/js/runtime/extensions/settings.js","scope":"region","when":{"selector":".settings-page"},"config":{}},{"id":"link-prefetch","module":"/js/runtime/extensions/link-prefetch.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"}},{"id":"lightbox","module":"/js/runtime/extensions/lightbox.js","scope":"region","when":{"selector":"[data-fancybox]:not(.error), .with-fancybox, .ds-memos, .timenode p\u003eimg"},"config":{"enabled":true,"selector":".timenode p\u003eimg","assets":{"localCss":"/css/plugins/fancybox.css","js":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js","css":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"}}},{"id":"reveal","module":"/js/runtime/extensions/reveal.js","scope":"region","when":{"selector":".slide-up"},"config":{"enabled":true,"duration":800,"interval":200,"distance":8,"blur":4}},{"id":"code-copy","module":"/js/runtime/extensions/code-copy.js","scope":"region","when":{"selector":".code"},"config":{"assets":{"js":"/js/plugins/copycode.js"},"messages":{"label":"复制","copied":"复制成功","denied":"未获得剪贴板权限","unsupported":"当前浏览器不支持剪贴板或页面不是 HTTPS"}}},{"id":"adaptive-text","module":"/js/runtime/extensions/adaptive-text.js","scope":"region","when":{"selector":"[data-text-adaptive]"},"config":{"assets":{"colorJs":"/js/color.js","js":"/js/plugins/adaptive-text.js"}}},{"id":"swiper","module":"/js/runtime/extensions/swiper.js","scope":"region","when":{"selector":"#swiper-api"},"config":{"assets":{"localCss":"/css/plugins/swiper.css","js":"https://unpkg.com/swiper@10.3/swiper-bundle.min.js","css":"https://unpkg.com/swiper@10.3/swiper-bundle.min.css"}}}]}</script>
+<script data-stellar-script="core" type="module" src="/js/runtime/index.js?v=2.0.0&runtime=1"></script>
+
+
+<!-- inject -->
+<script src="/js/list-full-title.js" defer></script>
+
+<script data-stellar-script="core" defer src="/js/navigation-init.js?v=2.0.0"></script>
+</div></body></html>
+
