@@ -1,6 +1,7 @@
 ---
 title: bootstrap 嵌套模态框 二级模态框关闭导致一级模态框无法滚动
 date: '2019-01-24T14:36:36+08:00'
+updated: '2019-01-24T14:36:36+08:00'
 permalink: uncategorized/bootstrap-open-two-model-noScroll/
 tags:
   - bootstrap

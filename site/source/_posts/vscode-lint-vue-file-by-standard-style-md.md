@@ -1,6 +1,7 @@
 ---
 title: 如何在vscode中用standard style 风格去验证 vue文件
 date: '2018-11-15T18:03:37+08:00'
+updated: '2018-11-15T18:03:37+08:00'
 permalink: uncategorized/vscode-lint-vue-file-by-standard-style-md/
 tags:
   - vue

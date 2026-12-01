@@ -1,6 +1,7 @@
 ---
 title: gitbash生存指南 之 git常用命令与oh-my-zsh常用缩写
 date: '2019-03-15T12:11:31+08:00'
+updated: '2019-03-15T12:11:31+08:00'
 permalink: uncategorized/git-commom-cmds/
 tags:
   - git

@@ -8,6 +8,7 @@ categories:
 tags:
   - SIP
   - SDP
+updated: '2026-01-28 15:05:45'
 collection: {profile: wiki, id: voip}
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: VI必备常用场景快捷操作
 date: '2018-11-15T17:36:24+08:00'
+updated: '2018-11-15T17:36:24+08:00'
 permalink: uncategorized/vi-useful-expressions-md/
 tags:
   - vi

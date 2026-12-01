@@ -1,6 +1,7 @@
 ---
 title: Array的方法总结
 date: '2018-12-17T15:28:42+08:00'
+updated: '2018-12-17T15:28:42+08:00'
 permalink: uncategorized/say-Array-methods-about-js-md/
 tags:
   - js

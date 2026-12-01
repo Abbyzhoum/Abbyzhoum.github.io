@@ -8,6 +8,7 @@ categories:
 tags:
   - FreeSWITCH
   - 环境搭建
+updated: '2026-03-03 17:15:25'
 collection: {profile: wiki, id: voip}
 ---
 

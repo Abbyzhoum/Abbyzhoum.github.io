@@ -7,6 +7,7 @@ categories:
   - FreeSWITCH
 tags:
   - FreeSWITCH
+updated: '2026-03-11 17:06:06'
 collection: {profile: wiki, id: voip}
 ---
 

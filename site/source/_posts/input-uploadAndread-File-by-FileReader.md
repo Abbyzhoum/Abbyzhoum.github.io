@@ -1,6 +1,7 @@
 ---
 title: 纯js读取csv文件, by DOM
 date: '2018-11-30T14:48:51+08:00'
+updated: '2018-11-30T14:48:51+08:00'
 permalink: uncategorized/input-uploadAndread-File-by-FileReader/
 tags:
   - js

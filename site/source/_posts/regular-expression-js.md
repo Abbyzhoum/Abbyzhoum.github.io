@@ -1,6 +1,7 @@
 ---
 title: 正则表达式小结
 date: '2018-12-17T15:03:24+08:00'
+updated: '2018-12-17T15:03:24+08:00'
 permalink: uncategorized/regular-expression-js/
 tags:
   - js

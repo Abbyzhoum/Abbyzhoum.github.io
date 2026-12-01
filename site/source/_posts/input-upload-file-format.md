@@ -1,6 +1,7 @@
 ---
 title: file文件上传格式大全
 date: '2018-11-30T16:03:46+08:00'
+updated: '2018-11-30T16:03:46+08:00'
 permalink: uncategorized/input-upload-file-format/
 tags:
   - js
