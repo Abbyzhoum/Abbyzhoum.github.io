@@ -1,0 +1,1532 @@
+
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/2.0.0" theme-name="Stellar" theme-version="2.0.0">
+  
+  
+  <meta name="generator" content="Hexo 8.1.2">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title data-stellar-page-meta>VoIP 通信技术：fs 启动有报错 - 小熊🐻</title>
+  <script data-stellar-script="core">
+    (function () {
+      var key = 'stellar:v2:leftbar-state';
+      var fallback = "expanded";
+      try {
+        var value = localStorage.getItem(key);
+        document.documentElement.dataset.leftbarState = value === 'collapsed' || value === 'expanded' ? value : fallback;
+      } catch (error) {
+        document.documentElement.dataset.leftbarState = fallback;
+      }
+    })();
+  </script>
+
+  <meta name="description" content="记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。" data-stellar-page-meta="">
+<meta property="og:type" content="website" data-stellar-page-meta="">
+<meta property="og:title" content="fs 启动有报错" data-stellar-page-meta="">
+<meta property="og:url" content="https://abbyz.js.org/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/fs-%E5%90%AF%E5%8A%A8%E6%9C%89%E6%8A%A5%E9%94%99/" data-stellar-page-meta="">
+<meta property="og:site_name" content="小熊🐻" data-stellar-page-meta="">
+<meta property="og:description" content="记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。" data-stellar-page-meta="">
+<meta property="og:locale" content="zh_CN" data-stellar-page-meta="">
+<meta property="article:author" content="小周周" data-stellar-page-meta="">
+<meta name="twitter:card" content="summary" data-stellar-page-meta=""><meta name="twitter:title" content="fs 启动有报错" data-stellar-page-meta="">
+  
+  
+  <meta name="keywords" content="故障排查" data-stellar-page-meta="">
+
+  <!-- feed -->
+  
+
+  <link rel="preload" href="/css/main.css?v=2.0.0" as="style">
+  <link rel="stylesheet" href="/css/main.css?v=2.0.0">
+  <style>:root{--text-loading:"正在加载";--text-loading-error:"加载失败，请稍后重试。"}</style>
+
+
+  
+
+  
+
+  <script type="application/ld+json" data-stellar-page-meta="">{"@context":"https://schema.org","@type":"WebPage","@id":"https://abbyz.js.org/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/fs-%E5%90%AF%E5%8A%A8%E6%9C%89%E6%8A%A5%E9%94%99/","name":"fs 启动有报错","description":"记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。","url":"https://abbyz.js.org/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/fs-%E5%90%AF%E5%8A%A8%E6%9C%89%E6%8A%A5%E9%94%99/","isPartOf":{"@type":"WebSite","name":"小熊🐻","url":"https://abbyz.js.org"}}</script>
+  <link rel="stylesheet" href="/custom-purple.css">
+
+  <link rel="stylesheet" href="/css/stellar-icons.css?v=7c185ad1a9a79674">
+  <link rel="preload" as="script" href="/js/stellar-icons.js?v=39c6ac17e854ffe2">
+  
+  
+</head>
+<body data-page-type="content" data-page-layout="page" data-article-style="tech"><div data-stellar-runtime-region id="site-cover" class="site-cover"></div><div class="site-shell" id="start" data-regions="leftbar rightbar"><div class="site-workspace">
+<aside data-stellar-runtime-region id="leftbar-region" class="site-region site-region--leftbar" data-region="leftbar" aria-label="Leftbar"><div class="site-region__surface ui-surface"><div class="site-region__decoration" aria-hidden="true"></div><div class="site-region__viewport"><header class="site-region__header site-region__zone site-region__zone--top">
+    <div class="widget-instance widget-instance--brand" data-widget-id="leftbar:fixed:brand" data-presentation="leftbar" data-leftbar-rail>
+<header class="brand-header brand-header--regular"><div class="brand-navigation"><a class="brand-navigation__back cap" href="/wiki/"><span class="ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></span><span>所有项目</span></a></div><div class="brand-navigation-rail">
+<nav class="menu dis-select">
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight is-icon-only" href="&#x2F;wiki&#x2F;" title="所有项目" aria-label="所有项目">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></span>
+  
+  
+  
+  
+</a>
+
+  
+</div>
+
+</nav>
+</div><div class="brand-wrap"><a class="brand-title" href="&#x2F;wiki&#x2F;voip&#x2F;"><div class="brand-name">VoIP 通信技术</div><div class="brand-tagline cap">OpenSIPS · SIP 协议 · 故障排查</div></a></div><div class="brand-search">
+
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<button class="ui-collection__item ui-interactive card-hover card-hover--spotlight search-trigger has-hover-surface" type="button" title="搜索" aria-label="搜索" data-shell-action="open-search" data-search-instance="leftbar-brand-search" data-search-domain="wiki:voip" data-search-domain-label="VoIP 通信技术" data-search-domain-blog="false">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"/><circle cx="14" cy="11" r="4"/></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">搜索</span>
+      
+      
+    </span>
+  
+  <kbd class="search-shortcut" aria-hidden="true">⌘K</kbd>
+
+  
+</button>
+
+  
+</div>
+
+
+</div></header>
+</div>
+  </header>
+  <div class="site-region__body site-region__zone site-region__zone--body">
+    
+    <div class="widgets widget-stack widget-stack--leftbar widget-stack--body"><div class="widget-instance widget-instance--tree" data-widget-id="leftbar:0:tree" data-presentation="leftbar" data-leftbar-rail>
+
+
+<widget class="widget-wrapper doc-tree-widget" data-wiki="voip">
+  
+  <div class="widget-body"><section class="widget-section"><div class="widget-header dis-select"><span class="name">SIP 协议</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;osi-model-voice-protocols&#x2F;" title="OSI 模型与语音协议对照">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">OSI 模型与语音协议对照</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;rtp-rtcp-in-sdp&#x2F;" title="SDP 中的 RTP 与 RTCP">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SDP 中的 RTP 与 RTCP</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sdp-protocol&#x2F;" title="SDP 协议详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SDP 协议详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-components&#x2F;" title="SIP 组件详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 组件详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-dialog-transaction&#x2F;" title="SIP Dialog 与 Transaction 详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP Dialog 与 Transaction 详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-invite-flow&#x2F;" title="INVITE 请求与响应流程">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">I</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">INVITE 请求与响应流程</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-messages&#x2F;" title="SIP 消息类型详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 消息类型详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-response-codes&#x2F;" title="SIP 响应码详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 响应码详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;webrtc-protocols&#x2F;" title="WebRTC 协议栈详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">W</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">WebRTC 协议栈详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">FreeSWITCH</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;CentOS7%E5%AE%89%E8%A3%85FreeSWITCH&#x2F;" title="CentOS7安装FreeSWITCH">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">C</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">CentOS7安装FreeSWITCH</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;FreeSWITCH%E5%91%BC%E5%85%A5%E6%8E%A5%E5%85%A5%E5%85%AC%E5%8F%B8%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE&#x2F;" title="FreeSWITCH呼入接入公司环境配置">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FreeSWITCH呼入接入公司环境配置</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;FreeSWITCH%E6%A8%A1%E5%9D%97%E6%9E%B6%E6%9E%84&#x2F;" title="FreeSWITCH模块架构">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FreeSWITCH模块架构</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;XML%E9%85%8D%E7%BD%AE%E6%B3%A8%E9%87%8A%E9%97%AE%E9%A2%98%E5%A4%84%E7%90%86&#x2F;" title="XML配置注释问题处理">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">X</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">XML配置注释问题处理</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;dialplan&#x2F;" title="Dialplan 拨号计划">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Dialplan 拨号计划</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;fs-cli%E5%91%BD%E4%BB%A4%E8%A1%8C&#x2F;" title="fs-cli命令行">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs-cli命令行</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;macOS%E5%AE%89%E8%A3%85FreeSWITCH&#x2F;" title="macOS安装FreeSWITCH">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">macOS安装FreeSWITCH</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;say-%E6%94%BE%E9%9F%B3%E6%8A%A5%E9%94%99%EF%BC%9ACan-t-find-language-zh&#x2F;" title="say 放音报错：Can&#39;t find language zh">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">say 放音报错：Can&#39;t find language zh</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;488-Not-Acceptable-Here-SDP%E5%8A%A0%E5%AF%86%E6%9C%AA%E8%A7%A3%E5%AF%86%E9%97%AE%E9%A2%98&#x2F;" title="488 Not Acceptable Here-SDP加密未解密问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">488 Not Acceptable Here-SDP加密未解密问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;FS%E4%B8%BB%E5%8A%A8%E5%8F%91%E8%B5%B7%E6%8C%82%E6%96%AD-EMS%E9%80%9A%E8%AF%9D%E8%AF%86%E5%88%AB%E9%80%9A%E8%AF%9D%E4%B8%AD&#x2F;" title="FS主动发起挂断-EMS通话识别通话中">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FS主动发起挂断-EMS通话识别通话中</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;MRCP%E5%A4%B4%E5%AD%97%E6%AE%B5%E8%B6%851024%E4%B8%8A%E9%99%90-vendor-specific%E8%86%A8%E8%83%80&#x2F;" title="MRCP头字段超1024上限-vendor-specific膨胀">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">MRCP头字段超1024上限-vendor-specific膨胀</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;Media-bug-add-failed-%E6%8C%82%E6%96%AD%E4%B8%8EASR%E5%90%AF%E5%8A%A8%E7%AB%9E%E6%80%81&#x2F;" title="Media bug add failed-挂断与ASR启动竞态">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Media bug add failed-挂断与ASR启动竞态</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;RECOGNIZE%E7%BB%84%E8%A3%85MRCPv2%E5%A4%B1%E8%B4%A5-vendor%E5%A4%B4%E8%B6%85%E9%95%BF&#x2F;" title="RECOGNIZE组装MRCPv2失败-vendor头超长">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">RECOGNIZE组装MRCPv2失败-vendor头超长</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight is-active" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;fs-%E5%90%AF%E5%8A%A8%E6%9C%89%E6%8A%A5%E9%94%99&#x2F;" title="fs 启动有报错" aria-current="page">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs 启动有报错</span>
+      
+      
+    </span>
+  
+  
+  <span class="ui-collection__indicator"></span>
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;fs-cli%E8%BF%9E%E6%8E%A5%E9%97%AE%E9%A2%98&#x2F;" title="fs_cli连接问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs_cli连接问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;playback%E6%94%BE%E9%9F%B3%E7%A7%92%E6%8C%82%E9%97%AE%E9%A2%98&#x2F;" title="playback放音秒挂问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">P</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">playback放音秒挂问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;unhold-SDP-recvonly%E5%AF%BC%E8%87%B4%E5%92%A8%E8%AF%A2%E5%88%86%E6%9C%BA%E6%94%B6%E4%B8%8D%E5%88%B0%E4%BF%9D%E6%8C%81%E4%BA%8B%E4%BB%B6&#x2F;" title="unhold-SDP-recvonly导致咨询分机收不到保持事件">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">U</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">unhold-SDP-recvonly导致咨询分机收不到保持事件</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E4%BF%AE%E6%94%B9%E9%85%8D%E7%BD%AE%E6%9C%AA%E7%94%9F%E6%95%88&#x2F;" title="修改配置未生效">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">修</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">修改配置未生效</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%91%BC%E5%8F%ABAbandoned-WRONG-CALL-STATE&#x2F;" title="呼叫Abandoned-WRONG_CALL_STATE">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">呼</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">呼叫Abandoned-WRONG_CALL_STATE</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%91%BC%E5%8F%AB%E5%8D%95%E4%BE%A7%E6%97%A0%E5%A3%B0%E9%9F%B3&#x2F;" title="呼叫单侧无声音">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">呼</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">呼叫单侧无声音</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%A4%96%E5%91%BC%E5%A4%B1%E8%B4%A5-NORMAL-TEMPORARY-FAILURE&#x2F;" title="外呼失败-NORMAL_TEMPORARY_FAILURE">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">外</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">外呼失败-NORMAL_TEMPORARY_FAILURE</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E6%8E%A5%E9%80%9A%E5%90%8E%E7%A7%92%E6%8C%82-ICE-STUN%E7%BC%96%E8%A7%A3%E7%A0%81%E5%99%A8%E9%97%AE%E9%A2%98&#x2F;" title="接通后秒挂-ICE-STUN编解码器问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">接</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">接通后秒挂-ICE-STUN编解码器问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E6%9C%89%E9%80%9A%E8%AF%9D%E6%97%B6%E9%95%BF%E6%97%A0%E5%BD%95%E9%9F%B3-%E7%9F%AD%E5%BD%95%E9%9F%B3%E8%A2%AB%E4%B8%A2%E5%BC%83&#x2F;" title="有通话时长无录音-短录音被丢弃">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">有</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">有通话时长无录音-短录音被丢弃</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">OpenSIPS</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;408-Request-Timeout-%E7%BD%91%E5%85%B3%E4%BF%A1%E4%BB%A4%E4%B8%8D%E9%80%9A&#x2F;" title="408 Request Timeout-网关信令不通">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">408 Request Timeout-网关信令不通</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;422-Session-Timer-Too-Small&#x2F;" title="422-Session-Timer-Too-Small">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">422-Session-Timer-Too-Small</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;484-Address-Incomplete&#x2F;" title="484-Address-Incomplete">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">484-Address-Incomplete</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;485-cr-route-failed-%E8%BF%90%E8%90%A5%E5%95%86ID%E9%87%8D%E5%A4%8D&#x2F;" title="485-cr_route_failed-运营商ID重复">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">485-cr_route_failed-运营商ID重复</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;499-Edge-Send-Timeout&#x2F;" title="499-Edge-Send-Timeout">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">499-Edge-Send-Timeout</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;JSBC-SIP%E9%94%99%E8%AF%AF%E5%93%8D%E5%BA%94%E5%88%86%E6%9E%90&#x2F;" title="JSBC SIP 错误响应分析">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">JSBC SIP 错误响应分析</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;REGISTER%E5%A4%B1%E8%B4%A5-Path%E5%A4%B4%E8%B6%85255-SBC%E9%95%BF%E5%9F%9F%E5%90%8D%E7%B4%AF%E8%AE%A1&#x2F;" title="REGISTER失败-Path头超255-SBC长域名累计">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">REGISTER失败-Path头超255-SBC长域名累计</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;core-edge-%E6%97%A5%E5%BF%97ERROR%E5%85%B3%E9%94%AE%E5%AD%97%E6%8E%92%E6%9F%A5&#x2F;" title="Core&#x2F;Edge 日志 ERROR 关键字排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">C</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Core/Edge 日志 ERROR 关键字排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;dispatcher-gray-traffic-routing&#x2F;" title="Dispatcher 灰度流量路由异常">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Dispatcher 灰度流量路由异常</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;fs-%E8%BF%94%E5%9B%9ENO-ROUTE-DESTINATION-%E8%BD%AC%E6%8E%A5B%E8%AE%BE%E5%A4%87%E5%8F%B7%E4%B8%8D%E5%AD%98%E5%9C%A8&#x2F;" title="fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%A4%96%E5%91%BC480-Temporarily-Unavailable&#x2F;" title="外呼480-Temporarily-Unavailable">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">外</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">外呼480-Temporarily-Unavailable</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E8%AF%AD%E6%B3%95%E9%94%99%E8%AF%AF-set-advertised-port%E5%8F%82%E6%95%B0%E4%B8%BA%E7%A9%BA&#x2F;" title="配置文件语法错误-set_advertised_port参数为空">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">配</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">配置文件语法错误-set_advertised_port参数为空</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%9E%B6%E6%9E%84%E5%8F%82%E8%80%83&#x2F;%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A1%A8%E5%8A%9F%E8%83%BD%E8%AF%B4%E6%98%8E&#x2F;" title="数据库表功能说明">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">数</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">数据库表功能说明</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;402-no-trunk-group&#x2F;" title="OpenSIPS 故障排查：402 No Trunk Group">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">OpenSIPS 故障排查：402 No Trunk Group</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">RTPEngine</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;rtpengine&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;edge%E4%BE%A7%E6%97%A0%E4%B8%8A%E8%A1%8CRTP%E6%B5%81-MEDIA-TIMEOUT604%E6%8C%82%E6%96%AD&#x2F;" title="edge侧无上行RTP流-MEDIA_TIMEOUT604挂断">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">E</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">edge侧无上行RTP流-MEDIA_TIMEOUT604挂断</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;rtpengine&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;subscribe-answer%E7%A9%BA%E6%8C%87%E9%92%88%E5%B4%A9%E6%BA%83-%E8%BF%9B%E7%A8%8B%E9%87%8D%E5%90%AF%E6%8C%87%E4%BB%A4%E8%B6%85%E6%97%B6&#x2F;" title="subscribe-answer空指针崩溃-进程重启指令超时">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">subscribe-answer空指针崩溃-进程重启指令超时</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">JSBC 项目</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;504-Outbound-Forbidden%EF%BC%88%E8%A2%AB%E7%A6%81%E5%91%BC%EF%BC%89&#x2F;" title="504 Outbound Forbidden（被禁呼）">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">5</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">504 Outbound Forbidden（被禁呼）</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;jsbc-%E6%96%B0%E5%A2%9E%E7%9B%91%E6%8E%A7&#x2F;" title="jsbc 新增监控">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">jsbc 新增监控</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;jsbc-%E9%83%A8%E7%BD%B2&#x2F;" title="jsbc 部署">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">jsbc 部署</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;rtpcommand%E6%9F%A5%E8%AF%A2-%E5%92%A8%E8%AF%A2%E8%BD%AC%E6%8E%A5%E6%9C%AA%E6%8E%A8%E6%B5%81ASR&#x2F;" title="rtpcommand查询-咨询转接未推流ASR">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">rtpcommand查询-咨询转接未推流ASR</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E6%A8%A1%E6%8B%9F%E5%91%BC%E5%85%A5%E6%97%A0userData%E6%8E%92%E6%9F%A5&#x2F;" title="模拟呼入无userData排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">模</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">模拟呼入无userData排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;%E7%9F%A5%E8%AF%86%E5%B0%8F%E7%BB%93&#x2F;opensips-cfg-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E6%9F%A5%E7%9C%8B&#x2F;" title="opensips.cfg 配置文件查看">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">opensips.cfg 配置文件查看</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">工具</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;Docker%E9%95%9C%E5%83%8F%E7%A6%BB%E7%BA%BF%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA&#x2F;" title="Docker 镜像离线导入导出">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Docker 镜像离线导入导出</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;Linux-nginx-%E5%AE%89%E8%A3%85&#x2F;" title="Linux nginx 安装">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">L</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Linux nginx 安装</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;sipp-SIP%E5%8E%8B%E5%8A%9B%E6%B5%8B%E8%AF%95%E5%B7%A5%E5%85%B7&#x2F;" title="sipp-SIP压力测试工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sipp-SIP压力测试工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;sngrep-%E5%8F%AF%E8%A7%86%E5%8C%96%E6%8A%93%E5%8C%85%E5%B7%A5%E5%85%B7&#x2F;" title="sngrep-可视化抓包工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sngrep-可视化抓包工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;sox-%E9%9F%B3%E9%A2%91%E5%A4%84%E7%90%86%E5%B7%A5%E5%85%B7&#x2F;" title="sox-音频处理工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sox-音频处理工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;tcpdump-%E5%91%BD%E4%BB%A4%E8%AF%A6%E8%A7%A3&#x2F;" title="tcpdump-命令详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">T</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">tcpdump-命令详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">...</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;" title="VoIP 通信技术文档">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">V</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">VoIP 通信技术文档</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section></div>
+  
+</widget>
+
+
+</div></div>
+  </div>
+  <footer class="site-region__footer">
+    
+    <div class="site-region__system ui-collection" data-layout="inline" data-variant="nav" data-density="compact">
+      <div class="site-region__settings"><div class="widget-instance widget-instance--settings" data-widget-id="leftbar:fixed:settings" data-presentation="leftbar" data-leftbar-rail>
+<a class="settings-widget ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;settings&#x2F;" data-profile-provider="" data-profile-identity-enabled="false" data-profile-fallback-avatar="https:&#x2F;&#x2F;gcore.jsdelivr.net&#x2F;gh&#x2F;cdn-x&#x2F;placeholder@1.0.12&#x2F;avatar&#x2F;round&#x2F;3442075.svg" data-settings-placement="leftbar" data-settings-label="设置" aria-label="设置" title="设置">
+  <span class="settings-widget__avatar" aria-hidden="true">
+    <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M12.4277 2C11.3139 2 10.2995 2.6007 8.27081 3.80211L7.58466 4.20846C5.55594 5.40987 4.54158 6.01057 3.98466 7C3.42773 7.98943 3.42773 9.19084 3.42773 11.5937V12.4063C3.42773 14.8092 3.42773 16.0106 3.98466 17C4.54158 17.9894 5.55594 18.5901 7.58466 19.7915L8.27081 20.1979C10.2995 21.3993 11.3139 22 12.4277 22C13.5416 22 14.5559 21.3993 16.5847 20.1979L17.2708 19.7915C19.2995 18.5901 20.3139 17.9894 20.8708 17C21.4277 16.0106 21.4277 14.8092 21.4277 12.4063V11.5937C21.4277 9.19084 21.4277 7.98943 20.8708 7C20.3139 6.01057 19.2995 5.40987 17.2708 4.20846L16.5847 3.80211C14.5559 2.6007 13.5416 2 12.4277 2Z" clip-rule="evenodd" opacity=".5"/><path d="M12.4277 8.25C10.3567 8.25 8.67773 9.92893 8.67773 12C8.67773 14.0711 10.3567 15.75 12.4277 15.75C14.4988 15.75 16.1777 14.0711 16.1777 12C16.1777 9.92893 14.4988 8.25 12.4277 8.25Z"/></g></svg></span>
+  </span>
+  <span class="settings-widget__name ui-collection__title">设置</span>
+</a>
+</div></div>
+      <button type="button" class="leftbar-state-toggle ui-collection__item ui-interactive card-hover card-hover--spotlight is-icon-only" aria-label="Collapse leftbar" aria-expanded="true" data-shell-action="toggle-leftbar"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M3.172 4.172C2 5.343 2 7.229 2 11v2c0 3.771 0 5.657 1.172 6.828S6.229 21 10 21h5V3h-5C6.229 3 4.343 3 3.172 4.172" clip-rule="evenodd" opacity=".5"/><path fill="currentColor" d="M5.5 9.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zm1 4a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5zM22 13v-2c0-3.771 0-5.657-1.172-6.828c-.974-.975-3.192-1.139-5.828-1.166v17.988c2.636-.027 4.854-.191 5.828-1.166C22 18.657 22 16.771 22 13"/></svg></span></button>
+    </div>
+  </footer></div></div></aside>
+<main data-stellar-runtime-region class="site-main" id="main">
+
+
+<div class="article-banner-wrap slide-up"><div class="article banner top">
+  <div class="content">
+    
+    <div class="top bread-nav footnote"><div class="top-row"><div class="left" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">文档</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/voip/sip/osi-model-voice-protocols/">VoIP 通信技术</a>
+</div></div><div class="meta-row">
+<div class="flex-row" id="post-meta"><span class="text created">更新于：<time datetime="2026-12-01T03:00:52.608Z">2026-12-01</time></span></div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>fs 启动有报错</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div></div>
+<article class="md-text content slide-up"><h1 id="FreeSWITCH-启动报错-SIP-UA-创建失败"><a href="#FreeSWITCH-启动报错-SIP-UA-创建失败" class="headerlink" title="FreeSWITCH 启动报错 - SIP UA 创建失败"></a>FreeSWITCH 启动报错 - SIP UA 创建失败</h1><h2 id="📋-问题现象"><a href="#📋-问题现象" class="headerlink" title="📋 问题现象"></a>📋 问题现象</h2><h3 id="错误信息"><a href="#错误信息" class="headerlink" title="错误信息"></a>错误信息</h3><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Error Creating SIP UA for profile: internal (sip:mod_sofia@$NULL:5060;transport=udp,tcp) ATTEMPT 3 (RETRY IN 5 SEC)</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="关键信息"><a href="#关键信息" class="headerlink" title="关键信息"></a>关键信息</h3><ul>
+<li><strong>Profile</strong>: internal（SIP 内部 profile）</li>
+<li><strong>错误</strong>: <code>$NULL</code> 域名</li>
+<li><strong>重试</strong>: 尝试 3 次后失败</li>
+</ul>
+<hr>
+<h2 id="🔍-日志分析"><a href="#🔍-日志分析" class="headerlink" title="🔍 日志分析"></a>🔍 日志分析</h2><h3 id="完整启动日志"><a href="#完整启动日志" class="headerlink" title="完整启动日志"></a>完整启动日志</h3><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">2026-01-07 16:27:54.029312 100.00% [DEBUG] mod_event_socket.c:2984 Socket up listening on 0.0.0.0:8014</span><br><span class="line">2026-01-07 16:27:54.030339 100.00% [NOTICE] switch_utils.c:667 Adding 172.0.0.1/32 (allow) [] to list lan</span><br><span class="line">2026-01-07 16:27:54.030343 100.00% [NOTICE] switch_utils.c:667 Adding 172.17.0.0/16 (allow) [] to list lan</span><br><span class="line">2026-01-07 16:27:54.030349 100.00% [NOTICE] switch_utils.c:667 Adding 172.17.0.0/16 (allow) [] to list domains</span><br><span class="line">2026-01-07 16:27:54.032076 100.00% [WARNING] switch_core.c:1643 Cannot locate domain $NULL</span><br><span class="line">2026-01-07 16:27:54.034281 100.00% [INFO] switch_core.c:2553</span><br><span class="line">FreeSWITCH Version 1.10.7-release+git~20250617T113953Z~c31d212e02~64bit (git c31d212 2025-06-17 11:39:53Z 64bit)</span><br><span class="line"></span><br><span class="line">FreeSWITCH Started</span><br><span class="line">Max Sessions [1000]</span><br><span class="line">Session Rate [100]</span><br><span class="line">SQL [Enabled]</span><br><span class="line">2026-01-07 16:27:54.038162 100.00% [WARNING] switch_console.c:1056 We've become an orphan, no more console for us.</span><br><span class="line">2026-01-07 16:27:54.038182 100.00% [DEBUG] switch_console.c:1088 Editline thread exiting</span><br><span class="line">2026-01-07 16:27:56.846730 99.67% [ERR] sofia.c:3342 Error Creating SIP UA for profile: internal (sip:mod_sofia@$NULL:5060;transport=udp,tcp) ATTEMPT 2 (RETRY IN 5 SEC)</span><br><span class="line">2026-01-07 16:28:01.846654 99.40% [ERR] sofia.c:3342 Error Creating SIP UA for profile: internal (sip:mod_sofia@$NULL:5060;transport=udp,tcp) ATTEMPT 3 (RETRY IN 5 SEC)</span><br><span class="line">2026-01-07 16:28:01.846654 99.40% [ERR] sofia.c:3353 Error Creating SIP UA for profile: internal (sip:mod_sofia@$NULL:5060;transport=udp,tcp)</span><br><span class="line">The likely causes for this are:</span><br><span class="line">1) Another application is already listening on the specified address.</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="日志解读"><a href="#日志解读" class="headerlink" title="日志解读"></a>日志解读</h3><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>日志行</th>
+<th>关键信息</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Cannot locate domain $NULL</code></td>
+<td>⚠️ <strong>警告</strong></td>
+<td>域名解析为 <code>$NULL</code></td>
+</tr>
+<tr>
+<td><code>Error Creating SIP UA</code></td>
+<td>❌ <strong>错误</strong></td>
+<td>无法创建 SIP UA</td>
+</tr>
+<tr>
+<td><code>sip:mod_sofia@$NULL:5060</code></td>
+<td><strong>问题所在</strong></td>
+<td>域名是 <code>$NULL</code> 而不是实际域名</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="🔍-问题根源"><a href="#🔍-问题根源" class="headerlink" title="🔍 问题根源"></a>🔍 问题根源</h2><h3 id="根本原因"><a href="#根本原因" class="headerlink" title="根本原因"></a>根本原因</h3><p><strong>数据库 <code>t_conf</code> 表中的 <code>internal</code> 数据包含 <code>$NULL</code> 值</strong></p>
+<p>正常情况下，<code>t_conf</code> 表中应该有类似这样的配置：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">conf_key = "internal.sip_ip"</span><br><span class="line">conf_value = "实际IP地址"  (如 192.168.1.100)</span><br></pre></td></tr></tbody></table></figure>
+
+<p>而错误情况下是：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">conf_key = "internal.sip_ip"</span><br><span class="line">conf_value = "$NULL"     ❌ 错误：值为字符串 "$NULL"</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="为什么会出现-NULL？"><a href="#为什么会出现-NULL？" class="headerlink" title="为什么会出现 $NULL？"></a>为什么会出现 $NULL？</h3><ol>
+<li><strong>配置导入错误</strong>: 导入配置时使用了错误的 SQL</li>
+<li><strong>手动配置错误</strong>: 直接在数据库中修改为 <code>$NULL</code></li>
+<li><strong>变量替换失败</strong>: 配置文件中的变量没有被正确替换</li>
+<li><strong>数据库损坏</strong>: 数据库表数据异常</li>
+</ol>
+<hr>
+<h2 id="✅-解决步骤"><a href="#✅-解决步骤" class="headerlink" title="✅ 解决步骤"></a>✅ 解决步骤</h2><h3 id="步骤-1-检查-t-conf-表中的-internal-数据"><a href="#步骤-1-检查-t-conf-表中的-internal-数据" class="headerlink" title="步骤 1: 检查 t_conf 表中的 internal 数据"></a>步骤 1: 检查 t_conf 表中的 internal 数据</h3><figure class="highlight sql"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 连接到 FreeSWITCH 数据库</span></span><br><span class="line">mysql <span class="operator">-</span>u freeswitch <span class="operator">-</span>p freeswitch</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 查看 t_conf 表结构</span></span><br><span class="line"><span class="keyword">DESC</span> t_conf;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 查看 internal 相关的配置</span></span><br><span class="line"><span class="keyword">SELECT</span> <span class="operator">*</span> <span class="keyword">FROM</span> t_conf <span class="keyword">WHERE</span> conf_key <span class="keyword">LIKE</span> <span class="string">'%internal%'</span>;</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>预期输出（错误情况）</strong>:</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">+----------------------+----------------+</span><br><span class="line">| conf_key             | conf_value     |</span><br><span class="line">+----------------------+----------------+</span><br><span class="line">| internal.sip_ip     | $NULL           |  ❌ 错误</span><br><span class="line">| internal.sip_port   | $NULL           |  ❌ 错误</span><br><span class="line">| internal.ext-rtp-ip  | $NULL           |  ❌ 错误</span><br><span class="line">+----------------------+----------------+</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>预期输出（正确情况）</strong>:</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">+----------------------+------------------+</span><br><span class="line">| conf_key             | conf_value       |</span><br><span class="line">+----------------------+------------------+</span><br><span class="line">| internal.sip_ip     | 192.168.1.100    |  ✅ 正确</span><br><span class="line">| internal.sip_port   | 5060             |  ✅ 正确</span><br><span class="line">| internal.ext-rtp-ip  | 1.2.3.4          |  ✅ 正确</span><br><span class="line">+----------------------+------------------+</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h3 id="步骤-2-删除并重新导入-t-conf-表数据"><a href="#步骤-2-删除并重新导入-t-conf-表数据" class="headerlink" title="步骤 2: 删除并重新导入 t_conf 表数据"></a>步骤 2: 删除并重新导入 t_conf 表数据</h3><p>⚠️ <strong>删除前先备份数据库</strong>:</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mysqldump -u freeswitch -p freeswitch t_conf &gt; t_conf_backup.sql</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>删除错误数据</strong>:</p>
+<figure class="highlight sql"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 删除 t_conf 表中 internal 相关的所有数据</span></span><br><span class="line"><span class="keyword">DELETE</span> <span class="keyword">FROM</span> t_conf <span class="keyword">WHERE</span> conf_key <span class="keyword">LIKE</span> <span class="string">'%internal%'</span>;</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>重新导入正确的配置</strong> (方法 1 - 推荐，自动导入):</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 重启 FreeSWITCH 会自动从配置文件导入默认配置</span></span><br><span class="line">systemctl restart freeswitch</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>或者手动导入</strong> (方法 2):</p>
+<figure class="highlight sql"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 插入正确的 internal 配置（修改为实际 IP）</span></span><br><span class="line"><span class="keyword">INSERT INTO</span> t_conf (conf_key, conf_value) <span class="keyword">VALUES</span></span><br><span class="line">(<span class="string">'internal.sip_ip'</span>, <span class="string">'192.168.1.100'</span>),</span><br><span class="line">(<span class="string">'internal.sip_port'</span>, <span class="string">'5060'</span>),</span><br><span class="line">(<span class="string">'internal.ext-rtp-ip'</span>, <span class="string">'1.2.3.4'</span>),</span><br><span class="line">(<span class="string">'internal.ext-sip-ip'</span>, <span class="string">'1.2.3.4'</span>);</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h3 id="步骤-3-重启-FreeSWITCH-服务"><a href="#步骤-3-重启-FreeSWITCH-服务" class="headerlink" title="步骤 3: 重启 FreeSWITCH 服务"></a>步骤 3: 重启 FreeSWITCH 服务</h3><figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 停止 FreeSWITCH</span></span><br><span class="line">systemctl stop freeswitch</span><br><span class="line"></span><br><span class="line"><span class="comment"># 启动 FreeSWITCH</span></span><br><span class="line">systemctl start freeswitch</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看服务状态</span></span><br><span class="line">systemctl status freeswitch</span><br><span class="line"></span><br><span class="line"><span class="comment"># 实时查看启动日志</span></span><br><span class="line"><span class="built_in">tail</span> -f /usr/local/freeswitch/log/freeswitch.log</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>预期输出（正常启动）</strong>:</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">FreeSWITCH Started</span><br><span class="line">Max Sessions [1000]</span><br><span class="line">Session Rate [100]</span><br><span class="line">SQL [Enabled]</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>不应该再出现</strong>:</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Error Creating SIP UA for profile: internal (sip:mod_sofia@$NULL:5060;transport=udp,tcp)</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h3 id="步骤-4-验证修复"><a href="#步骤-4-验证修复" class="headerlink" title="步骤 4: 验证修复"></a>步骤 4: 验证修复</h3><figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 检查 sofia 状态</span></span><br><span class="line">fs_cli -x <span class="string">"sofia status profile internal"</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 预期输出:</span></span><br><span class="line"><span class="comment"># Profile internal 192.168.1.100 [RUNNING]</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 检查数据库配置</span></span><br><span class="line">fs_cli -x <span class="string">"eval \$\${local_ip_v4}"</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 预期输出: 实际的 IP 地址，而不是 $NULL</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 查看注册的分机</span></span><br><span class="line">fs_cli -x <span class="string">"show registrations"</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 测试分机注册</span></span><br><span class="line"><span class="comment"># 使用 SIP 软电话注册，应该能成功</span></span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h2 id="🚨-其他可能原因"><a href="#🚨-其他可能原因" class="headerlink" title="🚨 其他可能原因"></a>🚨 其他可能原因</h2><h3 id="原因-1-端口被占用"><a href="#原因-1-端口被占用" class="headerlink" title="原因 1: 端口被占用"></a>原因 1: 端口被占用</h3><p><strong>现象</strong>:</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">The likely causes for this are:</span><br><span class="line">1) Another application is already listening on the specified address.</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>排查</strong>:</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 检查 5060 端口占用</span></span><br><span class="line">netstat -tuln | grep 5060</span><br><span class="line"></span><br><span class="line"><span class="comment"># 或使用 lsof</span></span><br><span class="line">lsof -i :5060</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>解决方案</strong>:</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 如果是其他进程占用，停止该进程</span></span><br><span class="line"><span class="built_in">sudo</span> <span class="built_in">kill</span> -9 &lt;PID&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 或者修改 FreeSWITCH 的 SIP 端口</span></span><br><span class="line"><span class="comment"># 编辑 /usr/local/freeswitch/conf/sip_profiles/internal.xml</span></span><br><span class="line"><span class="comment"># 修改 &lt;param name="sip-port" value="5060"/&gt; 为其他端口</span></span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h3 id="原因-2-配置文件语法错误"><a href="#原因-2-配置文件语法错误" class="headerlink" title="原因 2: 配置文件语法错误"></a>原因 2: 配置文件语法错误</h3><p><strong>排查</strong>:</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 检查 internal profile 配置</span></span><br><span class="line">xmllint --noout /usr/local/freeswitch/conf/sip_profiles/internal.xml</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看启动日志中的其他错误</span></span><br><span class="line"><span class="built_in">tail</span> -100 /usr/local/freeswitch/log/freeswitch.log | grep ERROR</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h3 id="原因-3-数据库连接失败"><a href="#原因-3-数据库连接失败" class="headerlink" title="原因 3: 数据库连接失败"></a>原因 3: 数据库连接失败</h3><p><strong>现象</strong>:</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">SQL [Disabled]</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>排查</strong>:</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 检查数据库连接</span></span><br><span class="line">mysql -u freeswitch -p -e <span class="string">"SELECT 1"</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 检查 ODBC 配置</span></span><br><span class="line"><span class="built_in">cat</span> /usr/local/freeswitch/conf/autoload_configs/odbc.conf.xml</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h2 id="📝-预防措施"><a href="#📝-预防措施" class="headerlink" title="📝 预防措施"></a>📝 预防措施</h2><h3 id="1-定期备份数据库"><a href="#1-定期备份数据库" class="headerlink" title="1. 定期备份数据库"></a>1. 定期备份数据库</h3><figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 备份整个 freeswitch 数据库</span></span><br><span class="line">mysqldump -u freeswitch -p freeswitch &gt; freeswitch_backup_$(<span class="built_in">date</span> +%Y%m%d).sql</span><br><span class="line"></span><br><span class="line"><span class="comment"># 只备份 t_conf 表</span></span><br><span class="line">mysqldump -u freeswitch -p freeswitch t_conf &gt; t_conf_backup_$(<span class="built_in">date</span> +%Y%m%d).sql</span><br><span class="line"></span><br><span class="line"><span class="comment"># 设置自动备份（cron）</span></span><br><span class="line"><span class="comment"># 每天凌晨 2 点备份</span></span><br><span class="line">0 2 * * * mysqldump -u freeswitch -p freeswitch t_conf &gt; /backup/t_conf_$(<span class="built_in">date</span> +\%Y\%m\%d).sql</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h3 id="2-修改配置前检查"><a href="#2-修改配置前检查" class="headerlink" title="2. 修改配置前检查"></a>2. 修改配置前检查</h3><p>在修改数据库配置前：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 备份表</span></span><br><span class="line">mysqldump -u freeswitch -p freeswitch t_conf &gt; /tmp/t_conf_backup.sql</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 查看当前配置</span></span><br><span class="line">mysql -u freeswitch -p freeswitch -e <span class="string">"SELECT * FROM t_conf WHERE conf_key LIKE '%internal%'"</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 记录修改内容</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">"修改时间: <span class="subst">$(date)</span>"</span> &gt;&gt; /tmp/t_conf_changes.log</span><br><span class="line"><span class="built_in">echo</span> <span class="string">"修改内容: ..."</span> &gt;&gt; /tmp/t_conf_changes.log</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h3 id="3-使用配置文件而非直接修改数据库"><a href="#3-使用配置文件而非直接修改数据库" class="headerlink" title="3. 使用配置文件而非直接修改数据库"></a>3. 使用配置文件而非直接修改数据库</h3><p><strong>推荐做法</strong>:</p>
+<ul>
+<li>修改 <code>vars.xml</code> 而不是直接改数据库</li>
+<li>使用 <code>fs_cli</code> 命令而不是直接 SQL</li>
+<li>使用 XML 配置文件而不是数据库导入</li>
+</ul>
+<p><strong>示例</strong>:</p>
+<figure class="highlight xml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 在 vars.xml 中配置 --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">X-PRE-PROCESS</span> <span class="attr">cmd</span>=<span class="string">"set"</span> <span class="attr">data</span>=<span class="string">"local_ip_v4=192.168.1.100"</span>/&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">X-PRE-PROCESS</span> <span class="attr">cmd</span>=<span class="string">"set"</span> <span class="attr">data</span>=<span class="string">"external_ip_v4=1.2.3.4"</span>/&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h2 id="🔧-快速修复脚本"><a href="#🔧-快速修复脚本" class="headerlink" title="🔧 快速修复脚本"></a>🔧 快速修复脚本</h2><h3 id="自动修复脚本"><a href="#自动修复脚本" class="headerlink" title="自动修复脚本"></a>自动修复脚本</h3><figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/bin/bash</span></span><br><span class="line"><span class="comment"># fix_null_domain.sh - 修复 FreeSWITCH $NULL 域名问题</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">"===== FreeSWITCH Domain Fix Script ====="</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 1. 备份数据库</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">"[1/4] Backing up database..."</span></span><br><span class="line">mysqldump -u freeswitch -p freeswitch t_conf &gt; /tmp/t_conf_backup_$(<span class="built_in">date</span> +%Y%m%d_%H%M%S).sql</span><br><span class="line"><span class="keyword">if</span> [ $? -eq 0 ]; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">"✓ Backup completed"</span></span><br><span class="line"><span class="keyword">else</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">"✗ Backup failed"</span></span><br><span class="line">    <span class="built_in">exit</span> 1</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 删除错误的 internal 配置</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">"[2/4] Removing invalid internal configs..."</span></span><br><span class="line">mysql -u freeswitch -p freeswitch &lt;&lt;<span class="string">EOF</span></span><br><span class="line"><span class="string">DELETE FROM t_conf WHERE conf_key LIKE '%internal%';</span></span><br><span class="line"><span class="string">EOF</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> [ $? -eq 0 ]; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">"✓ Invalid configs removed"</span></span><br><span class="line"><span class="keyword">else</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">"✗ Database query failed"</span></span><br><span class="line">    <span class="built_in">exit</span> 1</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 重启 FreeSWITCH</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">"[3/4] Restarting FreeSWITCH..."</span></span><br><span class="line">systemctl restart freeswitch</span><br><span class="line"></span><br><span class="line"><span class="comment"># 等待服务启动</span></span><br><span class="line"><span class="built_in">sleep</span> 5</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 验证修复</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">"[4/4] Verifying fix..."</span></span><br><span class="line">STATUS=$(systemctl is-active freeswitch)</span><br><span class="line"><span class="keyword">if</span> [ <span class="string">"<span class="variable">$STATUS</span>"</span> = <span class="string">"active"</span> ]; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">"✓ FreeSWITCH is running"</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 检查是否还有 $NULL 错误</span></span><br><span class="line">    <span class="keyword">if</span> <span class="built_in">tail</span> -20 /usr/local/freeswitch/log/freeswitch.log | grep -q <span class="string">'\$NULL'</span>; <span class="keyword">then</span></span><br><span class="line">        <span class="built_in">echo</span> <span class="string">"✗ Error still exists: <span class="variable">$NULL</span> found in logs"</span></span><br><span class="line">        <span class="built_in">exit</span> 1</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        <span class="built_in">echo</span> <span class="string">"✓ No <span class="variable">$NULL</span> errors found"</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line"><span class="keyword">else</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">"✗ FreeSWITCH failed to start"</span></span><br><span class="line">    <span class="built_in">exit</span> 1</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">echo</span> <span class="string">""</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">"===== Fix completed successfully ====="</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>使用方法</strong>:</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 保存脚本</span></span><br><span class="line">vim fix_null_domain.sh</span><br><span class="line"></span><br><span class="line"><span class="comment"># 添加执行权限</span></span><br><span class="line"><span class="built_in">chmod</span> +x fix_null_domain.sh</span><br><span class="line"></span><br><span class="line"><span class="comment"># 运行脚本</span></span><br><span class="line"><span class="built_in">sudo</span> ./fix_null_domain.sh</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h2 id="📚-相关文档"><a href="#📚-相关文档" class="headerlink" title="📚 相关文档"></a>📚 相关文档</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://freeswitch.org/confluence/display/FREESWITCH/Sofia+Configuration" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>FreeSWITCH Sofia 配置</a></li>
+<li><a target="_blank" rel="noopener" href="https://freeswitch.org/confluence/display/FREESWITCH/Configuration" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>FreeSWITCH 数据库配置</a></li>
+<li><a href="voip/fs/FreeSWITCH%E5%91%BC%E5%85%A5%E6%8E%A5%E5%85%A5%E5%85%AC%E5%8F%B8%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>呼入接入公司环境配置</a></li>
+<li><a href="voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E5%A4%96%E5%91%BC%E5%A4%B1%E8%B4%A5-NORMAL-TEMPORARY-FAILURE/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>外呼失败 NORMAL_TEMPORARY_FAILURE</a></li>
+</ul>
+<hr>
+<h2 id="💡-最佳实践"><a href="#💡-最佳实践" class="headerlink" title="💡 最佳实践"></a>💡 最佳实践</h2><ol>
+<li><strong>不要直接修改数据库</strong>: 使用配置文件和 fs_cli 命令</li>
+<li><strong>定期备份</strong>: 每次修改配置前备份数据库</li>
+<li><strong>检查配置语法</strong>: 修改配置后使用 <code>xmllint</code> 检查语法</li>
+<li><strong>逐步验证</strong>: 修改后逐步验证每个功能</li>
+<li><strong>查看日志</strong>: 遇到问题先查看日志，定位根本原因</li>
+</ol>
+<hr>
+<p><strong>文档版本</strong>: v2.0
+<strong>最后更新</strong>: 2026-01-28
+<strong>维护者</strong>: FreeSWITCH 运维团队</p>
+</article>
+
+
+<div class="article-footer slide-up">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section></div>
+
+<div class="related-wrap slide-up" id="read-next"><section class="body"><div class="item" id="prev"><div class="note"><svg class="icon" viewBox="0 0 1 1" data-icon="default:arrow-left" aria-hidden="true"></svg> 回顾上一篇</div><a href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/RECOGNIZE%E7%BB%84%E8%A3%85MRCPv2%E5%A4%B1%E8%B4%A5-vendor%E5%A4%B4%E8%B6%85%E9%95%BF/">RECOGNIZE组装MRCPv2失败-vendor头超长</a></div><div class="item" id="next"><div class="note">接下来阅读 <svg class="icon" viewBox="0 0 1 1" data-icon="default:arrow-right" aria-hidden="true"></svg></div><a href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/fs-cli%E8%BF%9E%E6%8E%A5%E9%97%AE%E9%A2%98/">fs_cli连接问题</a></div></section></div>
+
+
+
+
+<footer class="page-footer slide-up footnote"><hr><div class="text"><p>© 2018–2026 小周周 · 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar">Stellar</a> 构建</p>
+</div></footer>
+</main>
+<aside data-stellar-runtime-region id="rightbar-region" class="site-region site-region--rightbar" data-region="rightbar" aria-label="Rightbar"><div class="site-region__surface ui-drawer-surface"><div class="site-region__viewport"><div class="widgets widget-stack widget-stack--rightbar widget-stack--rightbar"><div class="widget-instance widget-instance--toc" data-widget-id="rightbar:1:toc" data-presentation="rightbar">
+
+
+<widget class="widget-wrapper slide-up toc" id="data-toc" collapse="false">
+  
+    <div class="widget-header dis-select">
+      <span class="name">本文目录</span>
+      <button type="button" class="cap-action ui-interactive card-hover card-hover--spotlight" data-shell-action="toggle-toc" aria-label="Toggle table of contents" aria-pressed="false"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></span></button>
+    </div>
+  
+  <div class="widget-body"><ol class="toc ui-collection-adapter"><li class="toc-item toc-level-1"><a class="toc-link ui-interactive" href="#FreeSWITCH-%E5%90%AF%E5%8A%A8%E6%8A%A5%E9%94%99-SIP-UA-%E5%88%9B%E5%BB%BA%E5%A4%B1%E8%B4%A5"><span class="toc-text">FreeSWITCH 启动报错 - SIP UA 创建失败</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%F0%9F%93%8B-%E9%97%AE%E9%A2%98%E7%8E%B0%E8%B1%A1"><span class="toc-text">📋 问题现象</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E9%94%99%E8%AF%AF%E4%BF%A1%E6%81%AF"><span class="toc-text">错误信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E5%85%B3%E9%94%AE%E4%BF%A1%E6%81%AF"><span class="toc-text">关键信息</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%F0%9F%94%8D-%E6%97%A5%E5%BF%97%E5%88%86%E6%9E%90"><span class="toc-text">🔍 日志分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E5%AE%8C%E6%95%B4%E5%90%AF%E5%8A%A8%E6%97%A5%E5%BF%97"><span class="toc-text">完整启动日志</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E6%97%A5%E5%BF%97%E8%A7%A3%E8%AF%BB"><span class="toc-text">日志解读</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%F0%9F%94%8D-%E9%97%AE%E9%A2%98%E6%A0%B9%E6%BA%90"><span class="toc-text">🔍 问题根源</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E6%A0%B9%E6%9C%AC%E5%8E%9F%E5%9B%A0"><span class="toc-text">根本原因</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E5%87%BA%E7%8E%B0-NULL%EF%BC%9F"><span class="toc-text">为什么会出现 $NULL？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E2%9C%85-%E8%A7%A3%E5%86%B3%E6%AD%A5%E9%AA%A4"><span class="toc-text">✅ 解决步骤</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E6%AD%A5%E9%AA%A4-1-%E6%A3%80%E6%9F%A5-t-conf-%E8%A1%A8%E4%B8%AD%E7%9A%84-internal-%E6%95%B0%E6%8D%AE"><span class="toc-text">步骤 1: 检查 t_conf 表中的 internal 数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E6%AD%A5%E9%AA%A4-2-%E5%88%A0%E9%99%A4%E5%B9%B6%E9%87%8D%E6%96%B0%E5%AF%BC%E5%85%A5-t-conf-%E8%A1%A8%E6%95%B0%E6%8D%AE"><span class="toc-text">步骤 2: 删除并重新导入 t_conf 表数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E6%AD%A5%E9%AA%A4-3-%E9%87%8D%E5%90%AF-FreeSWITCH-%E6%9C%8D%E5%8A%A1"><span class="toc-text">步骤 3: 重启 FreeSWITCH 服务</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E6%AD%A5%E9%AA%A4-4-%E9%AA%8C%E8%AF%81%E4%BF%AE%E5%A4%8D"><span class="toc-text">步骤 4: 验证修复</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%F0%9F%9A%A8-%E5%85%B6%E4%BB%96%E5%8F%AF%E8%83%BD%E5%8E%9F%E5%9B%A0"><span class="toc-text">🚨 其他可能原因</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E5%8E%9F%E5%9B%A0-1-%E7%AB%AF%E5%8F%A3%E8%A2%AB%E5%8D%A0%E7%94%A8"><span class="toc-text">原因 1: 端口被占用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E5%8E%9F%E5%9B%A0-2-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E8%AF%AD%E6%B3%95%E9%94%99%E8%AF%AF"><span class="toc-text">原因 2: 配置文件语法错误</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E5%8E%9F%E5%9B%A0-3-%E6%95%B0%E6%8D%AE%E5%BA%93%E8%BF%9E%E6%8E%A5%E5%A4%B1%E8%B4%A5"><span class="toc-text">原因 3: 数据库连接失败</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%F0%9F%93%9D-%E9%A2%84%E9%98%B2%E6%8E%AA%E6%96%BD"><span class="toc-text">📝 预防措施</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#1-%E5%AE%9A%E6%9C%9F%E5%A4%87%E4%BB%BD%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">1. 定期备份数据库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-%E4%BF%AE%E6%94%B9%E9%85%8D%E7%BD%AE%E5%89%8D%E6%A3%80%E6%9F%A5"><span class="toc-text">2. 修改配置前检查</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#3-%E4%BD%BF%E7%94%A8%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E8%80%8C%E9%9D%9E%E7%9B%B4%E6%8E%A5%E4%BF%AE%E6%94%B9%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">3. 使用配置文件而非直接修改数据库</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%F0%9F%94%A7-%E5%BF%AB%E9%80%9F%E4%BF%AE%E5%A4%8D%E8%84%9A%E6%9C%AC"><span class="toc-text">🔧 快速修复脚本</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#%E8%87%AA%E5%8A%A8%E4%BF%AE%E5%A4%8D%E8%84%9A%E6%9C%AC"><span class="toc-text">自动修复脚本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%F0%9F%93%9A-%E7%9B%B8%E5%85%B3%E6%96%87%E6%A1%A3"><span class="toc-text">📚 相关文档</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%F0%9F%92%A1-%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="toc-text">💡 最佳实践</span></a></li></ol></li></ol></div>
+  <div class="widget-footer"><a class="top ui-interactive" onclick="util.scrollTop()"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" d="M20.536 3.464C22 4.93 22 7.286 22 12s0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12s0-7.071 1.464-8.536C4.93 2 7.286 2 12 2s7.071 0 8.535 1.464" opacity=".5"/><path fill="currentColor" d="M9.53 12.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 9.56z"/><path fill="currentColor" d="M9.53 16.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 13.56z"/></svg></span><span>回到顶部</span></a></div>
+</widget>
+
+
+</div></div></div></div></aside>
+</div><button type="button" class="site-scrim" data-shell-action="dismiss-drawer" aria-label="Close navigation" tabindex="-1"></button><div data-stellar-runtime-region class="site-dock" role="group" aria-label="Layout panels">
+  <button type="button" class="site-dock__button site-dock__button--rightbar ui-interactive" aria-label="Open rightbar" aria-controls="rightbar-region" aria-expanded="false" data-shell-action="toggle-rightbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type="button" class="site-dock__button site-dock__button--leftbar ui-interactive" aria-label="Open leftbar" aria-controls="leftbar-region" aria-expanded="false" data-shell-action="toggle-leftbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+
+<dialog data-stellar-runtime-region class="search-dialog" id="site-search-dialog" aria-labelledby="site-search-title">
+  <div class="search-dialog__panel search-wrapper" id="site-search-wrapper" searching="false">
+    <div class="search-dialog__header">
+      <div class="search-form" role="search">
+        <span class="search-button" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"/><circle cx="14" cy="11" r="4"/></g></svg></span>
+        <input type="search" class="search-input" id="site-search-input" aria-labelledby="site-search-title" placeholder="搜索">
+      </div>
+      <button type="button" class="search-dialog__close" data-shell-action="close-search" aria-label="关闭搜索">×</button>
+    </div>
+    
+      <div class="search-dialog__scope" role="radiogroup" aria-labelledby="site-search-title" hidden>
+        <label class="search-dialog__scope-option" data-search-scope-option="all">
+          <input class="ui-radio" type="radio" name="site-search-scope" value="all">
+          <span>全站</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="blog" hidden>
+          <input class="ui-radio" type="radio" name="site-search-scope" value="blog">
+          <span>博客</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="current" hidden>
+          <input class="ui-radio" type="radio" name="site-search-scope" value="current">
+          <span data-search-scope-current-label></span>
+        </label>
+      </div>
+    
+    <h2 class="search-dialog__title" id="site-search-title">站内搜索</h2>
+    <div class="search-result" id="site-search-result"></div>
+    <div class="search-no-result">没有找到内容！</div>
+  </div>
+</dialog>
+</div><div class="site-scripts">
+<script data-stellar-script="core" src="/js/stellar-icons.js?v=39c6ac17e854ffe2"></script>
+
+<script data-stellar-script="defines">
+  window.canonical = window.stellarClientData.canonical;
+  const ctx = window.stellarClientData.ctx;
+  window.canonical.param = {permalink: "https://abbyz.js.org/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/fs-%E5%90%AF%E5%8A%A8%E6%9C%89%E6%8A%A5%E9%94%99/", checklink: ctx.services.video.js};
+  ctx.date_suffix = {"just":"刚刚","min":"分钟前","hour":"小时前","day":"天前"};
+  if (ctx.search) Object.assign(ctx.search, {"more":"更多","no_more":"没有更多了"});
+  const def = window.stellarClientData.def;
+  window.ctx = ctx;
+  window.def = def;
+</script>
+
+
+<!-- core: 迁移期 DOM/资源兼容工具；Extension 注册与生命周期由 ESM runtime 所有 -->
+<script data-stellar-script="core" src="/js/utils.js?v=2.0.0"></script>
+<script data-stellar-script="core" src="/js/main.js?v=2.0.0" defer></script>
+<script data-stellar-script="core" defer src="/js/profile.js?v=2.0.0"></script>
+
+
+
+
+
+<script data-stellar-script="core" type="application/json" id="stellar-runtime-config">{"version":1,"root":"/","policy":{"cache":{"enabled":true,"defaultTtl":3600,"ttl":{"giscus":600,"waline":600,"artalk":600,"memos":600,"memos-user":86400,"sites":86400,"friends":86400,"friends_and_posts":86400,"siteinfo":86400},"maxEntries":200},"request":{"retries":2,"timeoutMs":5000,"idleTimeoutMs":3000,"maxCacheEntryBytes":204800},"features":{"codeCopyToastMs":2500},"providers":{"linkPrefetch":"flying_pages","lightbox":"fancybox","diagrams":"mermaid"}},"extensions":[{"id":"pin-slider","module":"/js/runtime/extensions/pin-slider.js","scope":"region","when":{"selector":".pin-slider"},"config":{}},{"id":"page-controls","module":"/js/runtime/extensions/page-controls.js","scope":"region","when":{"always":true},"config":{"highlight":"/js/search/highlight.js","tagtree":"/js/tagtree.js"}},{"id":"partial-navigation","module":"/js/runtime/extensions/partial-navigation.js","scope":"document","when":{"always":true},"config":{}},{"id":"color-scheme-switch","module":"/js/runtime/extensions/color-scheme-switch.js","scope":"document","when":{"always":true},"config":{"messages":{"light":"切换到浅色模式","dark":"切换到深色模式","auto":"切换到跟随系统配色"}}},{"id":"search","module":"/js/runtime/extensions/search.js","scope":"document","when":{"selector":".search-input"},"config":{"provider":"local","options":{"scope":"all","includeContent":true,"cacheTtlSeconds":86400},"assets":{"client":null,"provider":"/js/search/local-search.js","shortcut":"/js/search/shortcut.js"}}},{"id":"hero-parallax","module":"/js/runtime/extensions/hero-parallax.js","scope":"region","when":{"selector":".wiki-hero"},"config":{}},{"id":"hero-effect","module":"/js/runtime/extensions/hero-effect.js","scope":"region","when":{"selector":"canvas[data-hero-effect]"},"config":{}},{"id":"lazy-loading","module":"/js/runtime/extensions/lazy-loading.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"}},{"id":"deferred-icons","module":"/js/runtime/extensions/deferred-icons.js","scope":"region","when":{"selector":"svg.icon[data-icon]"},"config":{}},{"id":"dropdown","module":"/js/runtime/extensions/dropdown.js","scope":"region","when":{"selector":"details.dropdown"},"config":{}},{"id":"services","module":"/js/runtime/extensions/services.js","scope":"region","when":{"selector":"#artalk_container, #twikoo_container, #waline_container, .data-service, [class*='ds-'], a[cardlink], a[data-md-link][data-siteinfo-api], .site-card [data-siteinfo-api], .voice\u003eaudio, .video\u003evideo, .chat-file"},"config":{"marked":"https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js"}},{"id":"settings","module":"/js/runtime/extensions/settings.js","scope":"region","when":{"selector":".settings-page"},"config":{}},{"id":"link-prefetch","module":"/js/runtime/extensions/link-prefetch.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"}},{"id":"lightbox","module":"/js/runtime/extensions/lightbox.js","scope":"region","when":{"selector":"[data-fancybox]:not(.error), .with-fancybox, .ds-memos, .timenode p\u003eimg"},"config":{"enabled":true,"selector":".timenode p\u003eimg","assets":{"localCss":"/css/plugins/fancybox.css","js":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js","css":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"}}},{"id":"reveal","module":"/js/runtime/extensions/reveal.js","scope":"region","when":{"selector":".slide-up"},"config":{"enabled":true,"duration":800,"interval":200,"distance":8,"blur":4}},{"id":"code-copy","module":"/js/runtime/extensions/code-copy.js","scope":"region","when":{"selector":".code"},"config":{"assets":{"js":"/js/plugins/copycode.js"},"messages":{"label":"复制","copied":"复制成功","denied":"未获得剪贴板权限","unsupported":"当前浏览器不支持剪贴板或页面不是 HTTPS"}}},{"id":"adaptive-text","module":"/js/runtime/extensions/adaptive-text.js","scope":"region","when":{"selector":"[data-text-adaptive]"},"config":{"assets":{"colorJs":"/js/color.js","js":"/js/plugins/adaptive-text.js"}}},{"id":"swiper","module":"/js/runtime/extensions/swiper.js","scope":"region","when":{"selector":"#swiper-api"},"config":{"assets":{"localCss":"/css/plugins/swiper.css","js":"https://unpkg.com/swiper@10.3/swiper-bundle.min.js","css":"https://unpkg.com/swiper@10.3/swiper-bundle.min.css"}}}]}</script>
+<script data-stellar-script="core" type="module" src="/js/runtime/index.js?v=2.0.0&runtime=1"></script>
+
+
+<!-- inject -->
+<script src="/js/list-full-title.js" defer></script>
+
+<script data-stellar-script="core" defer src="/js/navigation-init.js?v=2.0.0"></script>
+</div></body></html>
+

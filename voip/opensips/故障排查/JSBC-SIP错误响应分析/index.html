@@ -1,0 +1,2288 @@
+
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/2.0.0" theme-name="Stellar" theme-version="2.0.0">
+  
+  
+  <meta name="generator" content="Hexo 8.1.2">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title data-stellar-page-meta>VoIP 通信技术：JSBC SIP 错误响应分析 - 小熊🐻</title>
+  <script data-stellar-script="core">
+    (function () {
+      var key = 'stellar:v2:leftbar-state';
+      var fallback = "expanded";
+      try {
+        var value = localStorage.getItem(key);
+        document.documentElement.dataset.leftbarState = value === 'collapsed' || value === 'expanded' ? value : fallback;
+      } catch (error) {
+        document.documentElement.dataset.leftbarState = fallback;
+      }
+    })();
+  </script>
+
+  <meta name="description" content="记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。" data-stellar-page-meta="">
+<meta property="og:type" content="website" data-stellar-page-meta="">
+<meta property="og:title" content="JSBC SIP 错误响应分析" data-stellar-page-meta="">
+<meta property="og:url" content="https://abbyz.js.org/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/JSBC-SIP%E9%94%99%E8%AF%AF%E5%93%8D%E5%BA%94%E5%88%86%E6%9E%90/" data-stellar-page-meta="">
+<meta property="og:site_name" content="小熊🐻" data-stellar-page-meta="">
+<meta property="og:description" content="记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。" data-stellar-page-meta="">
+<meta property="og:locale" content="zh_CN" data-stellar-page-meta="">
+<meta property="article:author" content="小周周" data-stellar-page-meta="">
+<meta name="twitter:card" content="summary" data-stellar-page-meta=""><meta name="twitter:title" content="JSBC SIP 错误响应分析" data-stellar-page-meta="">
+  
+  
+  <meta name="keywords" content="SIP,OpenSIPS,JSBC,故障排查,sip,jsbc,opensips,troubleshooting" data-stellar-page-meta="">
+
+  <!-- feed -->
+  
+
+  <link rel="preload" href="/css/main.css?v=2.0.0" as="style">
+  <link rel="stylesheet" href="/css/main.css?v=2.0.0">
+  <style>:root{--text-loading:"正在加载";--text-loading-error:"加载失败，请稍后重试。"}</style>
+
+
+  
+
+  
+
+  <script type="application/ld+json" data-stellar-page-meta="">{"@context":"https://schema.org","@type":"WebPage","@id":"https://abbyz.js.org/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/JSBC-SIP%E9%94%99%E8%AF%AF%E5%93%8D%E5%BA%94%E5%88%86%E6%9E%90/","name":"JSBC SIP 错误响应分析","description":"记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。","url":"https://abbyz.js.org/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/JSBC-SIP%E9%94%99%E8%AF%AF%E5%93%8D%E5%BA%94%E5%88%86%E6%9E%90/","isPartOf":{"@type":"WebSite","name":"小熊🐻","url":"https://abbyz.js.org"}}</script>
+  <link rel="stylesheet" href="/custom-purple.css">
+
+  <link rel="stylesheet" href="/css/stellar-icons.css?v=7c185ad1a9a79674">
+  <link rel="preload" as="script" href="/js/stellar-icons.js?v=39c6ac17e854ffe2">
+  
+  
+</head>
+<body data-page-type="content" data-page-layout="page" data-article-style="tech"><div data-stellar-runtime-region id="site-cover" class="site-cover"></div><div class="site-shell" id="start" data-regions="leftbar rightbar"><div class="site-workspace">
+<aside data-stellar-runtime-region id="leftbar-region" class="site-region site-region--leftbar" data-region="leftbar" aria-label="Leftbar"><div class="site-region__surface ui-surface"><div class="site-region__decoration" aria-hidden="true"></div><div class="site-region__viewport"><header class="site-region__header site-region__zone site-region__zone--top">
+    <div class="widget-instance widget-instance--brand" data-widget-id="leftbar:fixed:brand" data-presentation="leftbar" data-leftbar-rail>
+<header class="brand-header brand-header--regular"><div class="brand-navigation"><a class="brand-navigation__back cap" href="/wiki/"><span class="ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></span><span>所有项目</span></a></div><div class="brand-navigation-rail">
+<nav class="menu dis-select">
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight is-icon-only" href="&#x2F;wiki&#x2F;" title="所有项目" aria-label="所有项目">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></span>
+  
+  
+  
+  
+</a>
+
+  
+</div>
+
+</nav>
+</div><div class="brand-wrap"><a class="brand-title" href="&#x2F;wiki&#x2F;voip&#x2F;"><div class="brand-name">VoIP 通信技术</div><div class="brand-tagline cap">OpenSIPS · SIP 协议 · 故障排查</div></a></div><div class="brand-search">
+
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<button class="ui-collection__item ui-interactive card-hover card-hover--spotlight search-trigger has-hover-surface" type="button" title="搜索" aria-label="搜索" data-shell-action="open-search" data-search-instance="leftbar-brand-search" data-search-domain="wiki:voip" data-search-domain-label="VoIP 通信技术" data-search-domain-blog="false">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"/><circle cx="14" cy="11" r="4"/></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">搜索</span>
+      
+      
+    </span>
+  
+  <kbd class="search-shortcut" aria-hidden="true">⌘K</kbd>
+
+  
+</button>
+
+  
+</div>
+
+
+</div></header>
+</div>
+  </header>
+  <div class="site-region__body site-region__zone site-region__zone--body">
+    
+    <div class="widgets widget-stack widget-stack--leftbar widget-stack--body"><div class="widget-instance widget-instance--tree" data-widget-id="leftbar:0:tree" data-presentation="leftbar" data-leftbar-rail>
+
+
+<widget class="widget-wrapper doc-tree-widget" data-wiki="voip">
+  
+  <div class="widget-body"><section class="widget-section"><div class="widget-header dis-select"><span class="name">SIP 协议</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;osi-model-voice-protocols&#x2F;" title="OSI 模型与语音协议对照">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">OSI 模型与语音协议对照</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;rtp-rtcp-in-sdp&#x2F;" title="SDP 中的 RTP 与 RTCP">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SDP 中的 RTP 与 RTCP</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sdp-protocol&#x2F;" title="SDP 协议详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SDP 协议详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-components&#x2F;" title="SIP 组件详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 组件详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-dialog-transaction&#x2F;" title="SIP Dialog 与 Transaction 详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP Dialog 与 Transaction 详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-invite-flow&#x2F;" title="INVITE 请求与响应流程">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">I</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">INVITE 请求与响应流程</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-messages&#x2F;" title="SIP 消息类型详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 消息类型详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;sip-response-codes&#x2F;" title="SIP 响应码详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">SIP 响应码详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;sip&#x2F;webrtc-protocols&#x2F;" title="WebRTC 协议栈详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">W</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">WebRTC 协议栈详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">FreeSWITCH</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;CentOS7%E5%AE%89%E8%A3%85FreeSWITCH&#x2F;" title="CentOS7安装FreeSWITCH">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">C</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">CentOS7安装FreeSWITCH</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;FreeSWITCH%E5%91%BC%E5%85%A5%E6%8E%A5%E5%85%A5%E5%85%AC%E5%8F%B8%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE&#x2F;" title="FreeSWITCH呼入接入公司环境配置">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FreeSWITCH呼入接入公司环境配置</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;FreeSWITCH%E6%A8%A1%E5%9D%97%E6%9E%B6%E6%9E%84&#x2F;" title="FreeSWITCH模块架构">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FreeSWITCH模块架构</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;XML%E9%85%8D%E7%BD%AE%E6%B3%A8%E9%87%8A%E9%97%AE%E9%A2%98%E5%A4%84%E7%90%86&#x2F;" title="XML配置注释问题处理">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">X</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">XML配置注释问题处理</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;dialplan&#x2F;" title="Dialplan 拨号计划">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Dialplan 拨号计划</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;fs-cli%E5%91%BD%E4%BB%A4%E8%A1%8C&#x2F;" title="fs-cli命令行">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs-cli命令行</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;macOS%E5%AE%89%E8%A3%85FreeSWITCH&#x2F;" title="macOS安装FreeSWITCH">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">macOS安装FreeSWITCH</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;say-%E6%94%BE%E9%9F%B3%E6%8A%A5%E9%94%99%EF%BC%9ACan-t-find-language-zh&#x2F;" title="say 放音报错：Can&#39;t find language zh">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">say 放音报错：Can&#39;t find language zh</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;488-Not-Acceptable-Here-SDP%E5%8A%A0%E5%AF%86%E6%9C%AA%E8%A7%A3%E5%AF%86%E9%97%AE%E9%A2%98&#x2F;" title="488 Not Acceptable Here-SDP加密未解密问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">488 Not Acceptable Here-SDP加密未解密问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;FS%E4%B8%BB%E5%8A%A8%E5%8F%91%E8%B5%B7%E6%8C%82%E6%96%AD-EMS%E9%80%9A%E8%AF%9D%E8%AF%86%E5%88%AB%E9%80%9A%E8%AF%9D%E4%B8%AD&#x2F;" title="FS主动发起挂断-EMS通话识别通话中">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FS主动发起挂断-EMS通话识别通话中</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;MRCP%E5%A4%B4%E5%AD%97%E6%AE%B5%E8%B6%851024%E4%B8%8A%E9%99%90-vendor-specific%E8%86%A8%E8%83%80&#x2F;" title="MRCP头字段超1024上限-vendor-specific膨胀">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">MRCP头字段超1024上限-vendor-specific膨胀</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;Media-bug-add-failed-%E6%8C%82%E6%96%AD%E4%B8%8EASR%E5%90%AF%E5%8A%A8%E7%AB%9E%E6%80%81&#x2F;" title="Media bug add failed-挂断与ASR启动竞态">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">M</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Media bug add failed-挂断与ASR启动竞态</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;RECOGNIZE%E7%BB%84%E8%A3%85MRCPv2%E5%A4%B1%E8%B4%A5-vendor%E5%A4%B4%E8%B6%85%E9%95%BF&#x2F;" title="RECOGNIZE组装MRCPv2失败-vendor头超长">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">RECOGNIZE组装MRCPv2失败-vendor头超长</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;fs-%E5%90%AF%E5%8A%A8%E6%9C%89%E6%8A%A5%E9%94%99&#x2F;" title="fs 启动有报错">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs 启动有报错</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;fs-cli%E8%BF%9E%E6%8E%A5%E9%97%AE%E9%A2%98&#x2F;" title="fs_cli连接问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs_cli连接问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;playback%E6%94%BE%E9%9F%B3%E7%A7%92%E6%8C%82%E9%97%AE%E9%A2%98&#x2F;" title="playback放音秒挂问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">P</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">playback放音秒挂问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;unhold-SDP-recvonly%E5%AF%BC%E8%87%B4%E5%92%A8%E8%AF%A2%E5%88%86%E6%9C%BA%E6%94%B6%E4%B8%8D%E5%88%B0%E4%BF%9D%E6%8C%81%E4%BA%8B%E4%BB%B6&#x2F;" title="unhold-SDP-recvonly导致咨询分机收不到保持事件">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">U</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">unhold-SDP-recvonly导致咨询分机收不到保持事件</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E4%BF%AE%E6%94%B9%E9%85%8D%E7%BD%AE%E6%9C%AA%E7%94%9F%E6%95%88&#x2F;" title="修改配置未生效">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">修</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">修改配置未生效</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%91%BC%E5%8F%ABAbandoned-WRONG-CALL-STATE&#x2F;" title="呼叫Abandoned-WRONG_CALL_STATE">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">呼</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">呼叫Abandoned-WRONG_CALL_STATE</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%91%BC%E5%8F%AB%E5%8D%95%E4%BE%A7%E6%97%A0%E5%A3%B0%E9%9F%B3&#x2F;" title="呼叫单侧无声音">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">呼</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">呼叫单侧无声音</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%A4%96%E5%91%BC%E5%A4%B1%E8%B4%A5-NORMAL-TEMPORARY-FAILURE&#x2F;" title="外呼失败-NORMAL_TEMPORARY_FAILURE">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">外</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">外呼失败-NORMAL_TEMPORARY_FAILURE</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E6%8E%A5%E9%80%9A%E5%90%8E%E7%A7%92%E6%8C%82-ICE-STUN%E7%BC%96%E8%A7%A3%E7%A0%81%E5%99%A8%E9%97%AE%E9%A2%98&#x2F;" title="接通后秒挂-ICE-STUN编解码器问题">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">接</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">接通后秒挂-ICE-STUN编解码器问题</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E6%9C%89%E9%80%9A%E8%AF%9D%E6%97%B6%E9%95%BF%E6%97%A0%E5%BD%95%E9%9F%B3-%E7%9F%AD%E5%BD%95%E9%9F%B3%E8%A2%AB%E4%B8%A2%E5%BC%83&#x2F;" title="有通话时长无录音-短录音被丢弃">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">有</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">有通话时长无录音-短录音被丢弃</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">OpenSIPS</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;408-Request-Timeout-%E7%BD%91%E5%85%B3%E4%BF%A1%E4%BB%A4%E4%B8%8D%E9%80%9A&#x2F;" title="408 Request Timeout-网关信令不通">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">408 Request Timeout-网关信令不通</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;422-Session-Timer-Too-Small&#x2F;" title="422-Session-Timer-Too-Small">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">422-Session-Timer-Too-Small</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;484-Address-Incomplete&#x2F;" title="484-Address-Incomplete">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">484-Address-Incomplete</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;485-cr-route-failed-%E8%BF%90%E8%90%A5%E5%95%86ID%E9%87%8D%E5%A4%8D&#x2F;" title="485-cr_route_failed-运营商ID重复">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">485-cr_route_failed-运营商ID重复</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;499-Edge-Send-Timeout&#x2F;" title="499-Edge-Send-Timeout">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">4</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">499-Edge-Send-Timeout</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight is-active" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;JSBC-SIP%E9%94%99%E8%AF%AF%E5%93%8D%E5%BA%94%E5%88%86%E6%9E%90&#x2F;" title="JSBC SIP 错误响应分析" aria-current="page">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">JSBC SIP 错误响应分析</span>
+      
+      
+    </span>
+  
+  
+  <span class="ui-collection__indicator"></span>
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;REGISTER%E5%A4%B1%E8%B4%A5-Path%E5%A4%B4%E8%B6%85255-SBC%E9%95%BF%E5%9F%9F%E5%90%8D%E7%B4%AF%E8%AE%A1&#x2F;" title="REGISTER失败-Path头超255-SBC长域名累计">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">REGISTER失败-Path头超255-SBC长域名累计</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;core-edge-%E6%97%A5%E5%BF%97ERROR%E5%85%B3%E9%94%AE%E5%AD%97%E6%8E%92%E6%9F%A5&#x2F;" title="Core&#x2F;Edge 日志 ERROR 关键字排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">C</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Core/Edge 日志 ERROR 关键字排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;dispatcher-gray-traffic-routing&#x2F;" title="Dispatcher 灰度流量路由异常">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Dispatcher 灰度流量路由异常</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;fs-%E8%BF%94%E5%9B%9ENO-ROUTE-DESTINATION-%E8%BD%AC%E6%8E%A5B%E8%AE%BE%E5%A4%87%E5%8F%B7%E4%B8%8D%E5%AD%98%E5%9C%A8&#x2F;" title="fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E5%A4%96%E5%91%BC480-Temporarily-Unavailable&#x2F;" title="外呼480-Temporarily-Unavailable">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">外</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">外呼480-Temporarily-Unavailable</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E8%AF%AD%E6%B3%95%E9%94%99%E8%AF%AF-set-advertised-port%E5%8F%82%E6%95%B0%E4%B8%BA%E7%A9%BA&#x2F;" title="配置文件语法错误-set_advertised_port参数为空">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">配</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">配置文件语法错误-set_advertised_port参数为空</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%9E%B6%E6%9E%84%E5%8F%82%E8%80%83&#x2F;%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A1%A8%E5%8A%9F%E8%83%BD%E8%AF%B4%E6%98%8E&#x2F;" title="数据库表功能说明">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">数</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">数据库表功能说明</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;402-no-trunk-group&#x2F;" title="OpenSIPS 故障排查：402 No Trunk Group">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">OpenSIPS 故障排查：402 No Trunk Group</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">RTPEngine</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;rtpengine&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;edge%E4%BE%A7%E6%97%A0%E4%B8%8A%E8%A1%8CRTP%E6%B5%81-MEDIA-TIMEOUT604%E6%8C%82%E6%96%AD&#x2F;" title="edge侧无上行RTP流-MEDIA_TIMEOUT604挂断">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">E</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">edge侧无上行RTP流-MEDIA_TIMEOUT604挂断</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;rtpengine&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;subscribe-answer%E7%A9%BA%E6%8C%87%E9%92%88%E5%B4%A9%E6%BA%83-%E8%BF%9B%E7%A8%8B%E9%87%8D%E5%90%AF%E6%8C%87%E4%BB%A4%E8%B6%85%E6%97%B6&#x2F;" title="subscribe-answer空指针崩溃-进程重启指令超时">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">subscribe-answer空指针崩溃-进程重启指令超时</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">JSBC 项目</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;504-Outbound-Forbidden%EF%BC%88%E8%A2%AB%E7%A6%81%E5%91%BC%EF%BC%89&#x2F;" title="504 Outbound Forbidden（被禁呼）">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">5</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">504 Outbound Forbidden（被禁呼）</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;jsbc-%E6%96%B0%E5%A2%9E%E7%9B%91%E6%8E%A7&#x2F;" title="jsbc 新增监控">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">jsbc 新增监控</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;jsbc-%E9%83%A8%E7%BD%B2&#x2F;" title="jsbc 部署">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">J</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">jsbc 部署</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;rtpcommand%E6%9F%A5%E8%AF%A2-%E5%92%A8%E8%AF%A2%E8%BD%AC%E6%8E%A5%E6%9C%AA%E6%8E%A8%E6%B5%81ASR&#x2F;" title="rtpcommand查询-咨询转接未推流ASR">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">rtpcommand查询-咨询转接未推流ASR</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;jsbc&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E6%A8%A1%E6%8B%9F%E5%91%BC%E5%85%A5%E6%97%A0userData%E6%8E%92%E6%9F%A5&#x2F;" title="模拟呼入无userData排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">模</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">模拟呼入无userData排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;project&#x2F;%E7%9F%A5%E8%AF%86%E5%B0%8F%E7%BB%93&#x2F;opensips-cfg-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E6%9F%A5%E7%9C%8B&#x2F;" title="opensips.cfg 配置文件查看">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">opensips.cfg 配置文件查看</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">工具</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;Docker%E9%95%9C%E5%83%8F%E7%A6%BB%E7%BA%BF%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA&#x2F;" title="Docker 镜像离线导入导出">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">D</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Docker 镜像离线导入导出</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;Linux-nginx-%E5%AE%89%E8%A3%85&#x2F;" title="Linux nginx 安装">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">L</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">Linux nginx 安装</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;sipp-SIP%E5%8E%8B%E5%8A%9B%E6%B5%8B%E8%AF%95%E5%B7%A5%E5%85%B7&#x2F;" title="sipp-SIP压力测试工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sipp-SIP压力测试工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;sngrep-%E5%8F%AF%E8%A7%86%E5%8C%96%E6%8A%93%E5%8C%85%E5%B7%A5%E5%85%B7&#x2F;" title="sngrep-可视化抓包工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sngrep-可视化抓包工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;sox-%E9%9F%B3%E9%A2%91%E5%A4%84%E7%90%86%E5%B7%A5%E5%85%B7&#x2F;" title="sox-音频处理工具">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">sox-音频处理工具</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E5%B7%A5%E5%85%B7%E7%B1%BB&#x2F;tcpdump-%E5%91%BD%E4%BB%A4%E8%AF%A6%E8%A7%A3&#x2F;" title="tcpdump-命令详解">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">T</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">tcpdump-命令详解</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section><section class="widget-section"><div class="widget-header dis-select"><span class="name">...</span></div><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;" title="VoIP 通信技术文档">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">V</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">VoIP 通信技术文档</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></section></div>
+  
+</widget>
+
+
+</div></div>
+  </div>
+  <footer class="site-region__footer">
+    
+    <div class="site-region__system ui-collection" data-layout="inline" data-variant="nav" data-density="compact">
+      <div class="site-region__settings"><div class="widget-instance widget-instance--settings" data-widget-id="leftbar:fixed:settings" data-presentation="leftbar" data-leftbar-rail>
+<a class="settings-widget ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;settings&#x2F;" data-profile-provider="" data-profile-identity-enabled="false" data-profile-fallback-avatar="https:&#x2F;&#x2F;gcore.jsdelivr.net&#x2F;gh&#x2F;cdn-x&#x2F;placeholder@1.0.12&#x2F;avatar&#x2F;round&#x2F;3442075.svg" data-settings-placement="leftbar" data-settings-label="设置" aria-label="设置" title="设置">
+  <span class="settings-widget__avatar" aria-hidden="true">
+    <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M12.4277 2C11.3139 2 10.2995 2.6007 8.27081 3.80211L7.58466 4.20846C5.55594 5.40987 4.54158 6.01057 3.98466 7C3.42773 7.98943 3.42773 9.19084 3.42773 11.5937V12.4063C3.42773 14.8092 3.42773 16.0106 3.98466 17C4.54158 17.9894 5.55594 18.5901 7.58466 19.7915L8.27081 20.1979C10.2995 21.3993 11.3139 22 12.4277 22C13.5416 22 14.5559 21.3993 16.5847 20.1979L17.2708 19.7915C19.2995 18.5901 20.3139 17.9894 20.8708 17C21.4277 16.0106 21.4277 14.8092 21.4277 12.4063V11.5937C21.4277 9.19084 21.4277 7.98943 20.8708 7C20.3139 6.01057 19.2995 5.40987 17.2708 4.20846L16.5847 3.80211C14.5559 2.6007 13.5416 2 12.4277 2Z" clip-rule="evenodd" opacity=".5"/><path d="M12.4277 8.25C10.3567 8.25 8.67773 9.92893 8.67773 12C8.67773 14.0711 10.3567 15.75 12.4277 15.75C14.4988 15.75 16.1777 14.0711 16.1777 12C16.1777 9.92893 14.4988 8.25 12.4277 8.25Z"/></g></svg></span>
+  </span>
+  <span class="settings-widget__name ui-collection__title">设置</span>
+</a>
+</div></div>
+      <button type="button" class="leftbar-state-toggle ui-collection__item ui-interactive card-hover card-hover--spotlight is-icon-only" aria-label="Collapse leftbar" aria-expanded="true" data-shell-action="toggle-leftbar"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M3.172 4.172C2 5.343 2 7.229 2 11v2c0 3.771 0 5.657 1.172 6.828S6.229 21 10 21h5V3h-5C6.229 3 4.343 3 3.172 4.172" clip-rule="evenodd" opacity=".5"/><path fill="currentColor" d="M5.5 9.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zm1 4a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5zM22 13v-2c0-3.771 0-5.657-1.172-6.828c-.974-.975-3.192-1.139-5.828-1.166v17.988c2.636-.027 4.854-.191 5.828-1.166C22 18.657 22 16.771 22 13"/></svg></span></button>
+    </div>
+  </footer></div></div></aside>
+<main data-stellar-runtime-region class="site-main" id="main">
+
+
+<div class="article-banner-wrap slide-up"><div class="article banner top">
+  <div class="content">
+    
+    <div class="top bread-nav footnote"><div class="top-row"><div class="left" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">文档</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/voip/sip/osi-model-voice-protocols/">VoIP 通信技术</a>
+</div></div><div class="meta-row">
+<div class="flex-row" id="post-meta"><span class="text created">更新于：<time datetime="2026-12-01T03:00:52.637Z">2026-12-01</time></span></div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>JSBC SIP 错误响应分析</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div></div>
+<article class="md-text content slide-up"><h1 id="JSBC-SIP-错误响应分析"><a href="#JSBC-SIP-错误响应分析" class="headerlink" title="JSBC SIP 错误响应分析"></a>JSBC SIP 错误响应分析</h1><blockquote>
+<p>整理 JSBC 项目中所有 SIP 4xx/5xx 错误响应，说明触发条件、出现原因及解决方案。
+涵盖 SBC 主动发送和被动透传的所有错误场景。</p>
+</blockquote>
+<hr>
+<h2 id="一、错误响应总览"><a href="#一、错误响应总览" class="headerlink" title="一、错误响应总览"></a>一、错误响应总览</h2><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>说明</th>
+<th>触发模块</th>
+<th>出现次数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>404</td>
+<td>Not Found</td>
+<td>seq_request.m4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>481</td>
+<td>RAck Does Not Exist</td>
+<td>seq_request.m4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>483</td>
+<td>Too Many Hops</td>
+<td>prep.m4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>485</td>
+<td>Route Ambiguous</td>
+<td>inner_to_outer.m4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>487</td>
+<td>Dialogs Limit Exceeded</td>
+<td>init_request.m4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>487</td>
+<td>Trunk Limit Exceeded</td>
+<td>trunk_concurrence.m4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>480</td>
+<td>Temporarily Unavailable</td>
+<td>missed_call.m4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>500</td>
+<td>Internal Server Error</td>
+<td>init_request.m4, relay.m4, play_media.m4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>503</td>
+<td>Service Unavailable</td>
+<td>outer_to_inner.m4, register.m4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Outbound Forbidden</td>
+<td>inner_to_outer.m4</td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="二、4xx-客户端错误详解"><a href="#二、4xx-客户端错误详解" class="headerlink" title="二、4xx 客户端错误详解"></a>二、4xx 客户端错误详解</h2><h3 id="2-1-404-Not-Found"><a href="#2-1-404-Not-Found" class="headerlink" title="2.1 404 Not Found"></a>2.1 404 Not Found</h3><p><strong>触发位置:</strong> <code>m4/seq_request.m4:70</code></p>
+<p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sl_send_reply(404,"Not here");</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>触发条件:</strong></p>
+<ul>
+<li>请求在序列化处理中（如 ACK、BYE、PRACK 等 in-dialog 请求）</li>
+<li><code>topology_hiding_match()</code> 匹配失败（SBC 拓扑隐藏无法还原对话信息）</li>
+<li>且请求不是 ACK 或 BYE（ACK/BYE 会尝试 <code>t_check_trans()</code> 做事务匹配）</li>
+</ul>
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>对话状态丢失:</strong> SBC 重启后内存中的 dialog 信息丢失，后续的 in-dialog 请求无法匹配到原有对话</li>
+<li><strong>Dialog DB 模式配置不当:</strong> <code>CF_DIALOG_DB_MODE=0</code>（不写数据库），重启即丢失所有对话</li>
+<li><strong>集群同步未生效:</strong> 主备切换时 dialog 未正确同步到备用节点</li>
+<li><strong>请求超时到达:</strong> 对话已被清理后，迟到的 re-INVITE 或 INFO 请求无法匹配</li>
+<li><strong>Call-ID 或 Tag 被篡改:</strong> 中间设备修改了 SIP 头部导致匹配失败</li>
+</ol>
+<p><strong>日志特征:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">LOG_PREFIX topology_hiding_not_matched</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>开启对话持久化</td>
+<td>设置 <code>CF_DIALOG_DB_MODE=1</code>（实时）或 <code>2</code>（延迟）</td>
+<td>SBC 可能重启的场景</td>
+</tr>
+<tr>
+<td>开启集群同步</td>
+<td>确保 <code>CF_DIALOG_REPLICATION_CLUSTER=1</code> 且集群通信正常</td>
+<td>主备模式</td>
+</tr>
+<tr>
+<td>调整对话超时</td>
+<td>适当增大 <code>CF_DIALOG_MAX_TIMEOUT</code></td>
+<td>长时间通话场景</td>
+</tr>
+<tr>
+<td>检查中间设备</td>
+<td>确保中继/防火墙不修改 SIP 头部</td>
+<td>网络排查</td>
+</tr>
+<tr>
+<td>客户端处理</td>
+<td>客户端收到 404 后应重新发起 INVITE 建立新对话</td>
+<td>无法修改 SBC 时</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-2-481-RAck-Does-Not-Exist"><a href="#2-2-481-RAck-Does-Not-Exist" class="headerlink" title="2.2 481 RAck Does Not Exist"></a>2.2 481 RAck Does Not Exist</h3><p><strong>触发位置:</strong> <code>m4/seq_request.m4:50</code></p>
+<p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">t_reply(481, "RAck Does Not Exist");</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>触发条件:</strong></p>
+<ul>
+<li>请求是 PRACK（可靠临时响应确认）</li>
+<li>处于放音流程中（<code>$avp(play)</code> 有值）</li>
+<li>PRACK 中的 RAck 头部值与 SBC 记录的 RSeq 值不匹配</li>
+</ul>
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>PRACK 序列号错误:</strong> 客户端发送的 PRACK 中 RAck 值与 SBC 在 183 响应中设置的 RSeq 不一致</li>
+<li><strong>183 响应丢失:</strong> 客户端未收到 SBC 发送的 183（含 RSeq），导致后续 PRACK 使用错误的序列号</li>
+<li><strong>网络丢包/乱序:</strong> 中间网络导致 PRACK 到达时序列号与当前对话状态不同步</li>
+<li><strong>多次 183 导致 RSeq 更新:</strong> SBC 发送多个 183 响应，RSeq 递增，但客户端只看到了较早的 RSeq</li>
+</ol>
+<p><strong>相关逻辑:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"># onreply.m4 中记录 RSeq</span><br><span class="line">if($rs == 183 &amp;&amp; isflagset("PLAY_MEDIA")) {</span><br><span class="line">    if($hdr(RSeq)){</span><br><span class="line">        $dlg_val(rseq) = $hdr(RSeq);</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"># seq_request.m4 中校验 RAck</span><br><span class="line">$avp(RAck) = $(hdr(RAck){s.select,0, }{s.int});</span><br><span class="line">if($avp(RAck) == $dlg_val(rseq)){</span><br><span class="line">    t_reply(200, "OK");</span><br><span class="line">} else {</span><br><span class="line">    t_reply(481, "RAck Does Not Exist");</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查网络质量</td>
+<td>确保信令链路不丢包，特别是 183 响应的可靠传输</td>
+<td>频繁出现时</td>
+</tr>
+<tr>
+<td>检查客户端实现</td>
+<td>确保客户端正确从 183 的 RSeq 头部取值填入 PRACK 的 RAck</td>
+<td>新客户端接入</td>
+</tr>
+<tr>
+<td>禁用 100rel</td>
+<td>若客户端不支持可靠临时响应，不发送带 RSeq 的 183</td>
+<td>兼容性处理</td>
+</tr>
+<tr>
+<td>检查 RSeq 一致性</td>
+<td>确认 play_media 路由中生成的 RSeq 与对话存储的 rseq 一致</td>
+<td>调试排查</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-3-483-Too-Many-Hops"><a href="#2-3-483-Too-Many-Hops" class="headerlink" title="2.3 483 Too Many Hops"></a>2.3 483 Too Many Hops</h3><p><strong>触发位置:</strong> <code>m4/prep.m4:11-13</code></p>
+<p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">if (!mf_process_maxfwd_header(10)) {</span><br><span class="line">    sl_send_reply(483,"Too Many Hops");</span><br><span class="line">    exit;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>触发条件:</strong></p>
+<ul>
+<li>SIP 请求的 <code>Max-Forwards</code> 头部值递减到 0 或小于 0</li>
+<li>SBC 将阈值设为 10，即最多允许经过 10 个 SIP 跳转</li>
+</ul>
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>SIP 环路:</strong> 请求在 SBC 与其他设备之间循环转发，每次经过一个跳点 Max-Forwards 减 1</li>
+<li><strong>配置错误导致路由环路:</strong> <code>dispatcher</code> 或 <code>dr_gateways</code> 配置将请求指回 SBC 自身</li>
+<li><strong>多层代理:</strong> 请求在到达 SBC 前已经过多跳代理（如多个 B2BUA、代理服务器），Max-Forwards 已接近耗尽</li>
+<li><strong>Edge 路由配置错误:</strong> dispatcher 中 Edge 地址配置为 SBC 自身的地址</li>
+<li><strong>Loose Route 失败:</strong> <code>loose_route()</code> 将请求路由回自身</li>
+</ol>
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查 dispatcher 配置</td>
+<td>确认 dispatcher 表中没有将 SBC 自身 IP 作为 destination</td>
+<td>路由环路</td>
+</tr>
+<tr>
+<td>检查 dr_gateways</td>
+<td>确认网关地址不包含 SBC 自身地址</td>
+<td>路由环路</td>
+</tr>
+<tr>
+<td>排查路由环路</td>
+<td>通过 HEP 抓包 (<code>CF_HOMER</code>) 查看 SIP 消息经过的完整路径</td>
+<td>定位环路节点</td>
+</tr>
+<tr>
+<td>调大阈值</td>
+<td>评估是否需要将阈值从 10 调大（需修改 m4/prep.m4）</td>
+<td>多跳场景</td>
+</tr>
+<tr>
+<td>检查 Record-Route</td>
+<td>确保 SBC 正确设置 Record-Route，后续请求不循环</td>
+<td>in-dialog 请求环路</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-4-485-Route-Ambiguous"><a href="#2-4-485-Route-Ambiguous" class="headerlink" title="2.4 485 Route Ambiguous"></a>2.4 485 Route Ambiguous</h3><p><strong>触发位置:</strong> <code>m4/inner_to_outer.m4:55</code> 和 <code>m4/inner_to_outer.m4:77</code></p>
+<p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"># 场景1: 透传路由 - 网关查找失败</span><br><span class="line">sl_send_reply(485, "route ambiguous!");</span><br><span class="line"></span><br><span class="line"># 场景2: 动态路由 - 路由规则匹配失败</span><br><span class="line">sl_send_reply(485, "route ambiguous!");</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>触发条件 (场景1 - 透传路由):</strong></p>
+<ul>
+<li>请求来自内部（Edge），走透传模式（<code>pass=yes</code>）</li>
+<li>目标地址（RURI 中的 IP）在 <code>dr_gateways</code> 表中未找到匹配的网关</li>
+</ul>
+<p><strong>触发条件 (场景2 - 动态路由):</strong></p>
+<ul>
+<li>请求来自内部（Edge），走动态路由模式</li>
+<li><code>do_routing()</code> 函数执行失败，根据主叫的 groupId 和被叫前缀无法匹配到路由规则</li>
+</ul>
+<p><strong>出现原因:</strong></p>
+<p><strong>场景1:</strong></p>
+<ol>
+<li><code>dr_gateways</code> 表中未配置目标中继的地址</li>
+<li>RURI 中的域名/IP 与 <code>dr_gateways.address</code> 字段不匹配</li>
+<li>网关状态为禁用（<code>state != 0</code>）</li>
+</ol>
+<p><strong>场景2:</strong></p>
+<ol>
+<li><code>dr_rules</code> 表中没有匹配被叫号码前缀的规则</li>
+<li><code>dr_groups</code> 表中未给主叫分配正确的 groupId</li>
+<li>路由规则指向的网关列表为空</li>
+<li><code>dr_carriers</code> 中运营商被禁用</li>
+<li><code>find_groupId_from_fU</code> 逻辑返回了错误的 groupId</li>
+</ol>
+<p><strong>日志特征:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">LOG_PREFIX cr_route failed! send reply 485.          # 场景1</span><br><span class="line">LOG_PREFIX cr_route failed! &lt;groupId&gt; send reply 485. # 场景2</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查 dr_gateways 表</td>
+<td>确认目标中继地址已正确录入，且 <code>type=2</code></td>
+<td>场景1</td>
+</tr>
+<tr>
+<td>检查 dr_rules 表</td>
+<td>确认有匹配被叫号码前缀的规则，<code>gwlist</code> 不为空</td>
+<td>场景2</td>
+</tr>
+<tr>
+<td>检查 dr_groups 表</td>
+<td>确认主叫用户已分配正确的 groupId</td>
+<td>场景2</td>
+</tr>
+<tr>
+<td>检查 dr_carriers 表</td>
+<td>确认运营商 <code>state=0</code>（启用）</td>
+<td>场景2</td>
+</tr>
+<tr>
+<td>通过 UI 检查</td>
+<td>在 SBC-UI 管理界面查看路由配置是否完整</td>
+<td>通用排查</td>
+</tr>
+<tr>
+<td>查看日志中 groupId</td>
+<td>根据日志输出的 groupId 反查 dr_groups 和 dr_rules</td>
+<td>定位问题</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>相关案例:</strong> <a href="voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/485-cr-route-failed-%E8%BF%90%E8%90%A5%E5%95%86ID%E9%87%8D%E5%A4%8D/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>485 cr_route_failed 运营商ID重复</a></p>
+</blockquote>
+<hr>
+<h3 id="2-5-487-Dialogs-Limit-Exceeded"><a href="#2-5-487-Dialogs-Limit-Exceeded" class="headerlink" title="2.5 487 Dialogs Limit Exceeded"></a>2.5 487 Dialogs Limit Exceeded</h3><p><strong>触发位置:</strong> <code>m4/init_request.m4:23-26</code></p>
+<p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">$var(dialog_limit) = "CF_MAX_DIALOG_LIMIT";</span><br><span class="line">if( $var(dialog_limit) &amp;&amp; $DLG_count &gt;= $(var(dialog_limit){s.int}) ) {</span><br><span class="line">    sl_send_reply(487, "dialogs limit exceeded");</span><br><span class="line">    exit;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>触发条件:</strong></p>
+<ul>
+<li>当前 SBC 上的活跃对话数量达到或超过 <code>CF_MAX_DIALOG_LIMIT</code> 设定的上限</li>
+<li>注意：<code>CF_MAX_DIALOG_LIMIT</code> 的值是 base64 编码的</li>
+</ul>
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>并发量超限:</strong> 系统并发通话数达到许可上限</li>
+<li><strong>对话泄漏:</strong> 已结束的通话因 bug 未正确释放 dialog 资源</li>
+<li><strong>Dialog 超时设置过大:</strong> <code>CF_DIALOG_MAX_TIMEOUT=21600</code>（6小时），僵尸对话长时间不释放</li>
+<li><strong>攻击流量:</strong> 大量恶意 INVITE 消耗 dialog 资源</li>
+<li><strong>内存不足:</strong> OpenSIPS 的共享内存不足以创建更多对话</li>
+</ol>
+<p><strong>日志特征:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">LOG_PREFIX There are &lt;count&gt; dialogs, max value is CF_MAX_DIALOG_LIMIT</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>提升并发上限</td>
+<td>修改 <code>CF_MAX_DIALOG_LIMIT</code> 值（注意 base64 编码格式）</td>
+<td>容量不足</td>
+</tr>
+<tr>
+<td>排查对话泄漏</td>
+<td>通过 <code>opensips-cli</code> 检查是否有异常长时间活跃的 dialog</td>
+<td>对话泄漏</td>
+</tr>
+<tr>
+<td>缩短超时时间</td>
+<td>适当减小 <code>CF_DIALOG_MAX_TIMEOUT</code></td>
+<td>僵尸对话</td>
+</tr>
+<tr>
+<td>增加内存</td>
+<td>增大 OpenSIPS 启动参数 <code>-m</code>（默认 1024MB）</td>
+<td>内存不足</td>
+</tr>
+<tr>
+<td>开启限速</td>
+<td>配置 <code>pike</code> 模块限制每 IP 的 INVITE 频率</td>
+<td>攻击防护</td>
+</tr>
+<tr>
+<td>监控告警</td>
+<td>通过 Prometheus 监控 <code>active_dialogs</code> 指标，接近上限时告警</td>
+<td>主动预防</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-6-487-Trunk-Limit-Exceeded"><a href="#2-6-487-Trunk-Limit-Exceeded" class="headerlink" title="2.6 487 Trunk Limit Exceeded"></a>2.6 487 Trunk Limit Exceeded</h3><p><strong>触发位置:</strong> <code>m4/trunk_concurrence.m4:36-39</code></p>
+<p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">if($avp(current_trunk_concurrence) &gt; $avp(max_trunk_concurrence)){</span><br><span class="line">    sl_send_reply(487, "Trunk limit exceeded");</span><br><span class="line">    exit;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>触发条件:</strong></p>
+<ul>
+<li>通过某条中继（trunk）的并发通话数超过了 <code>dr_gateways</code> 表中该网关 <code>attrs</code> 字段里 <code>mc</code> 参数设定的上限</li>
+<li>例如：<code>attrs=mc=100</code> 表示该中继最大并发 100 路</li>
+</ul>
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>中继容量不足:</strong> 配置的 <code>mc</code> 值小于实际业务并发需求</li>
+<li><strong>业务高峰:</strong> 话务高峰时段超出中继承载能力</li>
+<li><strong>中继配错:</strong> <code>mc</code> 参数配置了错误的数值</li>
+<li><strong>单中继承载过大:</strong> 所有话务路由到单一中继，未做负载均衡</li>
+<li><strong>统计不释放:</strong> BYE/CANCEL 未正确触发并发统计递减（<code>update_stat</code> 的 -1 操作未执行）</li>
+</ol>
+<p><strong>日志特征:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">LOG_PREFIX Current trunk concurrence is &lt;current&gt;, have exceeded max trunk concurrence limit &lt;max&gt;!</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>增大 mc 值</td>
+<td>在 <code>dr_gateways</code> 的 attrs 中增加 <code>mc</code> 参数值（需中继实际支持）</td>
+<td>容量不足</td>
+</tr>
+<tr>
+<td>增加中继线路</td>
+<td>配置多条中继，通过 <code>dr_carriers</code> 做负载均衡</td>
+<td>容量不足</td>
+</tr>
+<tr>
+<td>调整路由权重</td>
+<td>通过 <code>dr_rules</code> 的 <code>sort_alg</code> 和 gateway 权重分散话务</td>
+<td>负载不均</td>
+</tr>
+<tr>
+<td>监控中继使用率</td>
+<td>通过 Grafana Dashboard 监控 <code>wj_trunk_concurrence</code> 统计值</td>
+<td>主动预防</td>
+</tr>
+<tr>
+<td>检查 BYE 处理</td>
+<td>确认 BYE/CANCEL 正确执行 <code>update_stat(..., -1)</code></td>
+<td>统计不释放</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-7-480-Temporarily-Unavailable-由-408-转换"><a href="#2-7-480-Temporarily-Unavailable-由-408-转换" class="headerlink" title="2.7 480 Temporarily Unavailable (由 408 转换)"></a>2.7 480 Temporarily Unavailable (由 408 转换)</h3><p><strong>触发位置:</strong> <code>m4/missed_call.m4:24-27</code></p>
+<p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">if(isflagset("PLAY_MEDIA") &amp;&amp; t_local_replied("last") &amp;&amp; $T_reply_code == 408){</span><br><span class="line">    t_reply(480, "Temporarily Unavailable");</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>触发条件:</strong></p>
+<ul>
+<li>通话处于呼入放音流程中（<code>PLAY_MEDIA</code> 标志已设置）</li>
+<li>SBC 本地回复了 408 Request Timeout（放音结束后超时）</li>
+<li>SBC 主动将 408 转换为 480 返回给上游</li>
+</ul>
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>放音完成后无人接听:</strong> 呼入放音结束后，被叫未在超时时间内应答</li>
+<li><strong>放音时长计算问题:</strong> <code>sox.sh</code> 计算的音频时长不准确，导致超时时间设置过短</li>
+<li><strong>被叫不可达:</strong> 放音期间被叫端出现故障，无法接通</li>
+<li><strong>RTPengine 异常:</strong> 放音媒体流异常终止，导致超时</li>
+</ol>
+<p><strong>日志特征:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">LOG_PREFIX play media. change response to 480</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查放音文件</td>
+<td>确认放音文件存在且 sox.sh 能正确计算时长</td>
+<td>放音异常</td>
+</tr>
+<tr>
+<td>调整超时时间</td>
+<td>检查 <code>$T_fr_inv_timeout</code> 的计算逻辑（放音时长 + 2 秒）</td>
+<td>超时过短</td>
+</tr>
+<tr>
+<td>检查被叫状态</td>
+<td>确认被叫分机已注册且可达</td>
+<td>被叫不可达</td>
+</tr>
+<tr>
+<td>检查 RTPengine</td>
+<td>确认 RTPengine 正常运行且端口范围足够</td>
+<td>媒体异常</td>
+</tr>
+<tr>
+<td>优化放音流程</td>
+<td>评估是否需要在放音后给被叫更多振铃时间</td>
+<td>业务优化</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>相关案例:</strong> <a href="voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E5%A4%96%E5%91%BC480-Temporarily-Unavailable/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>外呼 480 Temporarily Unavailable</a></p>
+</blockquote>
+<hr>
+<h2 id="三、5xx-服务端错误详解"><a href="#三、5xx-服务端错误详解" class="headerlink" title="三、5xx 服务端错误详解"></a>三、5xx 服务端错误详解</h2><h3 id="3-1-500-Internal-Server-Error"><a href="#3-1-500-Internal-Server-Error" class="headerlink" title="3.1 500 Internal Server Error"></a>3.1 500 Internal Server Error</h3><p><strong>触发位置:</strong> 共 4 处</p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>文件</th>
+<th>行号</th>
+<th>触发条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>init_request.m4</td>
+<td>5</td>
+<td><code>create_dialog("B")</code> 失败</td>
+</tr>
+<tr>
+<td>2</td>
+<td>relay.m4</td>
+<td>68</td>
+<td><code>t_relay(,$var(destination))</code> 失败</td>
+</tr>
+<tr>
+<td>3</td>
+<td>relay.m4</td>
+<td>72</td>
+<td><code>t_relay()</code> 失败</td>
+</tr>
+<tr>
+<td>4</td>
+<td>play_media.m4</td>
+<td>40</td>
+<td><code>t_relay()</code> 在放音流程中失败</td>
+</tr>
+</tbody></table></div>
+<h4 id="场景1-create-dialog-失败"><a href="#场景1-create-dialog-失败" class="headerlink" title="场景1: create_dialog 失败"></a>场景1: create_dialog 失败</h4><p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">if(!create_dialog("B")){</span><br><span class="line">    xlog("L_ERR","LOG_PREFIX Failed to create dialog!\n");</span><br><span class="line">    send_reply(500,"Internal Server Error");</span><br><span class="line">    exit();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>共享内存不足:</strong> OpenSIPS 的共享内存（<code>-m</code> 参数，默认 1024MB）不足以创建新的 dialog 结构</li>
+<li><strong>Dialog 数量达上限:</strong> 系统级 dialog 限制被触发</li>
+<li><strong>内部数据结构损坏:</strong> 长时间运行后内存碎片化或数据结构异常</li>
+<li><strong>数据库连接失败:</strong> <code>create_dialog("B")</code> 的 <code>B</code> 标志表示同步到集群，若集群通信失败可能导致创建失败</li>
+</ol>
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>增加共享内存</td>
+<td>增大启动参数 <code>-m</code> 的值（如 <code>-m 2048</code>）</td>
+<td>内存不足</td>
+</tr>
+<tr>
+<td>检查对话数</td>
+<td><code>opensips-cli -x mi dlg_list</code> 查看当前对话数</td>
+<td>对话过多</td>
+</tr>
+<tr>
+<td>检查集群状态</td>
+<td>确认 clusterer 模块通信正常</td>
+<td>集群模式</td>
+</tr>
+<tr>
+<td>定期重启</td>
+<td>设置定期维护窗口重启 SBC 释放内存碎片</td>
+<td>长期运行</td>
+</tr>
+</tbody></table></div>
+<h4 id="场景2-3-t-relay-失败"><a href="#场景2-3-t-relay-失败" class="headerlink" title="场景2/3: t_relay 失败"></a>场景2/3: t_relay 失败</h4><p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"># 场景2: 有指定目的地</span><br><span class="line">if (!t_relay(,$var(destination))) {</span><br><span class="line">    send_reply(500,"Internal Error");</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"># 场景3: 无指定目的地</span><br><span class="line">if (!t_relay()) {</span><br><span class="line">    send_reply(500,"Internal Error");</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>目标不可达:</strong> RURI 或 <code>$du</code> 指定的目标地址无法连接（网络不通、端口未监听）</li>
+<li><strong>DNS 解析失败:</strong> 目标域名的 DNS 解析失败</li>
+<li><strong>发送套接字错误:</strong> <code>$socket_out</code> 设置了不存在的套接字</li>
+<li><strong>传输层错误:</strong> TCP/TLS 连接建立失败</li>
+<li><strong>事务层异常:</strong> OpenSIPS TM 模块内部错误</li>
+</ol>
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查网络连通性</td>
+<td><code>ping</code>/<code>nc -zv</code> 测试到目标地址的网络</td>
+<td>目标不可达</td>
+</tr>
+<tr>
+<td>检查 DNS 解析</td>
+<td><code>nslookup</code> 或 <code>dig</code> 测试域名解析</td>
+<td>DNS 问题</td>
+</tr>
+<tr>
+<td>检查 socket 配置</td>
+<td>确认 <code>set_send_socket</code> 设置的 IP 和端口存在</td>
+<td>套接字错误</td>
+</tr>
+<tr>
+<td>检查 TLS 证书</td>
+<td>确认 TLS 连接的证书配置正确</td>
+<td>TLS 连接失败</td>
+</tr>
+<tr>
+<td>查看详细日志</td>
+<td>临时将 <code>CF_LOG_LEVEL</code> 设为 4（DEBUG）</td>
+<td>定位具体原因</td>
+</tr>
+</tbody></table></div>
+<h4 id="场景4-play-media-t-relay-失败"><a href="#场景4-play-media-t-relay-失败" class="headerlink" title="场景4: play_media t_relay 失败"></a>场景4: play_media t_relay 失败</h4><p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">if (!t_relay()) {</span><br><span class="line">    send_reply(500,"Internal Error");</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>SBC 自身服务异常:</strong> 放音流程中将 INVITE 转发给自己（<code>$ru = "sip:CF_INNER_IP:CF_INNER_UDP_PORT"</code>），如果对应端口未正常监听则失败</li>
+<li><strong>路由环路保护:</strong> 转发给自己的请求被 Max-Forwards 拦截</li>
+<li><strong>OpenSIPS 内部错误:</strong> TM 模块在处理自环请求时出错</li>
+</ol>
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查 UDP 端口</td>
+<td>确认 <code>CF_INNER_UDP_PORT</code> 正常监听</td>
+<td>端口未监听</td>
+</tr>
+<tr>
+<td>检查 Max-Forwards</td>
+<td>确认转发给自己的请求 Max-Forwards 值足够（至少 &gt; 1）</td>
+<td>跳数限制</td>
+</tr>
+<tr>
+<td>检查放音配置</td>
+<td>确认 <code>CF_INNER_IP</code> 配置正确</td>
+<td>配置错误</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="3-2-503-Service-Unavailable"><a href="#3-2-503-Service-Unavailable" class="headerlink" title="3.2 503 Service Unavailable"></a>3.2 503 Service Unavailable</h3><p><strong>触发位置:</strong> 共 3 处</p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>文件</th>
+<th>行号</th>
+<th>触发条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>register.m4</td>
+<td>3</td>
+<td><code>add_path_received("SBC")</code> 失败</td>
+</tr>
+<tr>
+<td>2</td>
+<td>register.m4</td>
+<td>18</td>
+<td><code>ds_select_domain()</code> 在注册路由中失败</td>
+</tr>
+<tr>
+<td>3</td>
+<td>outer_to_inner.m4</td>
+<td>24</td>
+<td><code>ds_select_domain()</code> 在呼入路由中失败</td>
+</tr>
+</tbody></table></div>
+<h4 id="场景1-注册-Path-错误"><a href="#场景1-注册-Path-错误" class="headerlink" title="场景1: 注册 Path 错误"></a>场景1: 注册 Path 错误</h4><p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">if (!add_path_received("SBC")){</span><br><span class="line">    sl_send_reply(503, "Internal Path Error");</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>RR 模块未加载:</strong> <code>add_path_received</code> 依赖 <code>rr</code> 模块，若模块加载失败则函数不可用</li>
+<li><strong>Path 头部构建失败:</strong> 内部错误导致无法正确构建 Path 头部</li>
+<li><strong>内存不足:</strong> 构建头部时内存分配失败</li>
+</ol>
+<blockquote>
+<p><strong>注意:</strong> 此处 <code>add_path_received</code> 失败后没有 <code>exit</code>，请求仍会继续执行后续逻辑，这是一个潜在 bug。</p>
+</blockquote>
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查 rr 模块</td>
+<td>确认 <code>module.m4</code> 中加载了 <code>rr</code> 模块</td>
+<td>模块未加载</td>
+</tr>
+<tr>
+<td>检查模块日志</td>
+<td>查看启动日志中是否有模块加载错误</td>
+<td>模块加载失败</td>
+</tr>
+<tr>
+<td>添加 exit</td>
+<td>在 <code>sl_send_reply</code> 后添加 <code>exit</code> 防止继续执行</td>
+<td>修复 bug</td>
+</tr>
+</tbody></table></div>
+<h4 id="场景2-3-Dispatcher-选择失败"><a href="#场景2-3-Dispatcher-选择失败" class="headerlink" title="场景2/3: Dispatcher 选择失败"></a>场景2/3: Dispatcher 选择失败</h4><p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">if (!ds_select_domain($avp(setid), CF_SELECT_EDGE_ALG)) {</span><br><span class="line">    send_reply(503,"Service Unavailable");</span><br><span class="line">    exit;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>Edge 全部离线:</strong> dispatcher 表中对应 <code>setid</code> 的所有 Edge 节点都处于不可用状态（state != 0）</li>
+<li><strong>setid 无效:</strong> 请求中的 <code>$avp(setid)</code> 值在 dispatcher 表中不存在</li>
+<li><strong>Dispatcher 表为空:</strong> 未配置任何 Edge 节点</li>
+<li><strong>网关 attrs 缺少 setid:</strong> 中继网关的 <code>attrs</code> 字段未配置 <code>setid</code> 参数</li>
+<li><strong>探测失败:</strong> Edge 探测超时导致节点被标记为不可用（<code>CF_DS_PING_INTERVAL=30</code>）</li>
+</ol>
+<p><strong>日志特征:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">LOG_PREFIX reply 503 Service Unavailable</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查 dispatcher 表</td>
+<td>确认 Edge 节点已配置且 <code>state=0</code></td>
+<td>配置缺失</td>
+</tr>
+<tr>
+<td>检查 Edge 状态</td>
+<td>通过 <code>opensips-cli -x mi ds_list</code> 查看节点状态</td>
+<td>节点离线</td>
+</tr>
+<tr>
+<td>检查 setid 配置</td>
+<td>确认 <code>dr_gateways.attrs</code> 中包含正确的 <code>setid</code> 参数</td>
+<td>setid 无效</td>
+</tr>
+<tr>
+<td>检查探测配置</td>
+<td>评估 <code>CF_DS_PING_INTERVAL</code> 和探测超时是否合理</td>
+<td>误判离线</td>
+</tr>
+<tr>
+<td>增加冗余 Edge</td>
+<td>配置多个 Edge 节点做高可用</td>
+<td>单点故障</td>
+</tr>
+<tr>
+<td>手动激活节点</td>
+<td><code>opensips-cli -x mi ds_set_state 0 &lt;setid&gt; &lt;index&gt;</code></td>
+<td>紧急恢复</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>相关案例:</strong> <a href="voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/dispatcher-gray-traffic-routing/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>Dispatcher 灰度流量路由异常</a></p>
+</blockquote>
+<hr>
+<h3 id="3-3-504-Outbound-Forbidden"><a href="#3-3-504-Outbound-Forbidden" class="headerlink" title="3.3 504 Outbound Forbidden"></a>3.3 504 Outbound Forbidden</h3><p><strong>触发位置:</strong> <code>m4/inner_to_outer.m4:10-11</code></p>
+<p><strong>触发代码:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">send_reply(504,"Outbound Forbbiden");</span><br></pre></td></tr></tbody></table></figure>
+
+<blockquote>
+<p><strong>注意:</strong> 原因短语拼写有误，应为 “Forbidden” 而非 “Forbbiden”。</p>
+</blockquote>
+<p><strong>触发条件:</strong></p>
+<ul>
+<li>请求来自内部（Edge/分机）</li>
+<li>不在禁呼白名单中（<code>IS_IN_WHITE_LIST</code> 标志未设置）</li>
+<li>且 <code>allow_outbound</code> 不等于 “1”（当前时间处于禁呼时段）</li>
+</ul>
+<p><strong>出现原因:</strong></p>
+<ol>
+<li><strong>禁呼时段生效:</strong> <code>timer_outbound</code> 路由判断当前时间处于配置的禁呼时段</li>
+<li><strong>白名单未配置:</strong> 号码未被加入白名单，禁呼时段内无法外呼</li>
+<li><strong>定时规则配置错误:</strong> <code>timer_outbound</code> 的时间规则配置有误，导致本不应禁呼的时间被禁呼</li>
+<li><strong>时区问题:</strong> 服务器时区与业务时区不一致</li>
+</ol>
+<p><strong>日志特征:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">LOG_PREFIX reply 504 Outbound Forbbiden.</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>解决方案:</strong></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>具体操作</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查禁呼规则</td>
+<td>查看当前生效的禁呼时间段配置</td>
+<td>规则排查</td>
+</tr>
+<tr>
+<td>添加白名单</td>
+<td>将需要 24 小时外呼的号码加入白名单</td>
+<td>特殊号码</td>
+</tr>
+<tr>
+<td>调整禁呼时段</td>
+<td>修改禁呼时间段，确保符合业务需求</td>
+<td>时段配置</td>
+</tr>
+<tr>
+<td>检查服务器时间</td>
+<td><code>date</code> 确认服务器时区和时间正确</td>
+<td>时区问题</td>
+</tr>
+<tr>
+<td>修正拼写</td>
+<td>将 “Forbbiden” 修正为 “Forbidden”</td>
+<td>代码修正</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="四、failure-route-中的被动错误处理"><a href="#四、failure-route-中的被动错误处理" class="headerlink" title="四、failure_route 中的被动错误处理"></a>四、failure_route 中的被动错误处理</h2><p><code>failure_route[missed_call]</code> 不主动发送错误响应，但记录了从下游收到的所有 3xx/4xx/5xx/6xx 错误。以下是下游可能返回的错误及其处理：</p>
+<h3 id="4-1-downstream-408-Request-Timeout"><a href="#4-1-downstream-408-Request-Timeout" class="headerlink" title="4.1 downstream 408 Request Timeout"></a>4.1 downstream 408 Request Timeout</h3><p><strong>出现原因:</strong></p>
+<ul>
+<li>被叫侧未在 <code>fr_timeout</code>（默认 2 秒）或 <code>fr_inv_timeout</code> 内响应</li>
+<li>被叫设备离线或网络不可达</li>
+</ul>
+<p><strong>SBC 处理:</strong> 在放音场景下转换为 480（见 2.7 节），其他场景直接透传</p>
+<blockquote>
+<p><strong>相关案例:</strong> <a href="voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/408-Request-Timeout-%E7%BD%91%E5%85%B3%E4%BF%A1%E4%BB%A4%E4%B8%8D%E9%80%9A/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>408 Request Timeout 网关信令不通</a></p>
+</blockquote>
+<h3 id="4-2-downstream-401-407-认证挑战"><a href="#4-2-downstream-401-407-认证挑战" class="headerlink" title="4.2 downstream 401/407 认证挑战"></a>4.2 downstream 401/407 认证挑战</h3><p><strong>出现原因:</strong></p>
+<ul>
+<li>UAC 注册模式下，中继/注册服务器要求认证</li>
+<li>SBC 作为 UAC 向上游注册时需要鉴权</li>
+</ul>
+<p><strong>SBC 处理:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">if(isflagset("IS_UAC_REG") &amp;&amp; $T_reply_code =~ "407|401"){</span><br><span class="line">    if (uac_auth()) {</span><br><span class="line">        t_relay();  # 自动携带认证信息重发</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="4-3-downstream-487-Request-Terminated-CANCEL"><a href="#4-3-downstream-487-Request-Terminated-CANCEL" class="headerlink" title="4.3 downstream 487 Request Terminated (CANCEL)"></a>4.3 downstream 487 Request Terminated (CANCEL)</h3><p><strong>出现原因:</strong></p>
+<ul>
+<li>主叫在被叫应答前发送了 CANCEL</li>
+</ul>
+<p><strong>SBC 处理:</strong> 记录 <code>end_type=1</code>（正常取消），<code>result_code=1</code>，写入话单</p>
+<h3 id="4-4-其他-3xx-4xx-5xx-6xx"><a href="#4-4-其他-3xx-4xx-5xx-6xx" class="headerlink" title="4.4 其他 3xx/4xx/5xx/6xx"></a>4.4 其他 3xx/4xx/5xx/6xx</h3><p><strong>SBC 处理:</strong> 记录 <code>end_type=0</code>（异常结束），<code>result_code=-1</code>，写入话单并透传错误响应</p>
+<hr>
+<h2 id="五、错误处理流程图"><a href="#五、错误处理流程图" class="headerlink" title="五、错误处理流程图"></a>五、错误处理流程图</h2><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line">INVITE 到达 SBC</span><br><span class="line">    │</span><br><span class="line">    ├── prep.m4: sipmsg_validate 失败 → 静默丢弃 (exit)</span><br><span class="line">    ├── prep.m4: Max-Forwards 耗尽  → 483 Too Many Hops</span><br><span class="line">    │</span><br><span class="line">    ├── check_source_ip.m4: 判断来源方向</span><br><span class="line">    │</span><br><span class="line">    ├── init_request.m4: create_dialog 失败 → 500 Internal Error</span><br><span class="line">    ├── init_request.m4: Dialog 数量超限   → 487 Dialogs Limit</span><br><span class="line">    │</span><br><span class="line">    ├── 内→外方向:</span><br><span class="line">    │   ├── timer_outbound: 禁呼时段      → 504 Outbound Forbidden</span><br><span class="line">    │   ├── inner_to_outer: 网关未找到     → 485 Route Ambiguous</span><br><span class="line">    │   ├── inner_to_outer: 路由规则无匹配 → 485 Route Ambiguous</span><br><span class="line">    │   └── trunk_concurrence: 中继超限    → 487 Trunk Limit</span><br><span class="line">    │</span><br><span class="line">    ├── 外→内方向:</span><br><span class="line">    │   └── outer_to_inner: Edge 不可用    → 503 Service Unavailable</span><br><span class="line">    │</span><br><span class="line">    ├── register:</span><br><span class="line">    │   ├── add_path_received 失败         → 503 Internal Path Error</span><br><span class="line">    │   └── ds_select_domain 失败          → 503 Service Unavailable</span><br><span class="line">    │</span><br><span class="line">    ├── relay.m4: t_relay 失败             → 500 Internal Error</span><br><span class="line">    │</span><br><span class="line">    └── failure_route (下游响应):</span><br><span class="line">        ├── 408 + 放音模式                  → 480 Temporarily Unavailable</span><br><span class="line">        ├── 401/407 + UAC 注册              → 自动认证重发</span><br><span class="line">        ├── 487 + CANCEL                    → 记录正常取消</span><br><span class="line">        └── 其他 3xx/4xx/5xx/6xx            → 透传 + 记录话单</span><br><span class="line"></span><br><span class="line">序列请求 (in-dialog):</span><br><span class="line">    ├── topology_hiding_match 失败          → 404 Not Found</span><br><span class="line">    └── PRACK RAck 不匹配                   → 481 RAck Does Not Exist</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h2 id="六、排查通用方法"><a href="#六、排查通用方法" class="headerlink" title="六、排查通用方法"></a>六、排查通用方法</h2><h3 id="6-1-日志级别调整"><a href="#6-1-日志级别调整" class="headerlink" title="6.1 日志级别调整"></a>6.1 日志级别调整</h3><p>临时开启 DEBUG 级别查看详细 SIP 消息流：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"># 修改 jsbc.env</span><br><span class="line">CF_LOG_LEVEL=4</span><br><span class="line"># 重启 SBC</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="6-2-HEP-抓包"><a href="#6-2-HEP-抓包" class="headerlink" title="6.2 HEP 抓包"></a>6.2 HEP 抓包</h3><p>配置 Homer/siphub 跟踪所有 SIP 消息：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">CF_HOMER=&lt;siphub_ip&gt;:&lt;port&gt;</span><br></pre></td></tr></tbody></table></figure>
+
+<blockquote>
+<p><strong>相关工具:</strong> <a href="voip/%E5%B7%A5%E5%85%B7%E7%B1%BB/sngrep-%E5%8F%AF%E8%A7%86%E5%8C%96%E6%8A%93%E5%8C%85%E5%B7%A5%E5%85%B7/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>sngrep 可视化抓包工具</a></p>
+</blockquote>
+<h3 id="6-3-关键-OpenSIPS-命令"><a href="#6-3-关键-OpenSIPS-命令" class="headerlink" title="6.3 关键 OpenSIPS 命令"></a>6.3 关键 OpenSIPS 命令</h3><figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 查看当前对话数</span></span><br><span class="line">opensips-cli -x mi dlg_list | <span class="built_in">wc</span> -l</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看 dispatcher 状态</span></span><br><span class="line">opensips-cli -x mi ds_list</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看中继网关状态</span></span><br><span class="line">opensips-cli -x mi dr_gw_status</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看集群节点状态</span></span><br><span class="line">opensips-cli -x mi clusterer_list</span><br><span class="line"></span><br><span class="line"><span class="comment"># reload 网关</span></span><br><span class="line">opensips-cli -x mi dr_reload</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看 dialog profile (中继并发)</span></span><br><span class="line">opensips-cli -x mi profile_get_size trunkConcurrence/b &lt;trunk_ip&gt;</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="6-4-Prometheus-监控指标"><a href="#6-4-Prometheus-监控指标" class="headerlink" title="6.4 Prometheus 监控指标"></a>6.4 Prometheus 监控指标</h3><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>opensips_active_dialogs</code></td>
+<td>当前活跃对话数</td>
+</tr>
+<tr>
+<td><code>wj_trunk_concurrence:*</code></td>
+<td>各中继当前并发数</td>
+</tr>
+<tr>
+<td><code>opensips_dialogs_rejected</code></td>
+<td>被拒绝的对话数（含 487）</td>
+</tr>
+<tr>
+<td><code>opensips_rcv_5xx</code></td>
+<td>收到的 5xx 响应数</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="相关文档"><a href="#相关文档" class="headerlink" title="相关文档"></a>相关文档</h2><ul>
+<li><a href="voip/opensips/%E6%9E%B6%E6%9E%84%E5%8F%82%E8%80%83/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A1%A8%E5%8A%9F%E8%83%BD%E8%AF%B4%E6%98%8E/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>OpenSIPS 数据库表功能说明</a></li>
+<li><a href="voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E8%AF%AD%E6%B3%95%E9%94%99%E8%AF%AF-set-advertised-port%E5%8F%82%E6%95%B0%E4%B8%BA%E7%A9%BA/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>配置文件语法错误排查</a></li>
+<li><a href="voip/opensips/402-no-trunk-group/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>402 No Trunk Group</a></li>
+<li><a href="voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/408-Request-Timeout-%E7%BD%91%E5%85%B3%E4%BF%A1%E4%BB%A4%E4%B8%8D%E9%80%9A/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>408 Request Timeout</a></li>
+<li><a href="voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/422-Session-Timer-Too-Small/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>422 Session Timer Too Small</a></li>
+<li><a href="voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/484-Address-Incomplete/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>484 Address Incomplete</a></li>
+<li><a href="voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/499-Edge-Send-Timeout/" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>499 Edge Send Timeout</a></li>
+</ul>
+</article>
+
+
+<div class="article-footer slide-up">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section></div>
+
+<div class="related-wrap slide-up" id="read-next"><section class="body"><div class="item" id="prev"><div class="note"><svg class="icon" viewBox="0 0 1 1" data-icon="default:arrow-left" aria-hidden="true"></svg> 回顾上一篇</div><a href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/499-Edge-Send-Timeout/">499-Edge-Send-Timeout</a></div><div class="item" id="next"><div class="note">接下来阅读 <svg class="icon" viewBox="0 0 1 1" data-icon="default:arrow-right" aria-hidden="true"></svg></div><a href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/REGISTER%E5%A4%B1%E8%B4%A5-Path%E5%A4%B4%E8%B6%85255-SBC%E9%95%BF%E5%9F%9F%E5%90%8D%E7%B4%AF%E8%AE%A1/">REGISTER失败-Path头超255-SBC长域名累计</a></div></section></div>
+
+
+
+
+<footer class="page-footer slide-up footnote"><hr><div class="text"><p>© 2018–2026 小周周 · 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar">Stellar</a> 构建</p>
+</div></footer>
+</main>
+<aside data-stellar-runtime-region id="rightbar-region" class="site-region site-region--rightbar" data-region="rightbar" aria-label="Rightbar"><div class="site-region__surface ui-drawer-surface"><div class="site-region__viewport"><div class="widgets widget-stack widget-stack--rightbar widget-stack--rightbar"><div class="widget-instance widget-instance--toc" data-widget-id="rightbar:1:toc" data-presentation="rightbar">
+
+
+<widget class="widget-wrapper slide-up toc" id="data-toc" collapse="false">
+  
+    <div class="widget-header dis-select">
+      <span class="name">本文目录</span>
+      <button type="button" class="cap-action ui-interactive card-hover card-hover--spotlight" data-shell-action="toggle-toc" aria-label="Toggle table of contents" aria-pressed="false"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></span></button>
+    </div>
+  
+  <div class="widget-body"><ol class="toc ui-collection-adapter"><li class="toc-item toc-level-1"><a class="toc-link ui-interactive" href="#JSBC-SIP-%E9%94%99%E8%AF%AF%E5%93%8D%E5%BA%94%E5%88%86%E6%9E%90"><span class="toc-text">JSBC SIP 错误响应分析</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%B8%80%E3%80%81%E9%94%99%E8%AF%AF%E5%93%8D%E5%BA%94%E6%80%BB%E8%A7%88"><span class="toc-text">一、错误响应总览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%BA%8C%E3%80%814xx-%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%94%99%E8%AF%AF%E8%AF%A6%E8%A7%A3"><span class="toc-text">二、4xx 客户端错误详解</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-1-404-Not-Found"><span class="toc-text">2.1 404 Not Found</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-2-481-RAck-Does-Not-Exist"><span class="toc-text">2.2 481 RAck Does Not Exist</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-3-483-Too-Many-Hops"><span class="toc-text">2.3 483 Too Many Hops</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-4-485-Route-Ambiguous"><span class="toc-text">2.4 485 Route Ambiguous</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-5-487-Dialogs-Limit-Exceeded"><span class="toc-text">2.5 487 Dialogs Limit Exceeded</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-6-487-Trunk-Limit-Exceeded"><span class="toc-text">2.6 487 Trunk Limit Exceeded</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-7-480-Temporarily-Unavailable-%E7%94%B1-408-%E8%BD%AC%E6%8D%A2"><span class="toc-text">2.7 480 Temporarily Unavailable (由 408 转换)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%B8%89%E3%80%815xx-%E6%9C%8D%E5%8A%A1%E7%AB%AF%E9%94%99%E8%AF%AF%E8%AF%A6%E8%A7%A3"><span class="toc-text">三、5xx 服务端错误详解</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#3-1-500-Internal-Server-Error"><span class="toc-text">3.1 500 Internal Server Error</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E5%9C%BA%E6%99%AF1-create-dialog-%E5%A4%B1%E8%B4%A5"><span class="toc-text">场景1: create_dialog 失败</span></a></li><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E5%9C%BA%E6%99%AF2-3-t-relay-%E5%A4%B1%E8%B4%A5"><span class="toc-text">场景2&#x2F;3: t_relay 失败</span></a></li><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E5%9C%BA%E6%99%AF4-play-media-t-relay-%E5%A4%B1%E8%B4%A5"><span class="toc-text">场景4: play_media t_relay 失败</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#3-2-503-Service-Unavailable"><span class="toc-text">3.2 503 Service Unavailable</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E5%9C%BA%E6%99%AF1-%E6%B3%A8%E5%86%8C-Path-%E9%94%99%E8%AF%AF"><span class="toc-text">场景1: 注册 Path 错误</span></a></li><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E5%9C%BA%E6%99%AF2-3-Dispatcher-%E9%80%89%E6%8B%A9%E5%A4%B1%E8%B4%A5"><span class="toc-text">场景2&#x2F;3: Dispatcher 选择失败</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#3-3-504-Outbound-Forbidden"><span class="toc-text">3.3 504 Outbound Forbidden</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E5%9B%9B%E3%80%81failure-route-%E4%B8%AD%E7%9A%84%E8%A2%AB%E5%8A%A8%E9%94%99%E8%AF%AF%E5%A4%84%E7%90%86"><span class="toc-text">四、failure_route 中的被动错误处理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-1-downstream-408-Request-Timeout"><span class="toc-text">4.1 downstream 408 Request Timeout</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-2-downstream-401-407-%E8%AE%A4%E8%AF%81%E6%8C%91%E6%88%98"><span class="toc-text">4.2 downstream 401&#x2F;407 认证挑战</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-3-downstream-487-Request-Terminated-CANCEL"><span class="toc-text">4.3 downstream 487 Request Terminated (CANCEL)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-4-%E5%85%B6%E4%BB%96-3xx-4xx-5xx-6xx"><span class="toc-text">4.4 其他 3xx&#x2F;4xx&#x2F;5xx&#x2F;6xx</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%BA%94%E3%80%81%E9%94%99%E8%AF%AF%E5%A4%84%E7%90%86%E6%B5%81%E7%A8%8B%E5%9B%BE"><span class="toc-text">五、错误处理流程图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E5%85%AD%E3%80%81%E6%8E%92%E6%9F%A5%E9%80%9A%E7%94%A8%E6%96%B9%E6%B3%95"><span class="toc-text">六、排查通用方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#6-1-%E6%97%A5%E5%BF%97%E7%BA%A7%E5%88%AB%E8%B0%83%E6%95%B4"><span class="toc-text">6.1 日志级别调整</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#6-2-HEP-%E6%8A%93%E5%8C%85"><span class="toc-text">6.2 HEP 抓包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#6-3-%E5%85%B3%E9%94%AE-OpenSIPS-%E5%91%BD%E4%BB%A4"><span class="toc-text">6.3 关键 OpenSIPS 命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#6-4-Prometheus-%E7%9B%91%E6%8E%A7%E6%8C%87%E6%A0%87"><span class="toc-text">6.4 Prometheus 监控指标</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E7%9B%B8%E5%85%B3%E6%96%87%E6%A1%A3"><span class="toc-text">相关文档</span></a></li></ol></li></ol></div>
+  <div class="widget-footer"><a class="top ui-interactive" onclick="util.scrollTop()"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" d="M20.536 3.464C22 4.93 22 7.286 22 12s0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12s0-7.071 1.464-8.536C4.93 2 7.286 2 12 2s7.071 0 8.535 1.464" opacity=".5"/><path fill="currentColor" d="M9.53 12.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 9.56z"/><path fill="currentColor" d="M9.53 16.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 13.56z"/></svg></span><span>回到顶部</span></a></div>
+</widget>
+
+
+</div></div></div></div></aside>
+</div><button type="button" class="site-scrim" data-shell-action="dismiss-drawer" aria-label="Close navigation" tabindex="-1"></button><div data-stellar-runtime-region class="site-dock" role="group" aria-label="Layout panels">
+  <button type="button" class="site-dock__button site-dock__button--rightbar ui-interactive" aria-label="Open rightbar" aria-controls="rightbar-region" aria-expanded="false" data-shell-action="toggle-rightbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type="button" class="site-dock__button site-dock__button--leftbar ui-interactive" aria-label="Open leftbar" aria-controls="leftbar-region" aria-expanded="false" data-shell-action="toggle-leftbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+
+<dialog data-stellar-runtime-region class="search-dialog" id="site-search-dialog" aria-labelledby="site-search-title">
+  <div class="search-dialog__panel search-wrapper" id="site-search-wrapper" searching="false">
+    <div class="search-dialog__header">
+      <div class="search-form" role="search">
+        <span class="search-button" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"/><circle cx="14" cy="11" r="4"/></g></svg></span>
+        <input type="search" class="search-input" id="site-search-input" aria-labelledby="site-search-title" placeholder="搜索">
+      </div>
+      <button type="button" class="search-dialog__close" data-shell-action="close-search" aria-label="关闭搜索">×</button>
+    </div>
+    
+      <div class="search-dialog__scope" role="radiogroup" aria-labelledby="site-search-title" hidden>
+        <label class="search-dialog__scope-option" data-search-scope-option="all">
+          <input class="ui-radio" type="radio" name="site-search-scope" value="all">
+          <span>全站</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="blog" hidden>
+          <input class="ui-radio" type="radio" name="site-search-scope" value="blog">
+          <span>博客</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="current" hidden>
+          <input class="ui-radio" type="radio" name="site-search-scope" value="current">
+          <span data-search-scope-current-label></span>
+        </label>
+      </div>
+    
+    <h2 class="search-dialog__title" id="site-search-title">站内搜索</h2>
+    <div class="search-result" id="site-search-result"></div>
+    <div class="search-no-result">没有找到内容！</div>
+  </div>
+</dialog>
+</div><div class="site-scripts">
+<script data-stellar-script="core" src="/js/stellar-icons.js?v=39c6ac17e854ffe2"></script>
+
+<script data-stellar-script="defines">
+  window.canonical = window.stellarClientData.canonical;
+  const ctx = window.stellarClientData.ctx;
+  window.canonical.param = {permalink: "https://abbyz.js.org/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/JSBC-SIP%E9%94%99%E8%AF%AF%E5%93%8D%E5%BA%94%E5%88%86%E6%9E%90/", checklink: ctx.services.video.js};
+  ctx.date_suffix = {"just":"刚刚","min":"分钟前","hour":"小时前","day":"天前"};
+  if (ctx.search) Object.assign(ctx.search, {"more":"更多","no_more":"没有更多了"});
+  const def = window.stellarClientData.def;
+  window.ctx = ctx;
+  window.def = def;
+</script>
+
+
+<!-- core: 迁移期 DOM/资源兼容工具；Extension 注册与生命周期由 ESM runtime 所有 -->
+<script data-stellar-script="core" src="/js/utils.js?v=2.0.0"></script>
+<script data-stellar-script="core" src="/js/main.js?v=2.0.0" defer></script>
+<script data-stellar-script="core" defer src="/js/profile.js?v=2.0.0"></script>
+
+
+
+
+
+<script data-stellar-script="core" type="application/json" id="stellar-runtime-config">{"version":1,"root":"/","policy":{"cache":{"enabled":true,"defaultTtl":3600,"ttl":{"giscus":600,"waline":600,"artalk":600,"memos":600,"memos-user":86400,"sites":86400,"friends":86400,"friends_and_posts":86400,"siteinfo":86400},"maxEntries":200},"request":{"retries":2,"timeoutMs":5000,"idleTimeoutMs":3000,"maxCacheEntryBytes":204800},"features":{"codeCopyToastMs":2500},"providers":{"linkPrefetch":"flying_pages","lightbox":"fancybox","diagrams":"mermaid"}},"extensions":[{"id":"pin-slider","module":"/js/runtime/extensions/pin-slider.js","scope":"region","when":{"selector":".pin-slider"},"config":{}},{"id":"page-controls","module":"/js/runtime/extensions/page-controls.js","scope":"region","when":{"always":true},"config":{"highlight":"/js/search/highlight.js","tagtree":"/js/tagtree.js"}},{"id":"partial-navigation","module":"/js/runtime/extensions/partial-navigation.js","scope":"document","when":{"always":true},"config":{}},{"id":"color-scheme-switch","module":"/js/runtime/extensions/color-scheme-switch.js","scope":"document","when":{"always":true},"config":{"messages":{"light":"切换到浅色模式","dark":"切换到深色模式","auto":"切换到跟随系统配色"}}},{"id":"search","module":"/js/runtime/extensions/search.js","scope":"document","when":{"selector":".search-input"},"config":{"provider":"local","options":{"scope":"all","includeContent":true,"cacheTtlSeconds":86400},"assets":{"client":null,"provider":"/js/search/local-search.js","shortcut":"/js/search/shortcut.js"}}},{"id":"hero-parallax","module":"/js/runtime/extensions/hero-parallax.js","scope":"region","when":{"selector":".wiki-hero"},"config":{}},{"id":"hero-effect","module":"/js/runtime/extensions/hero-effect.js","scope":"region","when":{"selector":"canvas[data-hero-effect]"},"config":{}},{"id":"lazy-loading","module":"/js/runtime/extensions/lazy-loading.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"}},{"id":"deferred-icons","module":"/js/runtime/extensions/deferred-icons.js","scope":"region","when":{"selector":"svg.icon[data-icon]"},"config":{}},{"id":"dropdown","module":"/js/runtime/extensions/dropdown.js","scope":"region","when":{"selector":"details.dropdown"},"config":{}},{"id":"services","module":"/js/runtime/extensions/services.js","scope":"region","when":{"selector":"#artalk_container, #twikoo_container, #waline_container, .data-service, [class*='ds-'], a[cardlink], a[data-md-link][data-siteinfo-api], .site-card [data-siteinfo-api], .voice\u003eaudio, .video\u003evideo, .chat-file"},"config":{"marked":"https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js"}},{"id":"settings","module":"/js/runtime/extensions/settings.js","scope":"region","when":{"selector":".settings-page"},"config":{}},{"id":"link-prefetch","module":"/js/runtime/extensions/link-prefetch.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"}},{"id":"lightbox","module":"/js/runtime/extensions/lightbox.js","scope":"region","when":{"selector":"[data-fancybox]:not(.error), .with-fancybox, .ds-memos, .timenode p\u003eimg"},"config":{"enabled":true,"selector":".timenode p\u003eimg","assets":{"localCss":"/css/plugins/fancybox.css","js":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js","css":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"}}},{"id":"reveal","module":"/js/runtime/extensions/reveal.js","scope":"region","when":{"selector":".slide-up"},"config":{"enabled":true,"duration":800,"interval":200,"distance":8,"blur":4}},{"id":"code-copy","module":"/js/runtime/extensions/code-copy.js","scope":"region","when":{"selector":".code"},"config":{"assets":{"js":"/js/plugins/copycode.js"},"messages":{"label":"复制","copied":"复制成功","denied":"未获得剪贴板权限","unsupported":"当前浏览器不支持剪贴板或页面不是 HTTPS"}}},{"id":"adaptive-text","module":"/js/runtime/extensions/adaptive-text.js","scope":"region","when":{"selector":"[data-text-adaptive]"},"config":{"assets":{"colorJs":"/js/color.js","js":"/js/plugins/adaptive-text.js"}}},{"id":"swiper","module":"/js/runtime/extensions/swiper.js","scope":"region","when":{"selector":"#swiper-api"},"config":{"assets":{"localCss":"/css/plugins/swiper.css","js":"https://unpkg.com/swiper@10.3/swiper-bundle.min.js","css":"https://unpkg.com/swiper@10.3/swiper-bundle.min.css"}}}]}</script>
+<script data-stellar-script="core" type="module" src="/js/runtime/index.js?v=2.0.0&runtime=1"></script>
+
+
+<!-- inject -->
+<script src="/js/list-full-title.js" defer></script>
+
+<script data-stellar-script="core" defer src="/js/navigation-init.js?v=2.0.0"></script>
+</div></body></html>
+
