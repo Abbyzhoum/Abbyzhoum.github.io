@@ -182,10 +182,50 @@ body{background-color:var(--background)}
   color:color-mix(in srgb,var(--primary,#4F46E5) 88%,var(--text-p2,#4a4a5e));
   border:1px solid color-mix(in srgb,var(--primary,#4F46E5) 18%,transparent);transition:background .18s ease}
 .post-list .post-card:hover .card-tags .tag-chip{background:color-mix(in srgb,var(--primary,#4F46E5) 16%,transparent)}
-/* 分页器：与卡片同宽对齐，箭头补齐可见性 */
-.paginator-wrap{margin:1.5rem 0 .5rem}
-.paginator-wrap .extend svg,.paginator-wrap .page-number{color:var(--text-p2)}
-.paginator-wrap .extend svg{width:1em;height:1em}
+/* 分页器：居中药丸式，靛蓝高亮当前页，去掉虚线分割与长条底色 */
+.paginator-wrap{
+  margin:2rem 0 1rem;justify-content:center;gap:6px;
+  background:transparent;box-shadow:none;border-radius:0;overflow:visible;
+  color:var(--text-p3,#8b8b9e)}
+/* 页码：等宽圆形按钮，统一字号与字重 */
+.paginator-wrap .page-number{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:2.25rem;height:2.25rem;padding:0 6px;margin:0;
+  border-radius:999px;font-size:.875rem;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums;letter-spacing:0;
+  color:var(--text-p2,#5b5b70);background:transparent;
+  transition:color .18s ease,background .18s ease,transform .18s ease}
+/* 当前页：靛蓝实心药丸 */
+.paginator-wrap .page-number.current{
+  font-family:inherit;color:#fff;
+  background:var(--primary,#4F46E5);
+  box-shadow:0 2px 8px -2px color-mix(in srgb,var(--primary,#4F46E5) 55%,transparent)}
+/* 可点击页码 hover：靛蓝淡底 + 主题色文字 */
+.paginator-wrap a.page-number:hover{
+  color:var(--primary,#4F46E5);
+  background:color-mix(in srgb,var(--primary,#4F46E5) 10%,transparent)}
+/* 省略号：弱化并收紧 */
+.paginator-wrap .space{color:var(--text-p3,#8b8b9e);padding:0 2px;font-weight:400}
+/* 前后箭头：与页码同尺寸圆形，去掉灰度滤镜与虚线边框 */
+.paginator-wrap .extend{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:2.25rem;height:2.25rem;padding:0;margin:0;
+  border:0!important;border-radius:999px;line-height:0;
+  filter:none;color:var(--text-p2,#5b5b70);
+  transition:color .18s ease,background .18s ease}
+.paginator-wrap .extend svg{width:1rem;height:1rem}
+.paginator-wrap a.extend:hover{
+  filter:none;color:var(--primary,#4F46E5);
+  background:color-mix(in srgb,var(--primary,#4F46E5) 10%,transparent)}
+/* 禁用态箭头（已是第一页时的"上一页"）：更淡但仍可辨识 */
+.paginator-wrap span.extend{opacity:.3}
+/* 暗色适配 */
+:root[data-theme="dark"] .paginator-wrap .page-number.current{
+  color:#fff;box-shadow:0 2px 10px -2px rgba(79,70,229,.6)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]) .paginator-wrap .page-number.current{
+    color:#fff;box-shadow:0 2px 10px -2px rgba(79,70,229,.6)}
+}
 /* 暗色适配 */
 :root[data-theme="dark"] .post-list .post-card-wrap{
   box-shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.6)}
