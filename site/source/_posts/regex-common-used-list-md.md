@@ -1,6 +1,7 @@
 ---
 title: 常用的正则表达式大全，已整理
 date: '2019-07-05T13:44:44+08:00'
+updated: '2019-07-05T13:44:44+08:00'
 permalink: uncategorized/regex-common-used-list-md/
 tags:
   - regex

@@ -1,6 +1,7 @@
 ---
 title: 梳理了this的用法，并整理一下，供大家参考一下
 date: '2018-11-15T17:39:10+08:00'
+updated: '2018-11-15T17:39:10+08:00'
 permalink: uncategorized/what-is-this-md/
 tags:
   - js

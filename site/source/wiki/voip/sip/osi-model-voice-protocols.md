@@ -7,6 +7,7 @@ categories:
   - SIP 协议
 tags:
   - SIP
+updated: '2026-03-03 18:01:51'
 collection: {profile: wiki, id: voip}
 ---
 

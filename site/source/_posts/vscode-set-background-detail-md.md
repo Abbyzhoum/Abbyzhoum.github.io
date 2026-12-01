@@ -1,6 +1,7 @@
 ---
 title: 设置vscode背景图
 date: '2019-07-05T14:05:45+08:00'
+updated: '2019-07-05T14:05:45+08:00'
 permalink: uncategorized/vscode-set-background-detail-md/
 tags:
   - 背景图

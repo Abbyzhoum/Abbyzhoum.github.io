@@ -1,6 +1,7 @@
 ---
 title: wavesurfer模块包差异，audio判断是否在播放中
 date: '2019-07-04T15:57:14+08:00'
+updated: '2019-07-04T15:57:14+08:00'
 permalink: uncategorized/audio-wavesurfer-show-md/
 tags:
   - git

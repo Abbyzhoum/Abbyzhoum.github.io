@@ -1,6 +1,7 @@
 ---
 title: 密码强度：前后字符不相同，不出现连续的字母、数字（有点特殊的需求）
 date: '2019-07-05T13:10:16+08:00'
+updated: '2019-07-05T13:10:16+08:00'
 permalink: uncategorized/regex-password-strength-md/
 tags:
   - 密码

@@ -1,6 +1,7 @@
 ---
 title: js事件类型一览表
 date: '2018-11-30T16:57:55+08:00'
+updated: '2018-11-30T16:57:55+08:00'
 permalink: uncategorized/js-event-type-all/
 tags:
   - js

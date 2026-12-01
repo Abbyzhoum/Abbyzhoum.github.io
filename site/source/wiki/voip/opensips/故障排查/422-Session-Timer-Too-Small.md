@@ -15,6 +15,7 @@ tags:
   - timer
   - 会话刷新
   - rfc4028
+updated: '2026-05-19 15:07:20'
 collection: {profile: wiki, id: voip}
 ---
 

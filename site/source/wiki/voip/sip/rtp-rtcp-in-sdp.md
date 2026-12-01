@@ -9,6 +9,7 @@ tags:
   - SIP
   - SDP
   - RTP
+updated: '2026-01-28 14:53:01'
 collection: {profile: wiki, id: voip}
 ---
 
