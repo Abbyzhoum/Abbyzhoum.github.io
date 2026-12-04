@@ -1,17 +1,230 @@
-:root{--width-main-article:880px}
-:root:not([data-theme="dark"]){--background:#f6f7fc}
+/* =====================================================================
+   全站暗色基调（GitHub Dark 风）—— 用户拍板：①全暗 ②代码块深色
+   1. 主题用 :root[data-theme] / prefers-color-scheme 双通道切换，
+      这里把四条通道（light / dark / auto+系统暗 / auto+系统亮）全部
+      钉成同一套暗色值；color-scheme:dark 让滚动条、表单控件同步变暗。
+   2. 正文排版选择器带 body[data-article-style="tech"] 前缀，
+      优先级 (0,3,2) 稳压主题 article-tech.styl 的 (0,2,2)，必赢。
+   3. 代码块固定 GitHub Dark 调色板（#0d1117 底 + 官方语法色）。
+   ===================================================================== */
+:root{--width-main-article:880px;--fs-content:1rem;--gap-p:1.15rem}
+
+:root,
+:root[data-theme="dark"],
+:root[data-theme="light"]{
+  color-scheme:dark;
+  --background:#0d1117;--card:#161b22;
+  --text-p0:#f0f6fc;--text-p1:#c9d1d9;--text-p2:#b1bac4;--text-p3:#8b949e;--text-p4:#6e7681;
+  --text:#f0f6fc;--text-reverse:#0d1117;--text-meta:rgba(240,246,252,.2);
+  --text-code:#ffa657;--text-a10:rgba(240,246,252,.1);--text-a20:rgba(240,246,252,.2);
+  --block:rgba(240,246,252,.06);--block-border:rgba(240,246,252,.1);
+  --link:#58a6ff;
+}
+/* auto 模式（<html> 无 data-theme）：无论系统明暗都强制暗色 */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    color-scheme:dark;
+    --background:#0d1117;--card:#161b22;
+    --text-p0:#f0f6fc;--text-p1:#c9d1d9;--text-p2:#b1bac4;--text-p3:#8b949e;--text-p4:#6e7681;
+    --text:#f0f6fc;--text-reverse:#0d1117;--text-meta:rgba(240,246,252,.2);
+    --text-code:#ffa657;--text-a10:rgba(240,246,252,.1);--text-a20:rgba(240,246,252,.2);
+    --block:rgba(240,246,252,.06);--block-border:rgba(240,246,252,.1);
+    --link:#58a6ff;
+  }
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme]){
+    color-scheme:dark;
+    --background:#0d1117;--card:#161b22;
+    --text-p0:#f0f6fc;--text-p1:#c9d1d9;--text-p2:#b1bac4;--text-p3:#8b949e;--text-p4:#6e7681;
+    --text:#f0f6fc;--text-reverse:#0d1117;--text-meta:rgba(240,246,252,.2);
+    --text-code:#ffa657;--text-a10:rgba(240,246,252,.1);--text-a20:rgba(240,246,252,.2);
+    --block:rgba(240,246,252,.06);--block-border:rgba(240,246,252,.1);
+    --link:#58a6ff;
+  }
+}
 body{background-color:var(--background)}
-.md-text{overflow-wrap:anywhere;line-height:1.85}
+::selection{background:rgba(56,139,253,.35);color:#f0f6fc}
+
+/* =====================================================================
+   正文排版（仅文章页 tech 风格生效；选择器优先级必须压过主题规则）
+   ===================================================================== */
+.md-text{overflow-wrap:anywhere;line-height:1.85;font-size:1rem;color:var(--text-p1)}
+.md-text p{line-height:1.9}
+
+body[data-article-style="tech"] article.content h1,
+body[data-article-style="tech"] article.content h2,
+body[data-article-style="tech"] article.content h3,
+body[data-article-style="tech"] article.content h4,
+body[data-article-style="tech"] article.content h5,
+body[data-article-style="tech"] article.content h6{
+  color:#f0f6fc;font-weight:650;letter-spacing:-.01em;line-height:1.35}
+body[data-article-style="tech"] article.content h1{font-size:1.75rem;margin:2.2rem 0 1rem}
+body[data-article-style="tech"] article.content h2{font-size:1.45rem;margin:2.4rem 0 1rem;padding-left:.9rem;border-left:4px solid #58a6ff}
+body[data-article-style="tech"] article.content h3{font-size:1.2rem;margin:1.9rem 0 .75rem;color:#e6edf3}
+body[data-article-style="tech"] article.content h4{font-size:1.05rem;margin:1.5rem 0 .6rem;color:#c9d1d9}
+body[data-article-style="tech"] article.content h5,
+body[data-article-style="tech"] article.content h6{font-size:1rem;margin:1.3rem 0 .5rem;color:#b1bac4}
+
+body[data-article-style="tech"] article.content p>a:not([class]),
+body[data-article-style="tech"] article.content li>a:not([class]){
+  color:#58a6ff;text-decoration:none;
+  border-bottom:1px solid rgba(88,166,255,.35);
+  transition:border-color .15s,background .15s}
+body[data-article-style="tech"] article.content p>a:not([class]):hover,
+body[data-article-style="tech"] article.content li>a:not([class]):hover{
+  border-bottom-color:#58a6ff;background:rgba(88,166,255,.1)}
+
+body[data-article-style="tech"] article.content ul,
+body[data-article-style="tech"] article.content ol{padding-left:1.6rem}
+body[data-article-style="tech"] article.content li{margin:.3rem 0}
+body[data-article-style="tech"] article.content li::marker{color:#58a6ff}
+body[data-article-style="tech"] article.content li>p{margin:.3rem 0}
+
+body[data-article-style="tech"] article.content blockquote{
+  margin:1.4rem 0;padding:.9rem 1.2rem;
+  border-left:3px solid #58a6ff;border-radius:0 10px 10px 0;
+  background:rgba(88,166,255,.07);color:#b1bac4}
+body[data-article-style="tech"] article.content blockquote p{margin:.3rem 0}
+
+body[data-article-style="tech"] article.content hr{border:0;height:1px;margin:2.2rem 0;background:rgba(240,246,252,.12)}
+
+/* 行内代码 */
+body[data-article-style="tech"] article.content :not(pre)>code{
+  font-size:.875em;padding:.15em .45em;border-radius:6px;
+  background:rgba(110,118,129,.25);color:#ffa657;
+  border:1px solid rgba(240,246,252,.08)}
+
+/* 表格 */
+body[data-article-style="tech"] article.content table{font-size:.925rem}
+body[data-article-style="tech"] article.content table th{
+  background:rgba(240,246,252,.06);font-weight:650;color:#f0f6fc}
+body[data-article-style="tech"] article.content table tr:hover td{background:rgba(88,166,255,.06)}
+body[data-article-style="tech"] article.content table td,
+body[data-article-style="tech"] article.content table th{padding:.6rem .85rem}
+
+/* 图片 */
+body[data-article-style="tech"] article.content img{max-width:100%;height:auto;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+
+/* 横向滚动兜底 */
 .md-text pre{overflow-x:auto;max-width:100%;white-space:pre}
 .md-text pre code{white-space:pre;overflow-wrap:normal;word-break:normal}
 .md-text .md-table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .md-text .md-table-scroll table{width:100%;min-width:560px;word-break:normal}
 .md-text .md-table-scroll td code,.md-text .md-table-scroll th code{white-space:nowrap;word-break:normal}
-.md-text img{max-width:100%;height:auto}
-::selection{background:#c7d2fe;color:#312e81}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--background:#141522;--link:#a5b4fc}}
-:root[data-theme="dark"]{--background:#141522;--link:#a5b4fc}
+.md-text img{max-width:100%;height:auto;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+/* =====================================================================
+   代码块：固定 GitHub Dark（不随页面变量走，任何环境都是深色代码块）
+   主题原规则：.md-text .highlight{background:var(--block)} (0,2,0)
+   这里统一用 .md-text .highlight (0,2,0) + 后加载胜出；关键属性加 !important 兜底
+   ===================================================================== */
+.md-text .highlight,
+.md-text pre:not([class]):has(>code){
+  background:#0d1117 !important;
+  border:1px solid rgba(240,246,252,.1) !important;
+  border-radius:12px !important;
+  box-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.8) !important;
+  margin:1.4rem 0 !important;
+}
+.md-text .highlight pre{margin:0}
+.md-text .highlight code{font-size:.875rem}
+.md-text .highlight .code pre{padding:.85em 1rem !important;line-height:1.6}
+.md-text .highlight .gutter pre{padding:.85em 1rem .85em .9rem !important;line-height:1.6}
 
+/* 行号栏：淡底 + 右分隔线，与代码区分层 */
+.md-text .highlight .gutter{
+  background:rgba(240,246,252,.03) !important;
+  border-right:1px solid rgba(240,246,252,.08) !important;
+  user-select:none;
+}
+.md-text .highlight .gutter pre .line{color:#6e7681 !important}
+
+/* 语言标签（右上角 .code:before）：提亮一点，暗底上能看清 */
+.md-text .highlight .code:before{opacity:.55 !important;color:#8b949e !important;font-weight:600}
+
+/* 语法配色：GitHub Dark 官方调色板
+   主题原规则 .code>pre .keyword 等 (0,2,1)，这里 (0,4,2) 稳赢 */
+.md-text .highlight .code>pre .line,
+.md-text .highlight .code>pre .params{color:#c9d1d9}
+.md-text .highlight .code>pre .comment{color:#8b949e;font-style:italic}
+.md-text .highlight .code>pre .keyword,
+.md-text .highlight .code>pre .meta-keyword,
+.md-text .highlight .code>pre.javascript .function{color:#ff7b72}
+.md-text .highlight .code>pre .type,
+.md-text .highlight .code>pre .built_in,
+.md-text .highlight .code>pre .tag .name{color:#79c0ff}
+.md-text .highlight .code>pre .variable,
+.md-text .highlight .code>pre .regexp,
+.md-text .highlight .code>pre .constant,
+.md-text .highlight .code>pre .xml .tag .title,
+.md-text .highlight .code>pre .xml .pi,
+.md-text .highlight .code>pre .xml .doctype,
+.md-text .highlight .code>pre .html .doctype,
+.md-text .highlight .code>pre .css .id,
+.md-text .highlight .code>pre .css .class,
+.md-text .highlight .code>pre .css .pseudo{color:#ffa657}
+.md-text .highlight .code>pre .number,
+.md-text .highlight .code>pre .preprocessor,
+.md-text .highlight .code>pre .literal{color:#79c0ff}
+.md-text .highlight .code>pre .class,
+.md-text .highlight .code>pre .ruby .class .title,
+.md-text .highlight .code>pre .css .rules .attribute{color:#ffa657}
+.md-text .highlight .code>pre .string,
+.md-text .highlight .code>pre .meta-string{color:#a5d6ff}
+.md-text .highlight .code>pre .value,
+.md-text .highlight .code>pre .inheritance,
+.md-text .highlight .code>pre .header,
+.md-text .highlight .code>pre .ruby .symbol,
+.md-text .highlight .code>pre .xml .cdata{color:#7ee787}
+.md-text .highlight .code>pre .function,
+.md-text .highlight .code>pre .python .decorator,
+.md-text .highlight .code>pre .python .title,
+.md-text .highlight .code>pre .ruby .function .title,
+.md-text .highlight .code>pre .ruby .title .keyword,
+.md-text .highlight .code>pre .perl .sub,
+.md-text .highlight .code>pre .javascript .title,
+.md-text .highlight .code>pre .coffeescript .title{color:#d2a8ff}
+.md-text .highlight .code>pre .title,
+.md-text .highlight .code>pre .attr,
+.md-text .highlight .code>pre .attribute{color:#79c0ff}
+.md-text .highlight .code>pre .line .addition{color:#7ee787}
+.md-text .highlight .code>pre .line .deletion{color:#ffa198}
+.md-text .highlight .code>pre .marked{background:rgba(250,204,21,.25);color:#f0f6fc}
+/* html/css/less：标签红、选择器类琥珀 */
+.md-text .highlight.html .code>pre .line .tag .name,
+.md-text .highlight.html .code>pre .line .selector-tag,
+.md-text .highlight.css .code>pre .line .tag .name,
+.md-text .highlight.css .code>pre .line .selector-tag{color:#ff7b72}
+.md-text .highlight.html .code>pre .line .selector-class,
+.md-text .highlight.html .code>pre .line .selector-attr,
+.md-text .highlight.css .code>pre .line .selector-class,
+.md-text .highlight.css .code>pre .line .selector-attr{color:#ffa657}
+.md-text .highlight.html .code>pre .line .attribute,
+.md-text .highlight.css .code>pre .line .attribute{color:#79c0ff}
+.md-text .highlight.html .code>pre .line .number,
+.md-text .highlight.css .code>pre .line .number{color:#79c0ff}
+/* objc/swift/c：meta 紫、class 正文色 */
+.md-text .highlight.objc .code>pre .line .meta,
+.md-text .highlight.objectivec .code>pre .line .meta,
+.md-text .highlight.swift .code>pre .line .meta,
+.md-text .highlight.c .code>pre .line .meta{color:#ff7b72}
+.md-text .highlight.objc .code>pre .line .class,
+.md-text .highlight.objectivec .code>pre .line .class,
+.md-text .highlight.swift .code>pre .line .class,
+.md-text .highlight.c .code>pre .line .class{color:#c9d1d9}
+/* json/yaml：键名红、字面量蓝 */
+.md-text .highlight.json .code>pre .line .attr,
+.md-text .highlight.yaml .code>pre .line .attr{color:#ff7b72}
+.md-text .highlight.json .code>pre .line .literal{color:#79c0ff}
+
+/* 复制按钮：暗底适配 */
+.md-text .highlight .copy-btn{color:#8b949e;background:transparent;border-color:rgba(240,246,252,.12)}
+.md-text .highlight .copy-btn:hover{color:#f0f6fc;background:rgba(240,246,252,.08);border-color:rgba(240,246,252,.2)}
+
+/* 无 figure 的裸 <pre><code>（非 highlight 渲染） */
+.md-text pre:not([class]):has(>code){padding:1rem;line-height:1.6}
+.md-text pre:not([class]):has(>code) code{color:#c9d1d9}
+.md-text pre>.caption{color:#8b949e}
 /* ===== 归档/文档列表卡片化 ===== */
 /* 优先级对齐主题的 .post-list #archive .archive-header */
 .post-list.archives{display:flex;flex-direction:column;gap:20px;width:100%}
@@ -19,7 +232,7 @@ body{background-color:var(--background)}
 .post-list.archives article{display:flex;flex-direction:column;gap:0;
   border:1px solid var(--card-border,rgba(0,0,0,.07));border-radius:16px;
   background:var(--card-bg,rgba(255,255,255,.72));backdrop-filter:blur(8px);
-  overflow:hidden;box-shadow:0 1px 2px rgba(15,17,36,.04),0 6px 20px -14px rgba(67,56,202,.16)}
+  overflow:hidden;box-shadow:0 1px 2px rgba(15,17,36,.04),0 6px 20px -14px rgba(37,99,235,.16)}
 /* 年份标题：贴卡片顶部，做成"卡头"，右侧带文章计数 */
 .post-list.archives .archive-header,
 .post-list #archive .archive-header{position:relative;display:flex;align-items:center;gap:10px;
@@ -27,16 +240,16 @@ body{background-color:var(--background)}
   font-size:1.05rem;line-height:1.3;color:var(--text-p1)}
 .post-list.archives .archive-header::before,
 .post-list #archive .archive-header::before{content:'';width:6px;height:6px;border-radius:50%;flex:0 0 auto;
-  background:var(--primary,#4F46E5);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary,#4F46E5) 18%,transparent)}
+  background:var(--primary,#2563EB);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary,#2563EB) 18%,transparent)}
 .post-list.archives .archive-header::after,
 .post-list #archive .archive-header::after{content:'';position:absolute;left:20px;right:20px;bottom:0;height:1px;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--primary,#4F46E5) 35%,transparent),transparent 70%)}
+  background:linear-gradient(90deg,color-mix(in srgb,var(--primary,#2563EB) 35%,transparent),transparent 70%)}
 /* 行与行之间用细分隔线，首尾不留；行高收紧，避免整片列表"空而松" */
 .post-list.archives .archive-list+.archive-list{border-top:1px solid color-mix(in srgb,var(--card-border,rgba(0,0,0,.07)) 70%,transparent)}
 .post-list.archives .archive-list{position:relative;transition:background .18s ease}
 .post-list.archives .archive-list::before{content:'';position:absolute;left:0;top:50%;width:3px;height:0;border-radius:0 3px 3px 0;
-  background:var(--primary,#4F46E5);transform:translateY(-50%);transition:height .18s ease}
-.post-list.archives .archive-list:hover{background:color-mix(in srgb,var(--primary,#4F46E5) 6%,transparent)}
+  background:var(--primary,#2563EB);transform:translateY(-50%);transition:height .18s ease}
+.post-list.archives .archive-list:hover{background:color-mix(in srgb,var(--primary,#2563EB) 6%,transparent)}
 .post-list.archives .archive-list:hover::before{height:60%}
 .post-list.archives .archive-list a.post{display:flex;align-items:center;gap:11px;padding:8px 18px;margin:0;
   font-size:14.5px;line-height:1.55;border-bottom:none}
@@ -45,19 +258,19 @@ body{background-color:var(--background)}
    像素采样证实渲染成实心圆角块（168 个实心像素、仅 2 条 1px 缝），
    与侧边栏 24px 线性图标风格割裂 —— 这是"有的图标像色块、有的不显示"的根因。 */
 .post-list.archives .archive-list a.post::before{content:'';flex:0 0 auto;width:16px;height:16px;
-  background-color:var(--primary,#4F46E5);opacity:.45;transition:opacity .18s ease,transform .18s ease;
+  background-color:var(--primary,#2563EB);opacity:.45;transition:opacity .18s ease,transform .18s ease;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='M8 13h8'/%3E%3Cpath d='M8 17h5'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='M8 13h8'/%3E%3Cpath d='M8 17h5'/%3E%3C/svg%3E") center/contain no-repeat}
 .post-list.archives .archive-list:hover a.post::before{opacity:1;transform:scale(1.06)}
 /* 日期：小号等宽数字 + 轻底色胶囊，作为"序号"而非装饰，避免抢标题 */
 .post-list.archives .archive-list time{flex:0 0 auto;min-width:44px;text-align:center;font-size:11.5px;font-weight:600;
-  letter-spacing:.05em;color:color-mix(in srgb,var(--primary,#4F46E5) 68%,var(--text-p2,#4a4a5e));
+  letter-spacing:.05em;color:color-mix(in srgb,var(--primary,#2563EB) 68%,var(--text-p2,#4a4a5e));
   font-variant-numeric:tabular-nums;line-height:1;padding:5px 0;border-radius:8px;
-  background:color-mix(in srgb,var(--primary,#4F46E5) 8%,transparent)}
-.post-list.archives .archive-list:hover time{color:var(--primary,#4F46E5);background:color-mix(in srgb,var(--primary,#4F46E5) 14%,transparent)}
+  background:color-mix(in srgb,var(--primary,#2563EB) 8%,transparent)}
+.post-list.archives .archive-list:hover time{color:var(--primary,#2563EB);background:color-mix(in srgb,var(--primary,#2563EB) 14%,transparent)}
 .post-list.archives .archive-list span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;
   color:var(--text-p2);font-weight:450;transition:color .18s ease}
-.post-list.archives .archive-list a.post:hover span{color:var(--primary,#4F46E5)}
+.post-list.archives .archive-list a.post:hover span{color:var(--primary,#2563EB)}
 /* 暗色模式（对齐主题约定：显式 dark，或未设置且系统为暗色） */
 :root[data-theme="dark"] .post-list.archives article{--card-bg:rgba(24,26,44,.62);--card-border:rgba(255,255,255,.09);box-shadow:none}
 @media (prefers-color-scheme:dark){
@@ -68,11 +281,11 @@ body{background-color:var(--background)}
    这里显式给暗色下的归档文字指定浅色，保证对比度。 */
 :root[data-theme="dark"] .post-list.archives .archive-list span,
 :root[data-theme="dark"] .post-list.archives .archive-header{color:rgba(255,255,255,.82)}
-:root[data-theme="dark"] .post-list.archives .archive-list time{color:color-mix(in srgb,#a5b4fc 72%,rgba(255,255,255,.5))}
+:root[data-theme="dark"] .post-list.archives .archive-list time{color:color-mix(in srgb,#93C5FD 72%,rgba(255,255,255,.5))}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme]) .post-list.archives .archive-list span,
   :root:not([data-theme]) .post-list.archives .archive-header{color:rgba(255,255,255,.82)}
-  :root:not([data-theme]) .post-list.archives .archive-list time{color:color-mix(in srgb,#a5b4fc 72%,rgba(255,255,255,.5))}
+  :root:not([data-theme]) .post-list.archives .archive-list time{color:color-mix(in srgb,#93C5FD 72%,rgba(255,255,255,.5))}
 }
 
 /* ===== 文档树（leftbar doc-tree-widget）条目图标补齐 ===== */
@@ -90,10 +303,10 @@ body{background-color:var(--background)}
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='M8 13h8'/%3E%3Cpath d='M8 17h5'/%3E%3C/svg%3E") center/contain no-repeat}
 /* 当前页（文档首页）用实心书图标区分 */
 .doc-tree-widget .ui-collection__item.is-active::before{
-  background-color:var(--primary,#4F46E5);opacity:1;
+  background-color:var(--primary,#2563EB);opacity:1;
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5A4.5 4.5 0 0 0 7.5 2H2v18h5.5A4.5 4.5 0 0 1 12 24.5A4.5 4.5 0 0 1 16.5 20H22V2h-5.5A4.5 4.5 0 0 0 12 6.5z'/%3E%3Cpath d='M12 6.5V24.5'/%3E%3C/svg%3E");
   mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5A4.5 4.5 0 0 0 7.5 2H2v18h5.5A4.5 4.5 0 0 1 12 24.5A4.5 4.5 0 0 1 16.5 20H22V2h-5.5A4.5 4.5 0 0 0 12 6.5z'/%3E%3Cpath d='M12 6.5V24.5'/%3E%3C/svg%3E")}
-.doc-tree-widget .ui-collection__item:hover::before{opacity:1;background-color:var(--primary,#4F46E5)}
+.doc-tree-widget .ui-collection__item:hover::before{opacity:1;background-color:var(--primary,#2563EB)}
 /* 条目内的首字母占位彻底不参与布局，避免与补图标重叠 */
 .doc-tree-widget .ui-collection__initial{display:none !important}
 /* 文档树标题与 recent 同规则：单行 + 13.5px，保证侧栏内所有列表排版一致 */
@@ -127,7 +340,7 @@ body{background-color:var(--background)}
   transition:opacity .18s ease,background-color .18s ease;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='M8 13h8'/%3E%3Cpath d='M8 17h5'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='M8 13h8'/%3E%3Cpath d='M8 17h5'/%3E%3C/svg%3E") center/contain no-repeat}
-.recent-widget .ui-collection__item:hover::before{opacity:1;background-color:var(--primary,#4F46E5)}
+.recent-widget .ui-collection__item:hover::before{opacity:1;background-color:var(--primary,#2563EB)}
 .recent-widget .ui-collection__initial{display:none !important}
 /* 标题保持单行 ellipsis（与主题一致），但把字号收到 13.5px、行高 1.3，
    配合上面的加宽，让多数标题能完整显示；确实超长的才省略。
@@ -153,35 +366,44 @@ body{background-color:var(--background)}
 :root[data-theme="dark"] .recent-widget .ui-collection__item[data-full-title]::after{background:rgba(236,238,250,.96);color:#1e1b3a}
 
 /* ===== 文章列表（/posts/）卡片优化 ===== */
-/* 实测基线：卡片 776px / wrap 阴影仅 0 1px 2px / article 内边距 16px / 标题纯黑 20px */
-/* 目标：撑满 808px 内容区、增强层次、标题与摘要拉开对比 */
+/* 首页文章卡片：克制精致路线（Linear / Vercel 风）
+   - 投影去掉彩色雾，改为中性灰细描边 + 极轻阴影，悬浮时描边转主色
+   - 圆角由 20px 收到 14px，更利落
+   - 悬浮时卡片轻微上浮 2px，有"被托起"的手感 */
 .site-main .post-list{margin:1rem 0}
-.post-list .post-card-wrap{margin:1rem 0;border-radius:20px;
-  box-shadow:0 1px 2px rgba(15,17,36,.05),0 8px 24px -12px rgba(67,56,202,.20);
-  transition:box-shadow .25s ease,transform .25s ease}
-.post-list .post-card-wrap:hover{box-shadow:0 2px 4px rgba(15,17,36,.06),0 16px 36px -14px rgba(67,56,202,.30)}
-.post-list .post-card{border-radius:20px;background:var(--card)}
-.post-list .post-card article{padding:1.35rem 1.5rem 1.25rem}
-/* 标题：由纯黑改为深紫灰，字号略增，与摘要形成层级 */
-.post-list .post-card .post-title{font-size:1.28rem;font-weight:600;letter-spacing:-.01em;
-  margin:.35rem 0 .55rem;color:var(--text-p1,var(--text))}
-/* 摘要：字号略小、行高更松、颜色降一级，最多 3 行后省略 */
-.post-list .post-card .excerpt{margin:0 0 .85rem}
-.post-list .post-card .excerpt>p{margin:0;font-size:.925rem;line-height:1.75;
-  color:var(--text-p3,#6b6b80);
+.post-list .post-card-wrap{margin:.9rem 0;border-radius:14px;
+  border:1px solid rgba(15,23,42,.08);
+  box-shadow:0 1px 2px rgba(15,23,42,.04);
+  transition:border-color .2s ease,box-shadow .25s ease,transform .25s ease}
+.post-list .post-card-wrap:hover{border-color:color-mix(in srgb,var(--primary,#2563EB) 45%,transparent);
+  box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px -14px rgba(37,99,235,.22);
+  transform:translateY(-2px)}
+.post-list .post-card{border-radius:14px;background:var(--card)}
+.post-list .post-card article{padding:1.4rem 1.6rem 1.3rem}
+/* 标题：拉大字重对比，字距收紧，悬浮时变主色 */
+.post-list .post-card .post-title{font-size:1.3rem;font-weight:650;letter-spacing:-.015em;line-height:1.4;
+  margin:.3rem 0 .6rem;color:var(--text-p1,var(--text));transition:color .18s ease}
+.post-list .post-card:hover .post-title{color:var(--primary,#2563EB)}
+/* 摘要：行高更松，最多 3 行后省略 */
+.post-list .post-card .excerpt{margin:0 0 .9rem}
+.post-list .post-card .excerpt>p{margin:0;font-size:.925rem;line-height:1.8;
+  color:var(--text-p3,#5b6472);
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
-/* 元信息：与摘要之间加细分隔，弱化图标尺寸 */
-.post-list .post-card .meta.cap{margin-top:.85rem;padding-top:.75rem;
-  border-top:1px solid color-mix(in srgb,var(--primary,#4F46E5) 12%,transparent);
-  font-size:.8rem;color:var(--text-light,#8b8b9e)}
-.post-list .post-card .meta.cap svg{transform:scale(1);opacity:.75;margin-right:6px}
-/* 标签胶囊：收紧间距，主色描边更轻盈 */
+/* 元信息：分割线改为中性灰而非主色，更安静 */
+.post-list .post-card .meta.cap{margin-top:.9rem;padding-top:.8rem;
+  border-top:1px solid rgba(15,23,42,.07);
+  font-size:.8rem;color:var(--text-light,#8b95a5)}
+.post-list .post-card .meta.cap svg{transform:scale(.95);opacity:.7;margin-right:6px}
+/* 标签胶囊：主色描边更轻盈 */
 .post-list .post-card .card-tags{gap:6px;margin-left:auto}
 .post-list .post-card .card-tags .tag-chip{font-size:.75rem;padding:2px 9px;border-radius:999px;
-  background:color-mix(in srgb,var(--primary,#4F46E5) 9%,transparent);
-  color:color-mix(in srgb,var(--primary,#4F46E5) 88%,var(--text-p2,#4a4a5e));
-  border:1px solid color-mix(in srgb,var(--primary,#4F46E5) 18%,transparent);transition:background .18s ease}
-.post-list .post-card:hover .card-tags .tag-chip{background:color-mix(in srgb,var(--primary,#4F46E5) 16%,transparent)}
+  background:color-mix(in srgb,var(--primary,#2563EB) 8%,transparent);
+  color:color-mix(in srgb,var(--primary,#2563EB) 85%,var(--text-p2,#4a5563));
+  border:1px solid color-mix(in srgb,var(--primary,#2563EB) 16%,transparent);transition:background .18s ease}
+.post-list .post-card:hover .card-tags .tag-chip{background:color-mix(in srgb,var(--primary,#2563EB) 15%,transparent)}
+:root[data-theme="dark"] .post-list .post-card-wrap{border-color:rgba(255,255,255,.09);box-shadow:none}
+:root[data-theme="dark"] .post-list .post-card-wrap:hover{border-color:color-mix(in srgb,var(--primary,#2563EB) 55%,transparent);
+  box-shadow:0 10px 28px -14px rgba(0,0,0,.6)}
 /* 分页器：居中药丸式，靛蓝高亮当前页，去掉虚线分割与长条底色 */
 .paginator-wrap{
   margin:2rem 0 1rem;justify-content:center;gap:6px;
@@ -198,12 +420,12 @@ body{background-color:var(--background)}
 /* 当前页：靛蓝实心药丸 */
 .paginator-wrap .page-number.current{
   font-family:inherit;color:#fff;
-  background:var(--primary,#4F46E5);
-  box-shadow:0 2px 8px -2px color-mix(in srgb,var(--primary,#4F46E5) 55%,transparent)}
+  background:var(--primary,#2563EB);
+  box-shadow:0 2px 8px -2px color-mix(in srgb,var(--primary,#2563EB) 55%,transparent)}
 /* 可点击页码 hover：靛蓝淡底 + 主题色文字 */
 .paginator-wrap a.page-number:hover{
-  color:var(--primary,#4F46E5);
-  background:color-mix(in srgb,var(--primary,#4F46E5) 10%,transparent)}
+  color:var(--primary,#2563EB);
+  background:color-mix(in srgb,var(--primary,#2563EB) 10%,transparent)}
 /* 省略号：弱化并收紧 */
 .paginator-wrap .space{color:var(--text-p3,#8b8b9e);padding:0 2px;font-weight:400}
 /* 前后箭头：与页码同尺寸圆形，去掉灰度滤镜与虚线边框 */
@@ -215,16 +437,16 @@ body{background-color:var(--background)}
   transition:color .18s ease,background .18s ease}
 .paginator-wrap .extend svg{width:1rem;height:1rem}
 .paginator-wrap a.extend:hover{
-  filter:none;color:var(--primary,#4F46E5);
-  background:color-mix(in srgb,var(--primary,#4F46E5) 10%,transparent)}
+  filter:none;color:var(--primary,#2563EB);
+  background:color-mix(in srgb,var(--primary,#2563EB) 10%,transparent)}
 /* 禁用态箭头（已是第一页时的"上一页"）：更淡但仍可辨识 */
 .paginator-wrap span.extend{opacity:.3}
 /* 暗色适配 */
 :root[data-theme="dark"] .paginator-wrap .page-number.current{
-  color:#fff;box-shadow:0 2px 10px -2px rgba(79,70,229,.6)}
+  color:#fff;box-shadow:0 2px 10px -2px rgba(37,99,235,.6)}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme]) .paginator-wrap .page-number.current{
-    color:#fff;box-shadow:0 2px 10px -2px rgba(79,70,229,.6)}
+    color:#fff;box-shadow:0 2px 10px -2px rgba(37,99,235,.6)}
 }
 /* 暗色适配 */
 :root[data-theme="dark"] .post-list .post-card-wrap{
