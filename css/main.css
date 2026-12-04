@@ -30,17 +30,17 @@ body[data-page-layout='index_wiki'] {
   --width-main: var(--width-main-wiki-list);
 }
 :root {
-  --hue: 243.39622641509433deg;
-  --sat: 75.35545023696683%;
-  --light: 58.62745098039216%;
+  --hue: 221.21212121212122deg;
+  --sat: 83.19327731092436%;
+  --light: 53.333333333333336%;
   --alpha: 1;
   --theme: hsla(var(--hue) var(--sat) var(--light) / 1);
   --theme-a10: hsla(var(--hue) var(--sat) var(--light) / 0.1);
   --theme-a20: hsla(var(--hue) var(--sat) var(--light) / 0.2);
   --theme-a30: hsla(var(--hue) var(--sat) var(--light) / 0.3);
-  --accent: #6366f1;
-  --link: hsla(244.5205479452055deg 57.93650793650793% 50.588235294117645% / 1);
-  --link-a20: hsla(244.5205479452055deg 57.93650793650793% 50.588235294117645% / 0.2);
+  --accent: #3b82f6;
+  --link: hsla(224.27807486631016deg 76.3265306122449% 48.03921568627451% / 1);
+  --link-a20: hsla(224.27807486631016deg 76.3265306122449% 48.03921568627451% / 0.2);
   --item-theme: var(--theme);
   --background: hsla(210deg 20% 98% / 1);
   --card: #fff;
@@ -324,50 +324,50 @@ body[data-page-layout='index_wiki'] {
   --link-a20: hsla(291.24087591240874deg 95% 32% / 0.2);
 }
 .colorful[color='theme'] {
-  --hue: 243.39622641509433deg;
-  --sat: 75.35545023696683%;
-  --light: 58.62745098039216%;
+  --hue: 221.21212121212122deg;
+  --sat: 83.19327731092436%;
+  --light: 53.333333333333336%;
   --alpha: 1;
   --theme: hsla(var(--hue) var(--sat) var(--light) / 1);
   --theme-a10: hsla(var(--hue) var(--sat) var(--light) / 0.1);
   --theme-a20: hsla(var(--hue) var(--sat) var(--light) / 0.2);
   --theme-a30: hsla(var(--hue) var(--sat) var(--light) / 0.3);
-  --link: hsla(243.39622641509433deg 75.35545023696683% 58.62745098039216% / 1);
-  --link-a20: hsla(243.39622641509433deg 75.35545023696683% 58.62745098039216% / 0.2);
-  --theme-border: hsla(243.39622641509433deg 50% 80% / var(--alpha));
-  --theme-block: hsla(243.39622641509433deg 90% 92% / var(--alpha));
-  --theme-mark: hsla(243.39622641509433deg 95% 80% / var(--alpha));
-  --theme-codeblock: hsla(243.39622641509433deg 50% 95% / var(--alpha));
-  --text: hsla(243.39622641509433deg 55% 16% / 1);
-  --text-p1: hsla(243.39622641509433deg 90% 20% / 1);
-  --text-p2: hsla(243.39622641509433deg 90% 20% / 0.8);
-  --text-p3: hsla(243.39622641509433deg 90% 20% / 0.6);
-  --text-p4: hsla(243.39622641509433deg 90% 20% / 0.4);
-  --link: hsla(243.39622641509433deg 95% 32% / 1);
-  --link-a20: hsla(243.39622641509433deg 95% 32% / 0.2);
+  --link: hsla(221.21212121212122deg 83.19327731092436% 53.333333333333336% / 1);
+  --link-a20: hsla(221.21212121212122deg 83.19327731092436% 53.333333333333336% / 0.2);
+  --theme-border: hsla(221.21212121212122deg 50% 80% / var(--alpha));
+  --theme-block: hsla(221.21212121212122deg 90% 92% / var(--alpha));
+  --theme-mark: hsla(221.21212121212122deg 95% 80% / var(--alpha));
+  --theme-codeblock: hsla(221.21212121212122deg 50% 95% / var(--alpha));
+  --text: hsla(221.21212121212122deg 55% 16% / 1);
+  --text-p1: hsla(221.21212121212122deg 90% 20% / 1);
+  --text-p2: hsla(221.21212121212122deg 90% 20% / 0.8);
+  --text-p3: hsla(221.21212121212122deg 90% 20% / 0.6);
+  --text-p4: hsla(221.21212121212122deg 90% 20% / 0.4);
+  --link: hsla(221.21212121212122deg 95% 32% / 1);
+  --link-a20: hsla(221.21212121212122deg 95% 32% / 0.2);
 }
 .colorful[color='accent'] {
-  --hue: 238.73239436619718deg;
-  --sat: 83.52941176470587%;
-  --light: 66.66666666666666%;
+  --hue: 217.2192513368984deg;
+  --sat: 91.21951219512195%;
+  --light: 59.80392156862745%;
   --alpha: 1;
   --theme: hsla(var(--hue) var(--sat) var(--light) / 1);
   --theme-a10: hsla(var(--hue) var(--sat) var(--light) / 0.1);
   --theme-a20: hsla(var(--hue) var(--sat) var(--light) / 0.2);
   --theme-a30: hsla(var(--hue) var(--sat) var(--light) / 0.3);
-  --link: hsla(238.73239436619718deg 83.52941176470587% 66.66666666666666% / 1);
-  --link-a20: hsla(238.73239436619718deg 83.52941176470587% 66.66666666666666% / 0.2);
-  --theme-border: hsla(238.73239436619718deg 50% 80% / var(--alpha));
-  --theme-block: hsla(238.73239436619718deg 90% 92% / var(--alpha));
-  --theme-mark: hsla(238.73239436619718deg 95% 80% / var(--alpha));
-  --theme-codeblock: hsla(238.73239436619718deg 50% 95% / var(--alpha));
-  --text: hsla(238.73239436619718deg 55% 16% / 1);
-  --text-p1: hsla(238.73239436619718deg 90% 20% / 1);
-  --text-p2: hsla(238.73239436619718deg 90% 20% / 0.8);
-  --text-p3: hsla(238.73239436619718deg 90% 20% / 0.6);
-  --text-p4: hsla(238.73239436619718deg 90% 20% / 0.4);
-  --link: hsla(238.73239436619718deg 95% 32% / 1);
-  --link-a20: hsla(238.73239436619718deg 95% 32% / 0.2);
+  --link: hsla(217.2192513368984deg 91.21951219512195% 59.80392156862745% / 1);
+  --link-a20: hsla(217.2192513368984deg 91.21951219512195% 59.80392156862745% / 0.2);
+  --theme-border: hsla(217.2192513368984deg 50% 80% / var(--alpha));
+  --theme-block: hsla(217.2192513368984deg 90% 92% / var(--alpha));
+  --theme-mark: hsla(217.2192513368984deg 95% 80% / var(--alpha));
+  --theme-codeblock: hsla(217.2192513368984deg 50% 95% / var(--alpha));
+  --text: hsla(217.2192513368984deg 55% 16% / 1);
+  --text-p1: hsla(217.2192513368984deg 90% 20% / 1);
+  --text-p2: hsla(217.2192513368984deg 90% 20% / 0.8);
+  --text-p3: hsla(217.2192513368984deg 90% 20% / 0.6);
+  --text-p4: hsla(217.2192513368984deg 90% 20% / 0.4);
+  --link: hsla(217.2192513368984deg 95% 32% / 1);
+  --link-a20: hsla(217.2192513368984deg 95% 32% / 0.2);
 }
 .colorful[color='light'] {
   --theme: #fff;
@@ -521,27 +521,27 @@ body[data-page-layout='index_wiki'] {
   --text-code: var(--text-p1);
 }
 :root[data-theme="dark"] .tag-plugin.tag {
-  --hue: 243.39622641509433deg;
-  --sat: 75.35545023696683%;
-  --light: 58.62745098039216%;
+  --hue: 221.21212121212122deg;
+  --sat: 83.19327731092436%;
+  --light: 53.333333333333336%;
   --alpha: 1;
   --theme: hsla(var(--hue) var(--sat) var(--light) / 1);
   --theme-a10: hsla(var(--hue) var(--sat) var(--light) / 0.1);
   --theme-a20: hsla(var(--hue) var(--sat) var(--light) / 0.2);
   --theme-a30: hsla(var(--hue) var(--sat) var(--light) / 0.3);
-  --link: hsla(243.39622641509433deg 75.35545023696683% 58.62745098039216% / 1);
-  --link-a20: hsla(243.39622641509433deg 75.35545023696683% 58.62745098039216% / 0.2);
-  --theme-border: hsla(243.39622641509433deg 40% 24% / var(--alpha));
-  --theme-block: hsla(243.39622641509433deg 24% 24% / var(--alpha));
-  --theme-mark: hsla(243.39622641509433deg 50% 32% / var(--alpha));
-  --theme-codeblock: hsla(243.39622641509433deg 12% 24% / var(--alpha));
-  --text: hsla(243.39622641509433deg 50% 75% / 1);
-  --text-p1: hsla(243.39622641509433deg 80% 80% / 1);
-  --text-p2: hsla(243.39622641509433deg 80% 80% / 0.8);
-  --text-p3: hsla(243.39622641509433deg 80% 80% / 0.6);
-  --text-p4: hsla(243.39622641509433deg 80% 80% / 0.4);
-  --link: hsla(243.39622641509433deg 80% 60% / 1);
-  --link-a20: hsla(243.39622641509433deg 80% 60% / 0.2);
+  --link: hsla(221.21212121212122deg 83.19327731092436% 53.333333333333336% / 1);
+  --link-a20: hsla(221.21212121212122deg 83.19327731092436% 53.333333333333336% / 0.2);
+  --theme-border: hsla(221.21212121212122deg 40% 24% / var(--alpha));
+  --theme-block: hsla(221.21212121212122deg 24% 24% / var(--alpha));
+  --theme-mark: hsla(221.21212121212122deg 50% 32% / var(--alpha));
+  --theme-codeblock: hsla(221.21212121212122deg 12% 24% / var(--alpha));
+  --text: hsla(221.21212121212122deg 50% 75% / 1);
+  --text-p1: hsla(221.21212121212122deg 80% 80% / 1);
+  --text-p2: hsla(221.21212121212122deg 80% 80% / 0.8);
+  --text-p3: hsla(221.21212121212122deg 80% 80% / 0.6);
+  --text-p4: hsla(221.21212121212122deg 80% 80% / 0.4);
+  --link: hsla(221.21212121212122deg 80% 60% / 1);
+  --link-a20: hsla(221.21212121212122deg 80% 60% / 0.2);
 }
 :root[data-theme="dark"] .colorful[color='red'] {
   --hue: 4.105263157894738deg;
@@ -728,74 +728,74 @@ body[data-page-layout='index_wiki'] {
   --link-a20: hsla(291.24087591240874deg 80% 60% / 0.2);
 }
 :root[data-theme="dark"] .colorful[color='theme'] {
-  --hue: 243.39622641509433deg;
-  --sat: 75.35545023696683%;
-  --light: 58.62745098039216%;
+  --hue: 221.21212121212122deg;
+  --sat: 83.19327731092436%;
+  --light: 53.333333333333336%;
   --alpha: 1;
   --theme: hsla(var(--hue) var(--sat) var(--light) / 1);
   --theme-a10: hsla(var(--hue) var(--sat) var(--light) / 0.1);
   --theme-a20: hsla(var(--hue) var(--sat) var(--light) / 0.2);
   --theme-a30: hsla(var(--hue) var(--sat) var(--light) / 0.3);
-  --link: hsla(243.39622641509433deg 75.35545023696683% 58.62745098039216% / 1);
-  --link-a20: hsla(243.39622641509433deg 75.35545023696683% 58.62745098039216% / 0.2);
-  --theme-border: hsla(243.39622641509433deg 40% 24% / var(--alpha));
-  --theme-block: hsla(243.39622641509433deg 24% 24% / var(--alpha));
-  --theme-mark: hsla(243.39622641509433deg 50% 32% / var(--alpha));
-  --theme-codeblock: hsla(243.39622641509433deg 12% 24% / var(--alpha));
-  --text: hsla(243.39622641509433deg 50% 75% / 1);
-  --text-p1: hsla(243.39622641509433deg 80% 80% / 1);
-  --text-p2: hsla(243.39622641509433deg 80% 80% / 0.8);
-  --text-p3: hsla(243.39622641509433deg 80% 80% / 0.6);
-  --text-p4: hsla(243.39622641509433deg 80% 80% / 0.4);
-  --link: hsla(243.39622641509433deg 80% 60% / 1);
-  --link-a20: hsla(243.39622641509433deg 80% 60% / 0.2);
+  --link: hsla(221.21212121212122deg 83.19327731092436% 53.333333333333336% / 1);
+  --link-a20: hsla(221.21212121212122deg 83.19327731092436% 53.333333333333336% / 0.2);
+  --theme-border: hsla(221.21212121212122deg 40% 24% / var(--alpha));
+  --theme-block: hsla(221.21212121212122deg 24% 24% / var(--alpha));
+  --theme-mark: hsla(221.21212121212122deg 50% 32% / var(--alpha));
+  --theme-codeblock: hsla(221.21212121212122deg 12% 24% / var(--alpha));
+  --text: hsla(221.21212121212122deg 50% 75% / 1);
+  --text-p1: hsla(221.21212121212122deg 80% 80% / 1);
+  --text-p2: hsla(221.21212121212122deg 80% 80% / 0.8);
+  --text-p3: hsla(221.21212121212122deg 80% 80% / 0.6);
+  --text-p4: hsla(221.21212121212122deg 80% 80% / 0.4);
+  --link: hsla(221.21212121212122deg 80% 60% / 1);
+  --link-a20: hsla(221.21212121212122deg 80% 60% / 0.2);
 }
 :root[data-theme="dark"] .colorful[color='accent'] {
-  --hue: 238.73239436619718deg;
-  --sat: 83.52941176470587%;
-  --light: 66.66666666666666%;
+  --hue: 217.2192513368984deg;
+  --sat: 91.21951219512195%;
+  --light: 59.80392156862745%;
   --alpha: 1;
   --theme: hsla(var(--hue) var(--sat) var(--light) / 1);
   --theme-a10: hsla(var(--hue) var(--sat) var(--light) / 0.1);
   --theme-a20: hsla(var(--hue) var(--sat) var(--light) / 0.2);
   --theme-a30: hsla(var(--hue) var(--sat) var(--light) / 0.3);
-  --link: hsla(238.73239436619718deg 83.52941176470587% 66.66666666666666% / 1);
-  --link-a20: hsla(238.73239436619718deg 83.52941176470587% 66.66666666666666% / 0.2);
-  --theme-border: hsla(238.73239436619718deg 40% 24% / var(--alpha));
-  --theme-block: hsla(238.73239436619718deg 24% 24% / var(--alpha));
-  --theme-mark: hsla(238.73239436619718deg 50% 32% / var(--alpha));
-  --theme-codeblock: hsla(238.73239436619718deg 12% 24% / var(--alpha));
-  --text: hsla(238.73239436619718deg 50% 75% / 1);
-  --text-p1: hsla(238.73239436619718deg 80% 80% / 1);
-  --text-p2: hsla(238.73239436619718deg 80% 80% / 0.8);
-  --text-p3: hsla(238.73239436619718deg 80% 80% / 0.6);
-  --text-p4: hsla(238.73239436619718deg 80% 80% / 0.4);
-  --link: hsla(238.73239436619718deg 80% 60% / 1);
-  --link-a20: hsla(238.73239436619718deg 80% 60% / 0.2);
+  --link: hsla(217.2192513368984deg 91.21951219512195% 59.80392156862745% / 1);
+  --link-a20: hsla(217.2192513368984deg 91.21951219512195% 59.80392156862745% / 0.2);
+  --theme-border: hsla(217.2192513368984deg 40% 24% / var(--alpha));
+  --theme-block: hsla(217.2192513368984deg 24% 24% / var(--alpha));
+  --theme-mark: hsla(217.2192513368984deg 50% 32% / var(--alpha));
+  --theme-codeblock: hsla(217.2192513368984deg 12% 24% / var(--alpha));
+  --text: hsla(217.2192513368984deg 50% 75% / 1);
+  --text-p1: hsla(217.2192513368984deg 80% 80% / 1);
+  --text-p2: hsla(217.2192513368984deg 80% 80% / 0.8);
+  --text-p3: hsla(217.2192513368984deg 80% 80% / 0.6);
+  --text-p4: hsla(217.2192513368984deg 80% 80% / 0.4);
+  --link: hsla(217.2192513368984deg 80% 60% / 1);
+  --link-a20: hsla(217.2192513368984deg 80% 60% / 0.2);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .tag-plugin.tag {
-    --hue: 243.39622641509433deg;
-    --sat: 75.35545023696683%;
-    --light: 58.62745098039216%;
+    --hue: 221.21212121212122deg;
+    --sat: 83.19327731092436%;
+    --light: 53.333333333333336%;
     --alpha: 1;
     --theme: hsla(var(--hue) var(--sat) var(--light) / 1);
     --theme-a10: hsla(var(--hue) var(--sat) var(--light) / 0.1);
     --theme-a20: hsla(var(--hue) var(--sat) var(--light) / 0.2);
     --theme-a30: hsla(var(--hue) var(--sat) var(--light) / 0.3);
-    --link: hsla(243.39622641509433deg 75.35545023696683% 58.62745098039216% / 1);
-    --link-a20: hsla(243.39622641509433deg 75.35545023696683% 58.62745098039216% / 0.2);
-    --theme-border: hsla(243.39622641509433deg 40% 24% / var(--alpha));
-    --theme-block: hsla(243.39622641509433deg 24% 24% / var(--alpha));
-    --theme-mark: hsla(243.39622641509433deg 50% 32% / var(--alpha));
-    --theme-codeblock: hsla(243.39622641509433deg 12% 24% / var(--alpha));
-    --text: hsla(243.39622641509433deg 50% 75% / 1);
-    --text-p1: hsla(243.39622641509433deg 80% 80% / 1);
-    --text-p2: hsla(243.39622641509433deg 80% 80% / 0.8);
-    --text-p3: hsla(243.39622641509433deg 80% 80% / 0.6);
-    --text-p4: hsla(243.39622641509433deg 80% 80% / 0.4);
-    --link: hsla(243.39622641509433deg 80% 60% / 1);
-    --link-a20: hsla(243.39622641509433deg 80% 60% / 0.2);
+    --link: hsla(221.21212121212122deg 83.19327731092436% 53.333333333333336% / 1);
+    --link-a20: hsla(221.21212121212122deg 83.19327731092436% 53.333333333333336% / 0.2);
+    --theme-border: hsla(221.21212121212122deg 40% 24% / var(--alpha));
+    --theme-block: hsla(221.21212121212122deg 24% 24% / var(--alpha));
+    --theme-mark: hsla(221.21212121212122deg 50% 32% / var(--alpha));
+    --theme-codeblock: hsla(221.21212121212122deg 12% 24% / var(--alpha));
+    --text: hsla(221.21212121212122deg 50% 75% / 1);
+    --text-p1: hsla(221.21212121212122deg 80% 80% / 1);
+    --text-p2: hsla(221.21212121212122deg 80% 80% / 0.8);
+    --text-p3: hsla(221.21212121212122deg 80% 80% / 0.6);
+    --text-p4: hsla(221.21212121212122deg 80% 80% / 0.4);
+    --link: hsla(221.21212121212122deg 80% 60% / 1);
+    --link-a20: hsla(221.21212121212122deg 80% 60% / 0.2);
   }
   :root:not([data-theme]) .colorful[color='red'] {
     --hue: 4.105263157894738deg;
@@ -982,50 +982,50 @@ body[data-page-layout='index_wiki'] {
     --link-a20: hsla(291.24087591240874deg 80% 60% / 0.2);
   }
   :root:not([data-theme]) .colorful[color='theme'] {
-    --hue: 243.39622641509433deg;
-    --sat: 75.35545023696683%;
-    --light: 58.62745098039216%;
+    --hue: 221.21212121212122deg;
+    --sat: 83.19327731092436%;
+    --light: 53.333333333333336%;
     --alpha: 1;
     --theme: hsla(var(--hue) var(--sat) var(--light) / 1);
     --theme-a10: hsla(var(--hue) var(--sat) var(--light) / 0.1);
     --theme-a20: hsla(var(--hue) var(--sat) var(--light) / 0.2);
     --theme-a30: hsla(var(--hue) var(--sat) var(--light) / 0.3);
-    --link: hsla(243.39622641509433deg 75.35545023696683% 58.62745098039216% / 1);
-    --link-a20: hsla(243.39622641509433deg 75.35545023696683% 58.62745098039216% / 0.2);
-    --theme-border: hsla(243.39622641509433deg 40% 24% / var(--alpha));
-    --theme-block: hsla(243.39622641509433deg 24% 24% / var(--alpha));
-    --theme-mark: hsla(243.39622641509433deg 50% 32% / var(--alpha));
-    --theme-codeblock: hsla(243.39622641509433deg 12% 24% / var(--alpha));
-    --text: hsla(243.39622641509433deg 50% 75% / 1);
-    --text-p1: hsla(243.39622641509433deg 80% 80% / 1);
-    --text-p2: hsla(243.39622641509433deg 80% 80% / 0.8);
-    --text-p3: hsla(243.39622641509433deg 80% 80% / 0.6);
-    --text-p4: hsla(243.39622641509433deg 80% 80% / 0.4);
-    --link: hsla(243.39622641509433deg 80% 60% / 1);
-    --link-a20: hsla(243.39622641509433deg 80% 60% / 0.2);
+    --link: hsla(221.21212121212122deg 83.19327731092436% 53.333333333333336% / 1);
+    --link-a20: hsla(221.21212121212122deg 83.19327731092436% 53.333333333333336% / 0.2);
+    --theme-border: hsla(221.21212121212122deg 40% 24% / var(--alpha));
+    --theme-block: hsla(221.21212121212122deg 24% 24% / var(--alpha));
+    --theme-mark: hsla(221.21212121212122deg 50% 32% / var(--alpha));
+    --theme-codeblock: hsla(221.21212121212122deg 12% 24% / var(--alpha));
+    --text: hsla(221.21212121212122deg 50% 75% / 1);
+    --text-p1: hsla(221.21212121212122deg 80% 80% / 1);
+    --text-p2: hsla(221.21212121212122deg 80% 80% / 0.8);
+    --text-p3: hsla(221.21212121212122deg 80% 80% / 0.6);
+    --text-p4: hsla(221.21212121212122deg 80% 80% / 0.4);
+    --link: hsla(221.21212121212122deg 80% 60% / 1);
+    --link-a20: hsla(221.21212121212122deg 80% 60% / 0.2);
   }
   :root:not([data-theme]) .colorful[color='accent'] {
-    --hue: 238.73239436619718deg;
-    --sat: 83.52941176470587%;
-    --light: 66.66666666666666%;
+    --hue: 217.2192513368984deg;
+    --sat: 91.21951219512195%;
+    --light: 59.80392156862745%;
     --alpha: 1;
     --theme: hsla(var(--hue) var(--sat) var(--light) / 1);
     --theme-a10: hsla(var(--hue) var(--sat) var(--light) / 0.1);
     --theme-a20: hsla(var(--hue) var(--sat) var(--light) / 0.2);
     --theme-a30: hsla(var(--hue) var(--sat) var(--light) / 0.3);
-    --link: hsla(238.73239436619718deg 83.52941176470587% 66.66666666666666% / 1);
-    --link-a20: hsla(238.73239436619718deg 83.52941176470587% 66.66666666666666% / 0.2);
-    --theme-border: hsla(238.73239436619718deg 40% 24% / var(--alpha));
-    --theme-block: hsla(238.73239436619718deg 24% 24% / var(--alpha));
-    --theme-mark: hsla(238.73239436619718deg 50% 32% / var(--alpha));
-    --theme-codeblock: hsla(238.73239436619718deg 12% 24% / var(--alpha));
-    --text: hsla(238.73239436619718deg 50% 75% / 1);
-    --text-p1: hsla(238.73239436619718deg 80% 80% / 1);
-    --text-p2: hsla(238.73239436619718deg 80% 80% / 0.8);
-    --text-p3: hsla(238.73239436619718deg 80% 80% / 0.6);
-    --text-p4: hsla(238.73239436619718deg 80% 80% / 0.4);
-    --link: hsla(238.73239436619718deg 80% 60% / 1);
-    --link-a20: hsla(238.73239436619718deg 80% 60% / 0.2);
+    --link: hsla(217.2192513368984deg 91.21951219512195% 59.80392156862745% / 1);
+    --link-a20: hsla(217.2192513368984deg 91.21951219512195% 59.80392156862745% / 0.2);
+    --theme-border: hsla(217.2192513368984deg 40% 24% / var(--alpha));
+    --theme-block: hsla(217.2192513368984deg 24% 24% / var(--alpha));
+    --theme-mark: hsla(217.2192513368984deg 50% 32% / var(--alpha));
+    --theme-codeblock: hsla(217.2192513368984deg 12% 24% / var(--alpha));
+    --text: hsla(217.2192513368984deg 50% 75% / 1);
+    --text-p1: hsla(217.2192513368984deg 80% 80% / 1);
+    --text-p2: hsla(217.2192513368984deg 80% 80% / 0.8);
+    --text-p3: hsla(217.2192513368984deg 80% 80% / 0.6);
+    --text-p4: hsla(217.2192513368984deg 80% 80% / 0.4);
+    --link: hsla(217.2192513368984deg 80% 60% / 1);
+    --link-a20: hsla(217.2192513368984deg 80% 60% / 0.2);
   }
 }
 pre {
@@ -1187,7 +1187,7 @@ a.button.start.gradient {
 :root[data-theme="dark"] a.button.start.gradient {
   transition: 0.38s ease-out;
   z-index: 0;
-  background: linear-gradient(120deg, #4f46e5, #818cf8);
+  background: linear-gradient(120deg, #2563eb, #60a5fa);
   background-size: 1000%;
   color: #fff;
   text-shadow: 0 0 1px rgba(0,0,0,0.12);
@@ -1247,7 +1247,7 @@ a.button.start.gradient {
   :root:not([data-theme]) a.button.start.gradient {
     transition: 0.38s ease-out;
     z-index: 0;
-    background: linear-gradient(120deg, #4f46e5, #818cf8);
+    background: linear-gradient(120deg, #2563eb, #60a5fa);
     background-size: 1000%;
     color: #fff;
     text-shadow: 0 0 1px rgba(0,0,0,0.12);
@@ -8465,7 +8465,7 @@ details.toc[open] >div.body section .header+.doc_tree {
   left: 1rem;
   right: 1rem;
   border-radius: 12px;
-  background: linear-gradient(120deg, #4f46e5, #a5b4fc);
+  background: linear-gradient(120deg, #2563eb, #93c5fd);
   background-size: 200%;
   animation: search-glow 20s linear infinite;
   opacity: 0;
@@ -10286,7 +10286,7 @@ body[data-article-style='story'] .md-text.content h2:not([class]):after {
   top: 50%;
   width: 8px;
   height: 100%;
-  background: #6366f1;
+  background: #3b82f6;
   transform: translateY(-50%) skewX(-20deg);
 }
 body[data-article-style='story'] .md-text.content h2:not([class]):before {
@@ -12019,7 +12019,7 @@ html[data-leftbar-state='collapsed'] .site-shell:not([data-drawer='leftbar']) .s
   top: 50%;
   width: 8px;
   height: 100%;
-  background: #6366f1;
+  background: #3b82f6;
   transform: translateY(-50%) skewX(-20deg);
 }
 .post-list.topic .post-card.topic article .topic-title:before {

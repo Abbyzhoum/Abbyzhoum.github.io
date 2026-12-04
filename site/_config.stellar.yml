@@ -2,12 +2,12 @@ appearance:
   preset: card
   color_scheme: auto
   colors:
-    primary: '#4F46E5'
-    accent: '#6366F1'
-    link: '#4338CA'
+    primary: '#2563EB'
+    accent: '#3B82F6'
+    link: '#1D4ED8'
   gradients:
-    primary_action: 'linear-gradient(120deg, #4F46E5, #818CF8)'
-    search_bar: 'linear-gradient(120deg, #4F46E5, #A5B4FC)'
+    primary_action: 'linear-gradient(120deg, #2563EB, #60A5FA)'
+    search_bar: 'linear-gradient(120deg, #2563EB, #93C5FD)'
   typography:
     font_family:
       body: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif
