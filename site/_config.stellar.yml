@@ -78,7 +78,7 @@ search:
   provider: local
 inject:
   head_begin: <meta name="color-scheme" content="dark">
-  head_end: <link rel="stylesheet" href="/custom-theme.css">
+  head_end: <link rel="stylesheet" href="/custom-theme.css?v=20261207-fullscreen">
   body_end: <script src="/js/list-full-title.js" defer></script>
 features:
   color_scheme_switch:
