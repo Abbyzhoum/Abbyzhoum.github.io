@@ -1,5 +1,7 @@
 name: VoIP 通信技术
-headline: 语音技术与实时通信实践
+headline: |-
+  语音技术与
+  实时通信实践
 tagline: OpenSIPS · SIP 协议 · 故障排查
 description: 记录 VoIP 语音通信领域的技术实践，覆盖 SIP 协议、OpenSIPS/SBC 软交换排查与真实案例复盘。
 tags:
@@ -11,6 +13,8 @@ route:
   path: /
 navigation:
   tree:
+    概览:
+      - /
     软交换排错:
       - voip/troubleshooting
       - voip/troubleshooting/signaling
@@ -105,6 +109,9 @@ hero:
           # 查看路由与 trunk 组配置
           opensips-cli -x mi dr_gw_lists
   actions:
+    - title: 软交换排错
+      url: /voip/troubleshooting/
+      icon: default:documents
     - title: 浏览文章
       url: /posts/
       icon: default:arrow-right
