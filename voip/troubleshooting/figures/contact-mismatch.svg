@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="280" viewBox="0 0 740 280" role="img" aria-labelledby="heading">
+<title id="heading">Contact 地址与实际源地址不一致</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#41647d"/></marker><marker id="warning" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#a83928"/></marker></defs>
+<rect width="740" height="280" rx="18" fill="#f3f7fb"/>
+<g font-family="system-ui, sans-serif" fill="#132c41" text-anchor="middle">
+<text x="370" y="34" font-size="22" font-weight="700">Contact 地址与实际源地址不一致</text>
+<rect x="22" y="56" width="186" height="36" rx="8" fill="#dceaf5"/>
+<text x="115" y="80" font-size="16" font-weight="650">软电话 192.0.2.10</text>
+<path d="M115 94V264" stroke="#8ca6bb" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="277" y="56" width="186" height="36" rx="8" fill="#dceaf5"/>
+<text x="370" y="80" font-size="16" font-weight="650">SIP 代理</text>
+<path d="M370 94V264" stroke="#8ca6bb" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="532" y="56" width="186" height="36" rx="8" fill="#dceaf5"/>
+<text x="625" y="80" font-size="16" font-weight="650">错误目标 192.0.2.20</text>
+<path d="M625 94V264" stroke="#8ca6bb" stroke-width="1.5" stroke-dasharray="5 5"/>
+<path d="M115 137H370" stroke="#41647d" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<text x="242.5" y="121" font-size="15" fill="#41647d">INVITE：Contact 为 192.0.2.20</text>
+<path d="M370 192H115" stroke="#41647d" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<text x="242.5" y="176" font-size="15" fill="#41647d">对话建立</text>
+<path d="M370 247H625" stroke="#a83928" stroke-width="2" fill="none" marker-end="url(#warning)"/>
+<text x="497.5" y="231" font-size="15" fill="#a83928">BYE 发往错误 Contact</text>
+</g>
+</svg>

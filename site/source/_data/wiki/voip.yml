@@ -11,6 +11,16 @@ route:
   path: /
 navigation:
   tree:
+    软交换排错:
+      - voip/troubleshooting
+      - voip/troubleshooting/signaling
+      - voip/troubleshooting/sip-status
+      - voip/troubleshooting/media
+      - voip/troubleshooting/freeswitch
+      - voip/troubleshooting/recording
+      - voip/troubleshooting/endpoint
+      - voip/troubleshooting/opensips
+      - voip/troubleshooting/platform
     SIP 协议:
       - voip/sip/osi-model-voice-protocols
       - voip/sip/rtp-rtcp-in-sdp

@@ -458,7 +458,7 @@
   </div>
   </div></div>
 <article class="md-text content slide-up"><h2 id="问题描述"><a href="#问题描述" class="headerlink" title="问题描述"></a>问题描述</h2><p>外呼返回 <code>485 cr_route failed again</code> 错误，提示没找到对应的中继组。</p>
-<h2 id="错误现象"><a href="#错误现象" class="headerlink" title="错误现象"></a>错误现象</h2><h3 id="关键日志"><a href="#关键日志" class="headerlink" title="关键日志"></a>关键日志</h3><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ERROR:carrierroute:cr_do_route: desired routing domain doesn't exist, prefix 817629762277, carrier 9, domain 6</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="错误现象"><a href="#错误现象" class="headerlink" title="错误现象"></a>错误现象</h2><h3 id="关键日志"><a href="#关键日志" class="headerlink" title="关键日志"></a>关键日志</h3><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ERROR:carrierroute:cr_do_route: desired routing domain doesn't exist, prefix EXAMPLE-PREFIX, carrier 9, domain 6</span><br></pre></td></tr></tbody></table></figure>
 
 <h3 id="错误解析"><a href="#错误解析" class="headerlink" title="错误解析"></a>错误解析</h3><div class="md-table-scroll"><table>
 <thead>
@@ -470,7 +470,7 @@
 </thead>
 <tbody><tr>
 <td>prefix</td>
-<td>817629762277</td>
+<td>EXAMPLE-PREFIX</td>
 <td>被叫号码</td>
 </tr>
 <tr>
