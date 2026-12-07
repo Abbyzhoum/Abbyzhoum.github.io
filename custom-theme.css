@@ -43,7 +43,7 @@
     --link:#58a6ff;
   }
 }
-body{background-color:var(--background)}
+html,body{background-color:var(--background)}
 ::selection{background:rgba(56,139,253,.35);color:#f0f6fc}
 
 /* =====================================================================
@@ -464,9 +464,12 @@ body[data-article-style="tech"] article.content img{max-width:100%;height:auto;b
 .cover-content.wiki-hero {
   box-sizing: border-box;
   height: auto;
-  min-height: min(42rem, 100svh);
+  min-height: 100vh;
+  min-height: 100dvh;
   padding: 6.5rem 0 4rem;
+  background-color: #000;
 }
+#start[hidden] { display: none; }
 .cover-content.wiki-hero .wiki-cover-layout { height: auto; position: static; }
 .cover-content.wiki-hero .wiki-navbar {
   width: min(1120px, calc(100% - 4rem));
@@ -566,7 +569,7 @@ body[data-article-style="tech"] article.content h2 {
 }
 
 @media (max-width: 768px) {
-  .cover-content.wiki-hero { min-height: auto; padding: 5.25rem 0 3rem; }
+  .cover-content.wiki-hero { padding: 5.25rem 0 3rem; }
   .cover-content.wiki-hero .wiki-navbar { width: auto; }
   .cover-content.wiki-hero .wiki-cover-content { gap: 1.75rem; margin-bottom: 0; }
   .cover-content.wiki-hero .wiki-cover-intro .cover-title:first-child {
