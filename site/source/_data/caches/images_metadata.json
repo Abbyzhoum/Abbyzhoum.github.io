@@ -126,44 +126,6 @@
         ]
       }
     },
-    "https://abbyz.js.org/voip/images/402-sbc.png": {
-      "updatedAt": "2026-11-24T06:17:14.804Z",
-      "dimensions": {
-        "status": "ready",
-        "width": 646,
-        "height": 468
-      },
-      "color": {
-        "status": "ready",
-        "algorithm": "hsla-mean-v1",
-        "size": 64,
-        "hsla": [
-          304.9716,
-          2.3318,
-          14.5814,
-          1
-        ]
-      }
-    },
-    "https://abbyz.js.org/voip/images/402-sngrep.png": {
-      "updatedAt": "2026-11-24T06:17:14.805Z",
-      "dimensions": {
-        "status": "ready",
-        "width": 750,
-        "height": 401
-      },
-      "color": {
-        "status": "ready",
-        "algorithm": "hsla-mean-v1",
-        "size": 64,
-        "hsla": [
-          115.0189,
-          0.2197,
-          21.7339,
-          1
-        ]
-      }
-    },
     "https://abbyz.js.org/voip/images/480-temporarily-unavailable.png": {
       "updatedAt": "2026-12-01T02:52:04.522Z",
       "dimensions": {
@@ -769,6 +731,158 @@
           19.6675,
           29.2376,
           1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/troubleshooting/figures/contact-mismatch.svg": {
+      "updatedAt": "2026-12-07T03:09:24.757Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 740,
+        "height": 280
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          210.1184,
+          31.9546,
+          93.8275,
+          0.9896
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/troubleshooting/figures/core-edge-nat.svg": {
+      "updatedAt": "2026-12-07T03:09:24.755Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 740,
+        "height": 280
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          212.8277,
+          27.9945,
+          93.9092,
+          0.9896
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/troubleshooting/figures/downstream-407.svg": {
+      "updatedAt": "2026-12-07T03:09:24.766Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 740,
+        "height": 335
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          211.5769,
+          32.2644,
+          94.4061,
+          0.9987
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/troubleshooting/figures/rtp-capture-walkthrough.svg": {
+      "updatedAt": "2026-12-07T03:09:24.731Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 740,
+        "height": 390
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          209.0137,
+          36.5826,
+          94.2908,
+          0.9911
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/troubleshooting/figures/rtp-timestamp-and-ssrc.svg": {
+      "updatedAt": "2026-12-07T03:09:24.721Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 740,
+        "height": 335
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          210.1577,
+          34.8023,
+          94.3422,
+          0.9987
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/troubleshooting/figures/tls-tcp-rst.svg": {
+      "updatedAt": "2026-12-07T03:09:24.758Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 740,
+        "height": 280
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          212.5445,
+          27.4592,
+          93.6036,
+          0.9896
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/troubleshooting/figures/trunk-group-402.svg": {
+      "updatedAt": "2026-12-07T03:09:24.730Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 740,
+        "height": 335
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          211.7764,
+          31.8806,
+          94.3811,
+          0.9987
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/troubleshooting/figures/update-404.svg": {
+      "updatedAt": "2026-12-07T03:09:24.767Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 740,
+        "height": 390
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          212.8287,
+          29.0126,
+          94.1731,
+          0.9911
         ]
       }
     }

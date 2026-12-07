@@ -22,14 +22,14 @@ collection: {profile: wiki, id: voip}
 ### 关键日志
 
 ```
-ERROR:carrierroute:cr_do_route: desired routing domain doesn't exist, prefix 817629762277, carrier 9, domain 6
+ERROR:carrierroute:cr_do_route: desired routing domain doesn't exist, prefix EXAMPLE-PREFIX, carrier 9, domain 6
 ```
 
 ### 错误解析
 
 | 字段 | 值 | 说明 |
 |-----|---|------|
-| prefix | 817629762277 | 被叫号码 |
+| prefix | EXAMPLE-PREFIX | 被叫号码 |
 | carrier | 9 | 运营商ID |
 | domain | 6 | 路由域ID |
 

@@ -14,6 +14,8 @@ permalink: /
 
 ## 按主题浏览
 
+[软交换排错](/voip/troubleshooting/)收录按故障环节分类的排查笔记。
+
 {% grid bg:box w:300px gap:16px %}
 <!-- cell -->
 **SIP 协议**
