@@ -1,0 +1,1074 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head>
+  <meta name="color-scheme" content="dark">
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/2.0.0" theme-name="Stellar" theme-version="2.0.0">
+  
+  
+  <meta name="generator" content="Hexo 8.1.2">
+  <meta http-equiv="x-dns-prefetch-control" content="on">
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title data-stellar-page-meta="">软交换培训第一课：SIP 核心概念与软交换架构 - 小熊🐻</title>
+  <script data-stellar-script="core">
+    (function () {
+      var key = 'stellar:v2:leftbar-state';
+      var fallback = "expanded";
+      try {
+        var value = localStorage.getItem(key);
+        document.documentElement.dataset.leftbarState = value === 'collapsed' || value === 'expanded' ? value : fallback;
+      } catch (error) {
+        document.documentElement.dataset.leftbarState = fallback;
+      }
+    })();
+  </script>
+
+  <meta name="description" content="软交换培训课程（第一课）：SIP 核心概念与软交换架构 课程定位：软交换体系培训第 1 课（系列笔记） 覆盖主题：SIP 协议基础、软交换三层架构、核心组件与容器部署、CTI 完整链路与典型呼叫模型 …" data-stellar-page-meta="">
+<meta property="og:type" content="article" data-stellar-page-meta="">
+<meta property="og:title" content="软交换培训第一课：SIP 核心概念与软交换架构" data-stellar-page-meta="">
+<meta property="og:url" content="https://abbyz.js.org/voip/01-%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E7%AC%AC%E4%B8%80%E8%AF%BE-SIP%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84/" data-stellar-page-meta="">
+<meta property="og:site_name" content="小熊🐻" data-stellar-page-meta="">
+<meta property="og:description" content="软交换培训课程（第一课）：SIP 核心概念与软交换架构 课程定位：软交换体系培训第 1 课（系列笔记） 覆盖主题：SIP 协议基础、软交换三层架构、核心组件与容器部署、CTI 完整链路与典型呼叫模型 …" data-stellar-page-meta="">
+<meta property="og:locale" content="zh_CN" data-stellar-page-meta="">
+<meta property="og:image" content="https://abbyz.js.org/voip/images/01-sip-softswitch-arch/01_sip_basic_callflow.png" data-stellar-page-meta="">
+<meta property="article:author" content="小周周" data-stellar-page-meta="">
+<meta property="article:published_time" content="2026-12-25T12:04:00.000Z" data-stellar-page-meta="">
+<meta property="article:modified_time" content="2026-12-25T12:04:00.000Z" data-stellar-page-meta="">
+<meta property="article:tag" content="FreeSWITCH" data-stellar-page-meta="">
+<meta property="article:tag" content="OpenSIPS" data-stellar-page-meta="">
+<meta property="article:tag" content="SIP" data-stellar-page-meta="">
+<meta property="article:tag" content="软交换" data-stellar-page-meta="">
+<meta name="twitter:card" content="summary" data-stellar-page-meta="">
+<meta name="twitter:image" content="https://abbyz.js.org/voip/images/01-sip-softswitch-arch/01_sip_basic_callflow.png" data-stellar-page-meta=""><meta name="twitter:title" content="软交换培训第一课：SIP 核心概念与软交换架构" data-stellar-page-meta="">
+  
+  
+  <meta name="keywords" content="SIP,软交换,OpenSIPS,FreeSWITCH" data-stellar-page-meta="">
+
+  <!-- feed -->
+  
+
+  <link rel="preload" href="/css/main.css?v=2.0.0" as="style">
+  <link rel="stylesheet" href="/css/main.css?v=2.0.0">
+  <style>:root{--text-loading:"正在加载";--text-loading-error:"加载失败，请稍后重试。"}</style>
+
+
+  
+
+  
+
+  <script type="application/ld+json" data-stellar-page-meta="">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"小周周","sameAs":[]},"dateCreated":"2026-12-25T20:04:00+08:00","dateModified":"2026-12-25T20:04:00+08:00","datePublished":"2026-12-25T20:04:00+08:00","description":"软交换培训课程（第一课）：SIP 核心概念与软交换架构 课程定位：软交换体系培训第 1 课（系列笔记） 覆盖主题：SIP 协议基础、软交换三层架构、核心组件与容器部署、CTI 完整链路与典型呼叫模型 …","headline":"软交换培训第一课：SIP 核心概念与软交换架构","mainEntityOfPage":{"@type":"WebPage","@id":"https://abbyz.js.org/voip/01-%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E7%AC%AC%E4%B8%80%E8%AF%BE-SIP%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84/"},"publisher":{"@type":"Organization","name":"小周周","sameAs":[]},"url":"https://abbyz.js.org/voip/01-%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E7%AC%AC%E4%B8%80%E8%AF%BE-SIP%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84/","image":["/voip/images/01-sip-softswitch-arch/01_sip_basic_callflow.png"],"keywords":"SIP, 软交换, OpenSIPS, FreeSWITCH","thumbnailUrl":"/voip/images/01-sip-softswitch-arch/01_sip_basic_callflow.png"}</script>
+  <link rel="stylesheet" href="/custom-theme.css?v=20261207-fullscreen">
+
+  <link rel="stylesheet" href="/css/stellar-icons.css?v=7c185ad1a9a79674">
+  <link rel="preload" as="script" href="/js/stellar-icons.js?v=39c6ac17e854ffe2">
+  
+  
+</head>
+<body data-page-type="content" data-page-layout="post" data-article-style="tech"><div data-stellar-runtime-region="" id="site-cover" class="site-cover"></div><div class="site-shell" id="start" data-regions="leftbar rightbar"><div class="site-workspace">
+<aside data-stellar-runtime-region="" id="leftbar-region" class="site-region site-region--leftbar" data-region="leftbar" aria-label="Leftbar"><div class="site-region__surface ui-surface"><div class="site-region__decoration" aria-hidden="true"></div><div class="site-region__viewport"><header class="site-region__header site-region__zone site-region__zone--top">
+    <div class="widget-instance widget-instance--brand" data-widget-id="leftbar:fixed:brand" data-presentation="leftbar" data-leftbar-rail="">
+<header class="brand-header brand-header--regular brand-header--site"><div class="brand-wrap"><a class="brand-image brand-image--avatar" href="/"><img no-lazy="" src="/images/avatar.jpg" alt="" onerror="this.onerror=null;this.src=&quot;/images/stellar-error.491ee870f4940739.svg&quot;"></a><a class="brand-title" href="/"><div class="brand-name">小熊🐻</div><div class="brand-tagline cap">技术、探索与生活的记录</div></a></div><div class="brand-search">
+
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<button class="ui-collection__item ui-interactive card-hover card-hover--spotlight search-trigger has-hover-surface" type="button" title="搜索" aria-label="搜索" data-shell-action="open-search" data-search-instance="leftbar-brand-search" data-search-domain="blog" data-search-domain-label="博客" data-search-domain-blog="true">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"></path><circle cx="14" cy="11" r="4"></circle></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">搜索</span>
+      
+      
+    </span>
+  
+  <kbd class="search-shortcut" aria-hidden="true">⌘K</kbd>
+
+  
+</button>
+
+  
+</div>
+
+
+</div></header>
+</div>
+  </header>
+  <div class="site-region__body site-region__zone site-region__zone--body">
+    <div class="widget-instance widget-instance--menu" data-widget-id="leftbar:fixed:menu" data-presentation="leftbar" data-leftbar-rail="">
+
+
+<nav class="menu dis-select">
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight is-active" href="/voip/" title="文档" aria-current="page">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.879 2.879C5 3.757 5 5.172 5 8v8c0 2.828 0 4.243.879 5.121C6.757 22 8.172 22 11 22h2c2.828 0 4.243 0 5.121-.879C19 20.243 19 18.828 19 16V8c0-2.828 0-4.243-.879-5.121C17.243 2 15.828 2 13 2h-2c-2.828 0-4.243 0-5.121.879M8.25 17a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75M9 12.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zM8.25 9A.75.75 0 0 1 9 8.25h6a.75.75 0 0 1 0 1.5H9A.75.75 0 0 1 8.25 9" clip-rule="evenodd"></path><path fill="currentColor" d="M5.235 4.058C5 4.941 5 6.177 5 8v8c0 1.823 0 3.058.235 3.942L5 19.924c-.975-.096-1.631-.313-2.121-.803C2 18.243 2 16.828 2 14v-4c0-2.829 0-4.243.879-5.121c.49-.49 1.146-.707 2.121-.803zm13.53 15.884C19 19.058 19 17.822 19 16V8c0-1.823 0-3.059-.235-3.942l.235.018c.975.096 1.631.313 2.121.803C22 5.757 22 7.17 22 9.999v4c0 2.83 0 4.243-.879 5.122c-.49.49-1.146.707-2.121.803z" opacity=".5"></path></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">文档</span>
+      
+      
+    </span>
+  
+  
+  <span class="ui-collection__indicator"></span>
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/posts/" title="文章">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="currentColor"><circle cx="12" cy="12" r="10" opacity=".5"></circle><path d="M13.9261 14.3018C14.1711 14.1107 14.3933 13.8885 14.8377 13.4441L20.378 7.90374C20.512 7.7698 20.4507 7.53909 20.2717 7.477C19.6178 7.25011 18.767 6.82414 17.9713 6.02835C17.1755 5.23257 16.7495 4.38186 16.5226 3.72788C16.4605 3.54892 16.2298 3.48761 16.0959 3.62156L10.5555 9.16192C10.1111 9.60634 9.88888 9.82854 9.69778 10.0736C9.47235 10.3626 9.27908 10.6753 9.12139 11.0062C8.98771 11.2867 8.88834 11.5848 8.68959 12.181L8.43278 12.9515L8.02443 14.1765L7.64153 15.3252C7.54373 15.6186 7.6201 15.9421 7.8388 16.1608C8.0575 16.3795 8.38099 16.4559 8.67441 16.3581L9.82308 15.9752L11.0481 15.5668L11.8186 15.31L11.8186 15.31C12.4148 15.1113 12.7129 15.0119 12.9934 14.8782C13.3243 14.7205 13.637 14.5273 13.9261 14.3018Z"></path><path d="M22.1127 6.16905C23.2952 4.98656 23.2952 3.06936 22.1127 1.88687C20.9302 0.704377 19.013 0.704377 17.8306 1.88687L17.6524 2.06499C17.4806 2.23687 17.4027 2.47695 17.4456 2.7162C17.4726 2.8667 17.5227 3.08674 17.6138 3.3493C17.796 3.87439 18.14 4.56368 18.788 5.21165C19.4359 5.85961 20.1252 6.20364 20.6503 6.38581C20.9129 6.4769 21.1329 6.52697 21.2834 6.55399C21.5227 6.59693 21.7627 6.51905 21.9346 6.34717L22.1127 6.16905Z"></path></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">文章</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/categories/" title="分类">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="currentColor"><path d="M2 6.94975C2 6.06722 2 5.62595 2.06935 5.25839C2.37464 3.64031 3.64031 2.37464 5.25839 2.06935C5.62595 2 6.06722 2 6.94975 2C7.33642 2 7.52976 2 7.71557 2.01738C8.51665 2.09229 9.27652 2.40704 9.89594 2.92051C10.0396 3.03961 10.1763 3.17633 10.4497 3.44975L11 4C11.8158 4.81578 12.2237 5.22367 12.7121 5.49543C12.9804 5.64471 13.2651 5.7626 13.5604 5.84678C14.0979 6 14.6747 6 15.8284 6H16.2021C18.8345 6 20.1506 6 21.0062 6.76946C21.0849 6.84024 21.1598 6.91514 21.2305 6.99383C22 7.84935 22 9.16554 22 11.7979V14C22 17.7712 22 19.6569 20.8284 20.8284C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.8284C2 19.6569 2 17.7712 2 14V6.94975Z" opacity=".5"></path><path d="M20 6.23751C19.9992 5.94016 19.9949 5.76263 19.9746 5.60842C19.7974 4.26222 18.7381 3.2029 17.3919 3.02567C17.1969 3 16.9647 3 16.5003 3H9.98828C10.1042 3.10392 10.2347 3.23445 10.45 3.44975L11.0003 4C11.8161 4.81578 12.2239 5.22367 12.7124 5.49543C12.9807 5.64471 13.2653 5.7626 13.5606 5.84678C14.0982 6 14.675 6 15.8287 6H16.2024C17.9814 6 19.1593 6 20 6.23751Z"></path><path fill-rule="evenodd" d="M12.25 10C12.25 9.58579 12.5858 9.25 13 9.25H18C18.4142 9.25 18.75 9.58579 18.75 10C18.75 10.4142 18.4142 10.75 18 10.75H13C12.5858 10.75 12.25 10.4142 12.25 10Z" clip-rule="evenodd"></path></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">分类</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/tags/" title="标签">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" fill-rule="evenodd" d="M10.7226 3.20068C10.8335 2.80158 10.5998 2.38817 10.2007 2.27731C9.80163 2.16645 9.38822 2.40011 9.27736 2.79921L7.76327 8.24995H4C3.58579 8.24995 3.25 8.58573 3.25 8.99995C3.25 9.41416 3.58579 9.74995 4 9.74995H7.3466L5.81882 15.2499H2C1.58579 15.2499 1.25 15.5857 1.25 15.9999C1.25 16.4142 1.58579 16.7499 2 16.7499H5.40216L4.27736 20.7992C4.1665 21.1983 4.40016 21.6117 4.79927 21.7226C5.19837 21.8334 5.61178 21.5998 5.72264 21.2007L6.95895 16.7499H14.4022L13.2774 20.7992C13.1665 21.1983 13.4002 21.6117 13.7993 21.7226C14.1984 21.8334 14.6118 21.5998 14.7226 21.2007L15.959 16.7499H20C20.4142 16.7499 20.75 16.4142 20.75 15.9999C20.75 15.5857 20.4142 15.2499 20 15.2499H16.3756L17.9034 9.74995H22C22.4142 9.74995 22.75 9.41416 22.75 8.99995C22.75 8.58573 22.4142 8.24995 22 8.24995H18.3201L19.7226 3.20068C19.8335 2.80158 19.5998 2.38817 19.2007 2.27731C18.8016 2.16645 18.3882 2.40011 18.2774 2.79921L16.7633 8.24995H9.32006L10.7226 3.20068ZM14.8188 15.2499L16.3466 9.74995H8.9034L7.37562 15.2499H14.8188Z" clip-rule="evenodd"></path></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">标签</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/archives/" title="归档">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="currentColor"><path d="M6.94028 2C7.35614 2 7.69326 2.32421 7.69326 2.72414V4.18487C8.36117 4.17241 9.10983 4.17241 9.95219 4.17241H13.9681C14.8104 4.17241 15.5591 4.17241 16.227 4.18487V2.72414C16.227 2.32421 16.5641 2 16.98 2C17.3958 2 17.733 2.32421 17.733 2.72414V4.24894C19.178 4.36022 20.1267 4.63333 20.8236 5.30359C21.5206 5.97385 21.8046 6.88616 21.9203 8.27586L22 9H2.92456H2V8.27586C2.11571 6.88616 2.3997 5.97385 3.09665 5.30359C3.79361 4.63333 4.74226 4.36022 6.1873 4.24894V2.72414C6.1873 2.32421 6.52442 2 6.94028 2Z"></path><path d="M21.9995 14.0001V12.0001C21.9995 11.161 21.9963 9.66527 21.9834 9H2.00917C1.99626 9.66527 1.99953 11.161 1.99953 12.0001V14.0001C1.99953 17.7713 1.99953 19.6569 3.1711 20.8285C4.34267 22.0001 6.22829 22.0001 9.99953 22.0001H13.9995C17.7708 22.0001 19.6564 22.0001 20.828 20.8285C21.9995 19.6569 21.9995 17.7713 21.9995 14.0001Z" opacity=".5"></path><path d="M18 17C18 17.5523 17.5523 18 17 18C16.4477 18 16 17.5523 16 17C16 16.4477 16.4477 16 17 16C17.5523 16 18 16.4477 18 17Z"></path><path d="M18 13C18 13.5523 17.5523 14 17 14C16.4477 14 16 13.5523 16 13C16 12.4477 16.4477 12 17 12C17.5523 12 18 12.4477 18 13Z"></path><path d="M13 17C13 17.5523 12.5523 18 12 18C11.4477 18 11 17.5523 11 17C11 16.4477 11.4477 16 12 16C12.5523 16 13 16.4477 13 17Z"></path><path d="M13 13C13 13.5523 12.5523 14 12 14C11.4477 14 11 13.5523 11 13C11 12.4477 11.4477 12 12 12C12.5523 12 13 12.4477 13 13Z"></path><path d="M8 17C8 17.5523 7.55228 18 7 18C6.44772 18 6 17.5523 6 17C6 16.4477 6.44772 16 7 16C7.55228 16 8 16.4477 8 17Z"></path><path d="M8 13C8 13.5523 7.55228 14 7 14C6.44772 14 6 13.5523 6 13C6 12.4477 6.44772 12 7 12C7.55228 12 8 12.4477 8 13Z"></path></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">归档</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" target="_blank" rel="noopener" href="https://github.com/Abbyzhoum" title="GitHub">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">GitHub</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div>
+
+</nav>
+
+</div>
+    <div class="widgets widget-stack widget-stack--leftbar widget-stack--body"><div class="widget-instance widget-instance--recent" data-widget-id="leftbar:1:recent" data-presentation="leftbar">
+
+<widget class="widget-wrapper slide-up recent-widget">
+  
+    <div class="widget-header dis-select">
+      <span class="name">最近更新</span>
+      
+    </div>
+  
+  <div class="widget-body"><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/002-%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84%E4%B8%8ESIP%E4%BF%A1%E4%BB%A4%E5%8F%8ASDP%E5%AA%92%E4%BD%93%E6%B5%81%E6%8E%92%E6%9F%A5%E5%AE%9E%E6%88%98/" title="软交换架构与SIP信令及SDP媒体流排查实战（002）">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">软</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">软交换架构与SIP信令及SDP媒体流排查实战（002）</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/01-%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E7%AC%AC%E4%B8%80%E8%AF%BE-SIP%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84/" title="软交换培训第一课：SIP 核心概念与软交换架构">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">软</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">软交换培训第一课：SIP 核心概念与软交换架构</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/%E9%98%B2%E7%81%AB%E5%A2%99%E6%8B%A6%E6%88%AA%E6%A1%88%E4%BE%8B%E5%88%86%E6%9E%90/" title="防火墙拦截案例分析：扩容 RTPEngine 导致单通排查实战">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">防</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">防火墙拦截案例分析：扩容 RTPEngine 导致单通排查实战</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/rtpengine/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/RTPengine%E7%AB%AF%E5%8F%A3%E8%80%97%E5%B0%BDRan-out-of-ports-OpenSIPS%E8%B6%85%E6%97%B6%E6%BC%8F%E5%88%A0%E4%B8%8E%E7%AB%AF%E5%8F%A3%E5%86%B2%E7%AA%81%E6%8E%92%E6%9F%A5/" title="RTPengine端口耗尽Ran-out-of-ports-OpenSIPS超时漏删与端口冲突排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">RTPengine端口耗尽Ran-out-of-ports-OpenSIPS超时漏删与端口冲突排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/rtpengine/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/WebRTC%E9%80%9A%E8%AF%9D15%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-RTPEngine%E8%BD%AC%E7%A0%81SRTP%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95ROC%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5/" title="WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">W</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/402-no-trunk-group/" title="OpenSIPS 故障排查：402 No Trunk Group">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">OpenSIPS 故障排查：402 No Trunk Group</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/FS%E4%B8%BB%E5%8A%A8%E5%8F%91%E8%B5%B7%E6%8C%82%E6%96%AD-EMS%E9%80%9A%E8%AF%9D%E8%AF%86%E5%88%AB%E9%80%9A%E8%AF%9D%E4%B8%AD/" title="FS主动发起挂断-EMS通话识别通话中">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FS主动发起挂断-EMS通话识别通话中</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/fs/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/%E6%9C%89%E9%80%9A%E8%AF%9D%E6%97%B6%E9%95%BF%E6%97%A0%E5%BD%95%E9%9F%B3-%E7%9F%AD%E5%BD%95%E9%9F%B3%E8%A2%AB%E4%B8%A2%E5%BC%83/" title="有通话时长无录音-短录音被丢弃">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">有</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">有通话时长无录音-短录音被丢弃</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/rtpengine/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/subscribe-answer%E7%A9%BA%E6%8C%87%E9%92%88%E5%B4%A9%E6%BA%83-%E8%BF%9B%E7%A8%8B%E9%87%8D%E5%90%AF%E6%8C%87%E4%BB%A4%E8%B6%85%E6%97%B6/" title="subscribe-answer空指针崩溃-进程重启指令超时">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">subscribe-answer空指针崩溃-进程重启指令超时</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/voip/opensips/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/fs-%E8%BF%94%E5%9B%9ENO-ROUTE-DESTINATION-%E8%BD%AC%E6%8E%A5B%E8%AE%BE%E5%A4%87%E5%8F%B7%E4%B8%8D%E5%AD%98%E5%9C%A8/" title="fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></div>
+  
+</widget>
+
+
+</div></div>
+  </div>
+  <footer class="site-region__footer">
+    
+    <div class="site-region__system ui-collection" data-layout="inline" data-variant="nav" data-density="compact">
+      <div class="site-region__settings"><div class="widget-instance widget-instance--settings" data-widget-id="leftbar:fixed:settings" data-presentation="leftbar" data-leftbar-rail="">
+<a class="settings-widget ui-collection__item ui-interactive card-hover card-hover--spotlight" href="/settings/" data-profile-provider="" data-profile-identity-enabled="false" data-profile-fallback-avatar="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg" data-settings-placement="leftbar" data-settings-label="设置" aria-label="设置" title="设置">
+  <span class="settings-widget__avatar" aria-hidden="true">
+    <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M12.4277 2C11.3139 2 10.2995 2.6007 8.27081 3.80211L7.58466 4.20846C5.55594 5.40987 4.54158 6.01057 3.98466 7C3.42773 7.98943 3.42773 9.19084 3.42773 11.5937V12.4063C3.42773 14.8092 3.42773 16.0106 3.98466 17C4.54158 17.9894 5.55594 18.5901 7.58466 19.7915L8.27081 20.1979C10.2995 21.3993 11.3139 22 12.4277 22C13.5416 22 14.5559 21.3993 16.5847 20.1979L17.2708 19.7915C19.2995 18.5901 20.3139 17.9894 20.8708 17C21.4277 16.0106 21.4277 14.8092 21.4277 12.4063V11.5937C21.4277 9.19084 21.4277 7.98943 20.8708 7C20.3139 6.01057 19.2995 5.40987 17.2708 4.20846L16.5847 3.80211C14.5559 2.6007 13.5416 2 12.4277 2Z" clip-rule="evenodd" opacity=".5"></path><path d="M12.4277 8.25C10.3567 8.25 8.67773 9.92893 8.67773 12C8.67773 14.0711 10.3567 15.75 12.4277 15.75C14.4988 15.75 16.1777 14.0711 16.1777 12C16.1777 9.92893 14.4988 8.25 12.4277 8.25Z"></path></g></svg></span>
+  </span>
+  <span class="settings-widget__name ui-collection__title">设置</span>
+</a>
+</div></div>
+      <button type="button" class="leftbar-state-toggle ui-collection__item ui-interactive card-hover card-hover--spotlight is-icon-only" aria-label="Collapse leftbar" aria-expanded="true" data-shell-action="toggle-leftbar"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M3.172 4.172C2 5.343 2 7.229 2 11v2c0 3.771 0 5.657 1.172 6.828S6.229 21 10 21h5V3h-5C6.229 3 4.343 3 3.172 4.172" clip-rule="evenodd" opacity=".5"></path><path fill="currentColor" d="M5.5 9.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zm1 4a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5zM22 13v-2c0-3.771 0-5.657-1.172-6.828c-.974-.975-3.192-1.139-5.828-1.166v17.988c2.636-.027 4.854-.191 5.828-1.166C22 18.657 22 16.771 22 13"></path></svg></span></button>
+    </div>
+  </footer></div></div></aside>
+<main data-stellar-runtime-region="" class="site-main" id="main">
+
+
+<div class="article-banner-wrap slide-up"><div class="article banner top">
+  <div class="content">
+    
+    <div class="top bread-nav footnote"><div class="top-row"><div class="left" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/posts/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/VoIP/">VoIP</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/VoIP/SIP-%E5%8D%8F%E8%AE%AE/">SIP 协议</a>
+</div></div><div class="meta-row">
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-12-25T12:04:00.000Z">2026-12-25</time></span><span class="sep updated"></span><span class="text updated">更新于：<time datetime="2026-12-25T12:04:00.000Z">2026-12-25</time></span></div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>软交换培训第一课：SIP 核心概念与软交换架构</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div></div>
+<article class="md-text content slide-up"><h1 id="软交换培训课程（第一课）：SIP-核心概念与软交换架构"><a href="#软交换培训课程（第一课）：SIP-核心概念与软交换架构" class="headerlink" title="软交换培训课程（第一课）：SIP 核心概念与软交换架构"></a>软交换培训课程（第一课）：SIP 核心概念与软交换架构</h1><blockquote>
+<ul>
+<li><strong>课程定位</strong>：软交换体系培训第 1 课（系列笔记）</li>
+<li><strong>覆盖主题</strong>：SIP 协议基础、软交换三层架构、核心组件与容器部署、CTI 完整链路与典型呼叫模型</li>
+<li><strong>脱敏说明</strong>：文中涉及的 IP、域名与号码均已替换为 RFC 5737 / 示例内网地址。</li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="核心知识点速览"><a href="#核心知识点速览" class="headerlink" title="核心知识点速览"></a>核心知识点速览</h2><ol>
+<li><strong>SIP 报文与排查关键头域</strong>：SIP 是类 HTTP 纯文本协议，由起始行、SIP 头域（允许同名重复，6 个必填字段：<code>Via</code>、<code>From</code>、<code>To</code>、<code>Max-Forwards</code>、<code>Call-ID</code>、<code>CSeq</code>）和可选 Body（多为 SDP）组成；实战中看<strong>主叫看 <code>From</code></strong>、看<strong>被叫与前缀看起始行 <code>Request-URI</code></strong>、看<strong>终端类型/故障归属看 <code>User-Agent</code></strong>、区分<strong>事务看 <code>CSeq</code></strong>、串联<strong>对话看 <code>Call-ID</code></strong>。</li>
+<li><strong>事务（Transaction）与对话（Dialog）</strong>：单个事务包含 1 个请求 + 0<del>N 个临时响应（<code>1xx</code>）+ 0</del>N 个最终响应（<code>2xx</code>–<code>6xx</code>）；对 <code>2xx</code> 成功响应的 <code>ACK</code> 是<strong>独立事务</strong>，对非 <code>2xx</code> 失败响应的 <code>ACK</code> 与原 <code>INVITE</code> 属于<strong>同一事务</strong>；多个 <code>Call-ID</code> 相同的事务组成一个 Dialog。</li>
+<li><strong>四大 SIP 逻辑角色</strong>：Proxy（代理转发，对应 Edge/Core）、Redirect Server（<code>302</code> 重定向，用于分机不在线转手机/双呼）、Registrar（注册服务器，Core 维护 AOR 与 Contact 的<strong>一对一</strong>绑定；不注册可当主叫呼出，但不能当被叫接听）、B2BUA（背靠背用户代理，对应 FreeSWITCH，隔离 LegA/LegB）。</li>
+<li><strong>软交换三层架构与信令/媒体分离铁律</strong>：<ul>
+<li><strong>媒体处理层（FS）</strong>：每 Pod 1 个 <code>FreeSWITCH</code> 容器，处理录音、转码、IVR、TTS/MRCP 与呼叫控制。</li>
+<li><strong>信令处理层（Core）</strong>：每 Pod 1 个 <code>OpenSIPS</code> 容器，处理注册、FS 负载均衡（<code>load_balance</code>）、中继选择/备份、DID 映射、主被叫改写与双呼。</li>
+<li><strong>边界处理层（Edge）</strong>：每 Pod 2 个容器（<code>OpenSIPS</code> + <code>RTPengine/RTPproxy</code>），分为<strong>分机侧 Edge</strong> 与<strong>中继侧 Edge</strong>，负责访问控制（未配置中继直返 <code>403</code>）、NAT 穿透与媒体中继。</li>
+<li><strong>核心铁律</strong>：<strong>语音流（RTP）不经过 Core</strong>，直接在 <code>FS &lt;-&gt; Edge(RTPengine/RTPproxy) &lt;-&gt; 终端/中继</code> 之间双向传输；排查卡顿、丢包、无声必须在 <strong>Edge 或 FS</strong> 抓包，在 Core 上抓不到任何语音流。</li>
+</ul>
+</li>
+<li><strong>五种呼叫模型与抓包剪枝法</strong>：先建立的呼叫腿为 <code>LegA</code>，后建立的为 <code>LegB</code>；手工外呼先打分机（<code>LegA=ext, LegB=trunk</code>），自动/预测外呼先打客户（<code>LegA=trunk, LegB=ext</code>，配合 FS 侧 <code>DA</code> 模块识别彩铃/空号）；<code>sngrep</code> 只能看相邻节点信令，若 <code>LegA</code> 未建通则无需排查 <code>LegB</code>。</li>
+</ol>
+<hr>
+<h2 id="一、课程目标与能力要求"><a href="#一、课程目标与能力要求" class="headerlink" title="一、课程目标与能力要求"></a>一、课程目标与能力要求</h2><p>本系列课程旨在让研发与运维团队具备独立定位和处理软交换生产故障的能力：</p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th align="left">序号</th>
+<th align="left">培训目标</th>
+<th align="left">典型实战能力要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">1</td>
+<td align="left">独立分析 SIP 信令问题</td>
+<td align="left">通过抓包准确判断是谁发起挂断、挂断原因，以及问题归属（中继 / FreeSWITCH / 分机终端）</td>
+</tr>
+<tr>
+<td align="left">2</td>
+<td align="left">独立处理语音质量问题</td>
+<td align="left">定位通话卡顿、单通、无声或丢包具体发生在哪一跳网络节点</td>
+</tr>
+<tr>
+<td align="left">3</td>
+<td align="left">掌握 OpenSIPS / FreeSWITCH 维护手段</td>
+<td align="left">核对 OpenSIPS 内存（如 <code>dispatcher</code>）与数据库配置是否一致、熟练使用 OpenSIPS MI 管理接口及 FS 常用维护命令</td>
+</tr>
+<tr>
+<td align="left">4</td>
+<td align="left">看懂 Core / Edge 路由脚本</td>
+<td align="left">理解类似 Shell 风格的 OpenSIPS 路由脚本逻辑，能根据脚本定位路由行为</td>
+</tr>
+<tr>
+<td align="left">5</td>
+<td align="left">熟练使用抓包与网络排障工具</td>
+<td align="left">熟练操作 <code>sngrep</code>、<code>wireshark</code>、<code>nc</code>、<code>tcpdump</code> 等核心分析利器</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="二、SIP-核心概念"><a href="#二、SIP-核心概念" class="headerlink" title="二、SIP 核心概念"></a>二、SIP 核心概念</h2><h3 id="2-1-SIP-协议特点与基本呼叫流程"><a href="#2-1-SIP-协议特点与基本呼叫流程" class="headerlink" title="2.1 SIP 协议特点与基本呼叫流程"></a>2.1 SIP 协议特点与基本呼叫流程</h3><p>SIP（Session Initiation Protocol）是<strong>纯文本协议</strong>，在消息格式和响应码设计上高度参考了 HTTP 协议。一次典型的成功通话流程如下：</p>
+<pre class="mermaid">sequenceDiagram
+    participant A as 主叫端 (如 Tesla / FS)
+    participant B as 被叫端 (如 Marconi / 话机)
+
+    A-&gt;&gt;B: INVITE (发起呼叫，通常携带 SDP)
+    B--&gt;&gt;A: 180 Ringing (振铃，可持续数秒)
+    B--&gt;&gt;A: 200 OK (被叫应答，携带 SDP)
+    A-&gt;&gt;B: ACK (仅 INVITE 的最终响应需要 ACK 确认)
+    Note over A,B: Media Session (双向 RTP 媒体流建立，通话中无需信令)
+    B-&gt;&gt;A: BYE (任一方发起挂断)
+    A--&gt;&gt;B: 200 OK (确认挂断，会话结束)
+</pre>
+
+<p><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="/voip/images/01-sip-softswitch-arch/01_sip_basic_callflow.png" alt="SIP基本概念与典型呼叫流程" onerror="this.onerror=null;this.src=&quot;/images/stellar-error.491ee870f4940739.svg&quot;" width="1046" height="588" data-stellar-image-dimensions="true" data-stellar-image-color="{&quot;size&quot;:64,&quot;hsla&quot;:[63.5262,0.6449,56.2144,1]}" data-stellar-image-source="/voip/images/01-sip-softswitch-arch/01_sip_basic_callflow.png"></p>
+<p><strong>快速区分请求与响应</strong>：只需看报文<strong>第一行（起始行）</strong>：</p>
+<ul>
+<li><strong>请求（Request）</strong>：<code>方法名 + Request-URI + SIP/2.0</code>，例如 <code>INVITE sip:800003@10.0.2.31:5060 SIP/2.0</code>。</li>
+<li><strong>响应（Response）</strong>：<code>SIP/2.0 + 状态码 + 原因短语</code>，例如 <code>SIP/2.0 200 OK</code>。</li>
+</ul>
+<hr>
+<h3 id="2-2-SIP-消息组成部分与核心头域"><a href="#2-2-SIP-消息组成部分与核心头域" class="headerlink" title="2.2 SIP 消息组成部分与核心头域"></a>2.2 SIP 消息组成部分与核心头域</h3><p>每一条 SIP 报文由 <strong>3 个部分</strong>组成，其中前两部分必填，Body 可选：</p>
+<ol>
+<li><strong>起始行（Start-Line，必填）</strong>：标明请求方法与目标地址，或响应状态码。</li>
+<li><strong>SIP 头域（Headers，必填）</strong>：由多行 <code>Key: Value</code> 构成。<strong>注意：SIP 头域不是严格意义上的唯一键字典，允许同名头域重复出现</strong>（例如报文经过多个代理节点后会出现多个 <code>Via</code> 头）。</li>
+<li><strong>SIP Body（消息体，可选）</strong>：与头域之间通过<strong>一个空行</strong>分隔，长度由 <code>Content-Length</code> 指定，常见类型为 <code>Content-Type: application/sdp</code>（用于协商媒体 IP、端口与编解码，如 PCMU/PCMA/GSM）。</li>
+</ol>
+<h4 id="SIP-请求必填的-6-个字段与排查实战用法"><a href="#SIP-请求必填的-6-个字段与排查实战用法" class="headerlink" title="SIP 请求必填的 6 个字段与排查实战用法"></a>SIP 请求必填的 6 个字段与排查实战用法</h4><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th align="left">字段</th>
+<th align="left">是否必填</th>
+<th align="left">协议作用</th>
+<th align="left">实战排障要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>Via</code></td>
+<td align="left">必填</td>
+<td align="left">记录请求经过的每一个 SIP 节点，响应沿 <code>Via</code> 栈原路返回</td>
+<td align="left">每经过一个节点追加一条 <code>Via</code>，可追溯完整信令路径</td>
+</tr>
+<tr>
+<td align="left"><code>From</code></td>
+<td align="left">必填</td>
+<td align="left">标识请求发起方（逻辑主叫），携带 <code>from-tag</code></td>
+<td align="left"><strong>排查主叫号码看 <code>From</code></strong></td>
+</tr>
+<tr>
+<td align="left"><code>To</code></td>
+<td align="left">必填</td>
+<td align="left">标识逻辑被叫，响应阶段由被叫补齐 <code>to-tag</code></td>
+<td align="left">虽表示被叫，但<strong>实际路由提取被叫号码与呼叫前缀通常看起始行 <code>Request-URI</code></strong></td>
+</tr>
+<tr>
+<td align="left"><code>Max-Forwards</code></td>
+<td align="left">必填</td>
+<td align="left">防止路由环路（A→B→A 死循环）</td>
+<td align="left">初始值常为 <code>70</code>，每经 1 跳减 1（见 <code>69</code> 即已过 1 跳）；脚本可设阈值（如 <code>&lt;10</code>）拒收防环</td>
+</tr>
+<tr>
+<td align="left"><code>Call-ID</code></td>
+<td align="left">必填</td>
+<td align="left">呼叫的全局唯一标识</td>
+<td align="left">串联同一通话（Dialog）内所有事务的唯一键值</td>
+</tr>
+<tr>
+<td align="left"><code>CSeq</code></td>
+<td align="left">必填</td>
+<td align="left"><code>序号 + 方法名</code>（如 <code>6304560 INVITE</code>）</td>
+<td align="left"><strong>区分同一通话内不同事务（Transaction）的唯一权威依据</strong></td>
+</tr>
+<tr>
+<td align="left"><code>User-Agent</code></td>
+<td align="left">常用参考</td>
+<td align="left">标识发送端的设备/软件类型</td>
+<td align="left"><strong>定位报错归属的利器</strong>：看到 <code>480</code>/<code>5xx</code> 时直接看响应的 <code>User-Agent</code>，立即可判断是 FS（如 <code>FreeSWITCH-mod_sofia</code>）、话机还是中继网关返回的错误</td>
+</tr>
+</tbody></table></div>
+<h4 id="抓包报文对照示例"><a href="#抓包报文对照示例" class="headerlink" title="抓包报文对照示例"></a>抓包报文对照示例</h4><figure class="highlight http"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"># 左侧：FS 发出的 INVITE 请求（摘录）</span><br><span class="line">INVITE sip:800003@10.0.2.31:5060 SIP/2.0</span><br><span class="line"><span class="attribute">Via</span><span class="punctuation">: </span>SIP/2.0/UDP 10.0.10.98:18627;rport=18627;received=10.0.10.98</span><br><span class="line"><span class="attribute">Record-Route</span><span class="punctuation">: </span>&lt;sip:10.0.10.101:18627;lr;received=sip:10.0.2.31:5060&gt;</span><br><span class="line"><span class="attribute">Max-Forwards</span><span class="punctuation">: </span>69</span><br><span class="line"><span class="attribute">From</span><span class="punctuation">: </span>"80003" &lt;sip:80003@10.0.10.43&gt;;tag=y20K6N39683vD</span><br><span class="line"><span class="attribute">To</span><span class="punctuation">: </span>&lt;sip:800003@sip.example.com&gt;</span><br><span class="line"><span class="attribute">Call-ID</span><span class="punctuation">: </span>f92b77b6-142f-1238-3ebe-00505695d413</span><br><span class="line"><span class="attribute">CSeq</span><span class="punctuation">: </span>6304560 INVITE</span><br><span class="line"><span class="attribute">Contact</span><span class="punctuation">: </span>&lt;sip:10.0.10.98:18627;did=807.a08b1f81&gt;</span><br><span class="line"><span class="attribute">Call-Info</span><span class="punctuation">: </span>&lt;Answer-After=0&gt;</span><br><span class="line"><span class="attribute">User-Agent</span><span class="punctuation">: </span>WMS-mod_sofia/1.4.26~64bit</span><br><span class="line"><span class="attribute">Content-Type</span><span class="punctuation">: </span>application/sdp</span><br><span class="line"><span class="attribute">Content-Length</span><span class="punctuation">: </span>276</span><br><span class="line"></span><br><span class="line">v=0</span><br><span class="line">c=IN IP4 10.0.10.43</span><br><span class="line">m=audio 27826 RTP/AVP 0 8 3 101 13</span><br></pre></td></tr></tbody></table></figure>
+
+<figure class="highlight http"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"># 右侧：话机返回的 200 OK 响应（摘录）</span><br><span class="line">SIP/2.0 200 OK</span><br><span class="line"><span class="attribute">Via</span><span class="punctuation">: </span>SIP/2.0/UDP 10.0.10.101:18627;branch=z9hG4bK7fc6.55001e62.0</span><br><span class="line"><span class="attribute">Via</span><span class="punctuation">: </span>SIP/2.0/UDP 10.0.10.98:18627;rport=18627;received=10.0.10.98;branch=...</span><br><span class="line"><span class="attribute">Record-Route</span><span class="punctuation">: </span>&lt;sip:10.0.10.101:18627;ftag=y20K6N39683vD;lr&gt;</span><br><span class="line"><span class="attribute">From</span><span class="punctuation">: </span>"80003" &lt;sip:80003@10.0.10.43&gt;;tag=y20K6N39683vD</span><br><span class="line"><span class="attribute">To</span><span class="punctuation">: </span>&lt;sip:800003@sip.example.com&gt;;tag=636030409</span><br><span class="line"><span class="attribute">Call-ID</span><span class="punctuation">: </span>f92b77b6-142f-1238-3ebe-00505695d413</span><br><span class="line"><span class="attribute">CSeq</span><span class="punctuation">: </span>6304560 INVITE</span><br><span class="line"><span class="attribute">Contact</span><span class="punctuation">: </span>&lt;sip:800003@10.0.2.31:5060&gt;</span><br><span class="line"><span class="attribute">User-Agent</span><span class="punctuation">: </span>Hion S320P 2.5.591.84</span><br><span class="line"><span class="attribute">Content-Type</span><span class="punctuation">: </span>application/sdp</span><br><span class="line"><span class="attribute">Content-Length</span><span class="punctuation">: </span>240</span><br><span class="line"></span><br><span class="line">v=0</span><br><span class="line">c=IN IP4 10.0.2.31</span><br><span class="line">m=audio 10092 RTP/AVP 0 8 101</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h3 id="2-3-SIP-消息类型（请求方法）与响应类型"><a href="#2-3-SIP-消息类型（请求方法）与响应类型" class="headerlink" title="2.3 SIP 消息类型（请求方法）与响应类型"></a>2.3 SIP 消息类型（请求方法）与响应类型</h3><p><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="/voip/images/01-sip-softswitch-arch/03_sip_methods_responses.png" alt="SIP消息类型与响应类型" onerror="this.onerror=null;this.src=&quot;/images/stellar-error.491ee870f4940739.svg&quot;" width="1046" height="588" data-stellar-image-dimensions="true" data-stellar-image-color="{&quot;size&quot;:64,&quot;hsla&quot;:[238.4565,14.3493,22.7318,1]}" data-stellar-image-source="/voip/images/01-sip-softswitch-arch/03_sip_methods_responses.png"></p>
+<h4 id="常见请求方法（加粗为日常高频重点）"><a href="#常见请求方法（加粗为日常高频重点）" class="headerlink" title="常见请求方法（加粗为日常高频重点）"></a>常见请求方法（加粗为日常高频重点）</h4><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th align="left">方法</th>
+<th align="left">频率</th>
+<th align="left">含义与业务场景说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong><code>INVITE</code></strong></td>
+<td align="left">高频</td>
+<td align="left">创建新呼叫或更新已有呼叫（re-INVITE，例如话机点击<strong>保持 Hold / 取回 Resume</strong> 发出的仍是 <code>INVITE</code>）</td>
+</tr>
+<tr>
+<td align="left"><strong><code>ACK</code></strong></td>
+<td align="left">高频</td>
+<td align="left">确认 <code>INVITE</code> 的最终响应（<strong>只有 <code>INVITE</code> 需要 <code>ACK</code>，其余所有 SIP 方法都不需要 <code>ACK</code></strong>）</td>
+</tr>
+<tr>
+<td align="left"><strong><code>BYE</code></strong></td>
+<td align="left">高频</td>
+<td align="left">挂断<strong>已经接通</strong>的电话</td>
+</tr>
+<tr>
+<td align="left"><strong><code>CANCEL</code></strong></td>
+<td align="left">高频</td>
+<td align="left">取消**振铃中（尚未接通）**的呼叫（处于 <code>180</code>/<code>183</code> 阶段，如主叫取消或 FS 检测到对方异常主动撤回呼叫）</td>
+</tr>
+<tr>
+<td align="left"><strong><code>REGISTER</code></strong></td>
+<td align="left">高频</td>
+<td align="left">分机终端向注册服务器注册地址</td>
+</tr>
+<tr>
+<td align="left"><strong><code>NOTIFY</code></strong></td>
+<td align="left">高频</td>
+<td align="left">状态通知（生产中常用于发给分机实现<strong>分机自动应答/自动接听</strong>）</td>
+</tr>
+<tr>
+<td align="left"><code>INFO</code></td>
+<td align="left">低频</td>
+<td align="left">发送呼叫中带内消息（如活跃探测、DTMF 等）</td>
+</tr>
+<tr>
+<td align="left"><code>MESSAGE</code></td>
+<td align="left">低频</td>
+<td align="left">发送文本消息</td>
+</tr>
+<tr>
+<td align="left"><code>PRACK</code></td>
+<td align="left">低频</td>
+<td align="left">对可靠临时响应（<code>180</code>/<code>183</code>）的确认</td>
+</tr>
+<tr>
+<td align="left"><code>PUBLISH</code></td>
+<td align="left">低频</td>
+<td align="left">更新发布状态信息</td>
+</tr>
+<tr>
+<td align="left"><code>SUBSCRIBE</code></td>
+<td align="left">低频</td>
+<td align="left">订阅状态事件通知</td>
+</tr>
+<tr>
+<td align="left"><code>UPDATE</code></td>
+<td align="left">低频</td>
+<td align="left">在会话建立前或会话中更新 Dialog 媒体参数</td>
+</tr>
+</tbody></table></div>
+<h4 id="响应码分类"><a href="#响应码分类" class="headerlink" title="响应码分类"></a>响应码分类</h4><ul>
+<li><strong>临时响应（Provisional，<code>1xx</code>）</strong>：表示请求仍在处理中，最终结果<strong>尚不确定</strong>。<ul>
+<li><code>100 Trying</code>：节点已收到请求正在转发/处理</li>
+<li><code>180 Ringing</code>：对端正在振铃</li>
+<li><code>183 Early Media</code>：早期媒体（如彩铃、运营商语音提示）</li>
+</ul>
+</li>
+<li><strong>最终响应（Final，<code>2xx</code>–<code>6xx</code>）</strong>：表示事务由不确定走向<strong>确定状态</strong>。<ul>
+<li><code>2xx</code>：成功响应（如 <code>200 OK</code>）</li>
+<li><code>3xx</code>：重定向（如 <code>301</code>/<code>302 Moved</code>）</li>
+<li><code>4xx</code>：客户端错误（如 <code>400 Bad Request</code>、<code>403 Forbidden</code>、<code>404 Not Found</code>、<code>480 Temporarily Unavailable</code>、<code>487 Request Terminated</code>）</li>
+<li><code>5xx</code>：服务端错误</li>
+<li><code>6xx</code>：全局错误</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="2-4-事务（Transaction）与对话（Dialog）"><a href="#2-4-事务（Transaction）与对话（Dialog）" class="headerlink" title="2.4 事务（Transaction）与对话（Dialog）"></a>2.4 事务（Transaction）与对话（Dialog）</h3><h4 id="事务（Transaction）核心规则"><a href="#事务（Transaction）核心规则" class="headerlink" title="事务（Transaction）核心规则"></a>事务（Transaction）核心规则</h4><ul>
+<li>一个事务包含：<strong>有且仅有一个 SIP 请求</strong> + <strong>0 个或多个临时响应（<code>1xx</code>）</strong> + <strong>0 个或多个最终响应（<code>2xx</code>–<code>6xx</code>）</strong>。</li>
+<li><strong>ACK 的归属边界（易错考点）</strong>：<ul>
+<li>针对<strong>成功响应（<code>2xx</code>）<strong>发出的 <code>ACK</code>，算作一个</strong>单独的事务</strong>。</li>
+<li>针对<strong>失败响应（非 <code>2xx</code>，如 <code>404</code>/<code>487</code>）<strong>发出的 <code>ACK</code>，算作</strong>与原 <code>INVITE</code> 相同的事务</strong>。</li>
+</ul>
+</li>
+</ul>
+<h4 id="实战技巧：如何在复杂-sngrep-信令图中区分事务？"><a href="#实战技巧：如何在复杂-sngrep-信令图中区分事务？" class="headerlink" title="实战技巧：如何在复杂 sngrep 信令图中区分事务？"></a>实战技巧：如何在复杂 <code>sngrep</code> 信令图中区分事务？</h4><p>在真实抓包中，不同请求与响应经常交织出现。例如：呼叫建立过程中 <code>INVITE -&gt; 100 Trying -&gt; 180 Ringing</code> 尚未结束，服务端又发了一个 <code>NOTIFY</code> 让分机自动接听，紧接着返回了一个 <code>400 Bad Request</code>，随后又返回 <code>200 OK (SDP)</code>。</p>
+<ul>
+<li><strong>错误做法</strong>：仅凭肉眼顺序或“后面还有带 SDP 的 200 OK”去猜测 <code>400 Bad Request</code> 属于谁（在多 re-INVITE / 多 NOTIFY 穿插场景极易误判）。</li>
+<li><strong>唯一正确做法</strong>：点开报文详情核对 <strong><code>CSeq</code>（序号 + 方法名）</strong>——<strong>相同 <code>CSeq</code> 值的消息必定属于同一个事务</strong>！若 <code>400 Bad Request</code> 的 <code>CSeq</code> 方法为 <code>NOTIFY</code>，则它响应的是 <code>NOTIFY</code>，与 <code>INVITE</code> 事务无关。</li>
+</ul>
+<p><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="/voip/images/01-sip-softswitch-arch/04_sip_transaction_cseq.png" alt="SIP事务定义与sngrep区分方法" onerror="this.onerror=null;this.src=&quot;/images/stellar-error.491ee870f4940739.svg&quot;" width="1046" height="588" data-stellar-image-dimensions="true" data-stellar-image-color="{&quot;size&quot;:64,&quot;hsla&quot;:[225.8182,18.3255,20.6969,1]}" data-stellar-image-source="/voip/images/01-sip-softswitch-arch/04_sip_transaction_cseq.png"></p>
+<h4 id="对话（Dialog）定义"><a href="#对话（Dialog）定义" class="headerlink" title="对话（Dialog）定义"></a>对话（Dialog）定义</h4><ul>
+<li>一个 <strong>Dialog</strong> 由多个 <strong><code>Call-ID</code> 相同</strong>的事务组成。</li>
+<li>一次完整的成功呼叫（Dialog）通常至少包含 3 个事务：<code>INVITE</code> 事务（<code>INVITE</code> + <code>100</code> + <code>180</code> + <code>200 OK</code>） + <code>ACK</code> 独立事务 + <code>BYE</code> 事务（<code>BYE</code> + <code>200 OK</code>）。</li>
+</ul>
+<hr>
+<h3 id="2-5-四大-SIP-网络实体角色与-call-leg"><a href="#2-5-四大-SIP-网络实体角色与-call-leg" class="headerlink" title="2.5 四大 SIP 网络实体角色与 call-leg"></a>2.5 四大 SIP 网络实体角色与 <code>call-leg</code></h3><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th align="left">SIP 角色</th>
+<th align="left">职责定义</th>
+<th align="left">系统对应组件</th>
+<th align="left">典型业务/排查特征</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Proxy（代理服务器）</strong></td>
+<td align="left">位于两个节点/网络之间转发 SIP 信令，类似 Nginx 反向代理</td>
+<td align="left"><strong>Edge</strong>、<strong>Core</strong></td>
+<td align="left">在 <code>sngrep</code> 中呈现三列交互（如 <code>10.0.1.210:18627 &lt;-&gt; 10.0.1.40:18627 &lt;-&gt; 203.0.113.13:53395</code>），透传 <code>INVITE</code>/<code>180</code>/<code>200</code>/<code>ACK</code>/<code>BYE</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Redirect Server（重定向服务器）</strong></td>
+<td align="left">不直接转发呼叫，而是回复 <code>302</code>（或 <code>301</code>）告知主叫新的目标地址，由主叫回复 <code>ACK</code> 后重拨新地址</td>
+<td align="left"><strong>Core</strong></td>
+<td align="left"><strong>分机不在线转手机 / 双呼</strong>：FS 呼叫分机给 Core，Core 发现分机离线但库中绑定了坐席手机，回复 <code>302</code> 携带手机号，FS 回 <code>ACK</code> 后重新拨打手机</td>
+</tr>
+<tr>
+<td align="left"><strong>Registrar（注册服务器）</strong></td>
+<td align="left">将 <strong>AOR</strong>（分机号，对应 <code>To</code> 头）与 <strong>Contact</strong>（终端 IP:Port）绑定，供后续呼入寻址</td>
+<td align="left"><strong>Core</strong></td>
+<td align="left">SIP 协议支持一个 AOR 绑定多个 Contact，但<strong>本系统限制为一 一绑定</strong></td>
+</tr>
+<tr>
+<td align="left"><strong>B2BUA（背靠背用户代理）</strong></td>
+<td align="left">居中模拟两个独立 UA，分别与通话两端建立独立会话，两端互不知晓对方真实地址</td>
+<td align="left"><strong>FreeSWITCH</strong></td>
+<td align="left">将一次完整通话拆分为至少两条独立的呼叫腿（<code>LegA</code> / <code>LegB</code>）</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>高频考核题：分机不注册，能不能打电话？</strong></p>
+<ul>
+<li><strong>答案：可以作为主叫呼出，但不能作为被叫接听。</strong></li>
+<li><strong>原理</strong>：注册的唯一目的是向服务端（Core）登记自己的 <code>Contact</code> 网络地址，以便别人呼叫该分机时能找到它。只要分机配置了 Edge 地址且分机号和密码正确（<code>INVITE</code> 呼出时同样会触发鉴权），不注册也能直接呼出；但未注册时服务端查不到地址，无法接收来电。</li>
+</ul>
+</blockquote>
+<h4 id="call-leg（LegA-与-LegB）概念与排查法"><a href="#call-leg（LegA-与-LegB）概念与排查法" class="headerlink" title="call-leg（LegA 与 LegB）概念与排查法"></a><code>call-leg</code>（LegA 与 LegB）概念与排查法</h4><ul>
+<li><strong>命名规则</strong>：一次通话中，<strong>先建立起来的那条呼叫腿称为 <code>LegA</code></strong>，<strong>后建立起来的那条称为 <code>LegB</code></strong>。</li>
+<li><strong>级联挂断特性</strong>：两条腿由 FS 桥接在一起，<strong>任意一条腿挂断或失败，都会引发整个呼叫挂断</strong>。</li>
+<li><strong>排查剪枝原则</strong>：遇到外呼秒挂等问题时，<strong>先查 <code>LegA</code></strong>。如果 <code>LegA</code> 根本没有建立成功，系统根本不会发起 <code>LegB</code>，此时无需去排查 <code>LegB</code>；若 <code>LegA</code> 已接通，再重点排查 <code>LegB</code>（如 Core 未匹配到中继前缀或中继网关报错）。</li>
+</ul>
+<hr>
+<h2 id="三、软交换三层架构与相关组件"><a href="#三、软交换三层架构与相关组件" class="headerlink" title="三、软交换三层架构与相关组件"></a>三、软交换三层架构与相关组件</h2><h3 id="3-1-软交换三层架构"><a href="#3-1-软交换三层架构" class="headerlink" title="3.1 软交换三层架构"></a>3.1 软交换三层架构</h3><p>系统采用清晰的<strong>三层解耦架构</strong>，将媒体计算、核心路由信令与网络边界安全隔离：</p>
+<p><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="/voip/images/01-sip-softswitch-arch/05_softswitch_3tier_arch.png" alt="软交换三层架构" onerror="this.onerror=null;this.src=&quot;/images/stellar-error.491ee870f4940739.svg&quot;" width="1046" height="588" data-stellar-image-dimensions="true" data-stellar-image-color="{&quot;size&quot;:64,&quot;hsla&quot;:[204.5077,4.985,37.9713,1]}" data-stellar-image-source="/voip/images/01-sip-softswitch-arch/05_softswitch_3tier_arch.png"></p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th align="left">架构层级</th>
+<th align="left">对应服务</th>
+<th align="left">核心功能模块</th>
+<th align="left">关键业务/运维说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>媒体处理层</strong></td>
+<td align="left">媒体服务器（FreeSWITCH 集群）</td>
+<td align="left"><code>录音服务</code>、<code>转码服务</code>、<code>呼叫控制</code>、<code>TTS服务</code>、<code>MRCP服务</code>、<code>呼叫路由</code>、<code>IVR交互</code></td>
+<td align="left">负责所有媒体编解码、语音交互、DA 检测与通话桥接</td>
+</tr>
+<tr>
+<td align="left"><strong>信令处理层</strong></td>
+<td align="left">SIP 核心服务（Core / OpenSIPS 集群，常为 2~4 节点）</td>
+<td align="left"><code>SIP注册</code>、<code>媒体负载均衡</code>、<code>中继选择</code>、<code>中继备份</code>、<code>主被叫改写</code>、<code>双呼</code>、<code>DID呼入选择</code></td>
+<td align="left">按号段选路由、主中继故障秒切备中继、将呼入 DID（如 <code>12345</code>）映射到目标租户技能组（如 <code>7001@tenant.example.com</code>）；<strong>完全不处理媒体流</strong></td>
+</tr>
+<tr>
+<td align="left"><strong>边界处理层</strong></td>
+<td align="left">SIP 边界服务（Edge / OpenSIPS + RTPengine）</td>
+<td align="left"><code>SIP代理服务</code>、<code>访问控制功能</code>、<code>媒体中继功能</code>、<code>NAT穿透</code></td>
+<td align="left">严格白名单准入控制，<strong>未配置的新增中继呼入直接返回 <code>403</code></strong>；对外代理 RTP 并直接与 FS 交互</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="3-2-容器（Pod）部署形态与负载均衡机制"><a href="#3-2-容器（Pod）部署形态与负载均衡机制" class="headerlink" title="3.2 容器（Pod）部署形态与负载均衡机制"></a>3.2 容器（Pod）部署形态与负载均衡机制</h3><h4 id="Kubernetes-Pod-部署结构"><a href="#Kubernetes-Pod-部署结构" class="headerlink" title="Kubernetes Pod 部署结构"></a>Kubernetes Pod 部署结构</h4><ul>
+<li><strong>FS Pod</strong>：每个 Pod 运行 <strong>1 个容器</strong>（<code>FreeSWITCH</code>）。</li>
+<li><strong>Core Pod</strong>：每个 Pod 运行 <strong>1 个容器</strong>（<code>OpenSIPS</code>），通常部署 2~3 个节点高可用。</li>
+<li><strong>Edge Pod</strong>：每个 Pod 运行 <strong>2 个容器</strong>——<code>OpenSIPS</code>（负责 SIP 信令代理）+ <code>RTPengine / RTPproxy</code>（负责 RTP 媒体代理）。</li>
+<li><strong>Edge 业务分组隔离</strong>：生产环境通常将 Edge 划分为两组——<strong>分机侧 Edge</strong>（专供分机注册与呼叫）与<strong>中继侧 Edge</strong>（专供外部网关 / SBC / VoS 对接）。</li>
+</ul>
+<h4 id="集群调度与负载均衡机制"><a href="#集群调度与负载均衡机制" class="headerlink" title="集群调度与负载均衡机制"></a>集群调度与负载均衡机制</h4><ol>
+<li><strong>呼入方向（外部/分机 → Edge → Core → FS）</strong>：<ul>
+<li>由 Core（OpenSIPS）的 <strong><code>load_balance</code></strong> 模块完成。</li>
+<li>在配置中定义各 FS 地址及并发容量（例如每台容量为 <code>500</code>）。Core 追踪每个 <code>dialog</code>，分配给某台 FS 后其剩余容量减 1，新呼入优先调度到当前负载更低的 FS。</li>
+</ul>
+</li>
+<li><strong>呼出方向（CTI → FS → Core → Edge）</strong>：<ul>
+<li>FS 的选择由上层 <strong>CTI（CMS）</strong> 直接决定，不经过 Core 负载均衡。</li>
+<li>FS 向外发信令选择哪台 Core，由 FreeSWITCH 的 <strong><code>mod_distributor</code></strong> 模块决定（配置所有 Core 地址，以近似轮询/随机方式分发）。</li>
+</ul>
+</li>
+<li><strong>跨物理机房 / 双中心调度</strong>：<ul>
+<li>默认架构运行在单 K8s 集群内；若遇双中心/多机房部署场景，可通过给 FS 打 <strong><code>tag</code>（标签）</strong>，按标签将呼叫精准调度至指定中心的 FS 节点。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="3-3-完整业务架构（CTI-层-软交换层）"><a href="#3-3-完整业务架构（CTI-层-软交换层）" class="headerlink" title="3.3 完整业务架构（CTI 层 + 软交换层）"></a>3.3 完整业务架构（CTI 层 + 软交换层）</h3><p>完整呼叫中心系统分为上层 <strong>CTI 业务控制层</strong>与底层 <strong>软交换信令/媒体层</strong>：</p>
+<pre class="mermaid">flowchart TD
+    SDK["JS SDK (浏览器 WebClient)"]
+    SDK --&gt;|"http / websocket"| CTI
+
+    subgraph CTI["CTI 业务控制层"]
+        direction TB
+        IVR["IVR-SERVICE"] --&gt;|"http"| VMS["VMS"]
+        VMS --&gt;|"http"| CMS["CMS"]
+        EXT["EXT/ASM"]
+        KAFKA["kafka"]
+        RCS["RCS"]
+        IVR --- KAFKA
+        VMS --- KAFKA
+        CMS --- KAFKA
+        EXT --- KAFKA
+    end
+
+    CMS --&gt;|"ESL (Event Socket)"| FS["FS cluster (FreeSWITCH)"]
+    RCS --&gt;|"HTTP"| FS
+
+    subgraph SS["软交换层"]
+        FS --&gt;|"SIP"| CORE["Core 集群 (OpenSIPS)"]
+        CORE --&gt;|"SIP"| EDGE_EXT["Edge 分机侧 (OpenSIPS + RTPengine)"]
+        CORE --&gt;|"SIP"| EDGE_TRK["Edge 中继侧 (OpenSIPS + RTPengine)"]
+        FS -.-&gt;|"RTP 语音流 (不经 Core)"| EDGE_EXT
+        FS -.-&gt;|"RTP 语音流 (不经 Core)"| EDGE_TRK
+    end
+
+    EDGE_EXT --&gt; PHONE["分机 / 软电话"]
+    EDGE_TRK --&gt; TRUNK["网关 / SBC / VoS"]
+</pre>
+
+<ul>
+<li><strong>下行呼叫控制</strong>：坐席在浏览器端通过 <code>JS SDK</code> 发送 HTTP 请求进入 CTI 层，最终由 <strong><code>CMS</code></strong> 通过 <strong><code>ESL</code>（Event Socket Library）</strong> 统一调度底层 <code>FS cluster</code> 发起呼叫。</li>
+<li><strong>上行实时状态通知</strong>：通话出现振铃、接通、挂断等状态变化时，FS 通过 <code>ESL</code> 上报事件给 <code>CMS</code>，CTI 层再经 <strong><code>WebSocket</code></strong> 实时推送至浏览器 <code>JS SDK</code>，驱动前端弹屏与状态刷新。</li>
+<li><strong>分工边界</strong>：CTI 层专注业务逻辑与排队路由，软交换层专注 SIP 信令与 RTP 媒体传输。</li>
+</ul>
+<hr>
+<h2 id="四、呼叫模型与排障实战"><a href="#四、呼叫模型与排障实战" class="headerlink" title="四、呼叫模型与排障实战"></a>四、呼叫模型与排障实战</h2><h3 id="4-1-为什么很难只靠一个抓包判断挂断原因？"><a href="#4-1-为什么很难只靠一个抓包判断挂断原因？" class="headerlink" title="4.1 为什么很难只靠一个抓包判断挂断原因？"></a>4.1 为什么很难只靠一个抓包判断挂断原因？</h3><ul>
+<li><strong><code>sngrep</code> 的视野局限</strong>：在某个节点抓包只能看到它与相邻节点之间的交互（例如在 Edge 上只能看到 <code>Core &lt;-&gt; Edge &lt;-&gt; 网关</code>，完全看不到 <code>FS &lt;-&gt; Core</code>，也看不到另一条 Leg 的信令）。</li>
+<li><strong>双 Leg 联动机制</strong>：一次完整通话由 <code>LegA</code> 和 <code>LegB</code> 组成，任一条 Leg 异常挂断都会触发 FS 挂断另一条 Leg。</li>
+<li><strong>排障规范</strong>：定位复杂挂断问题时，务必综合分析<strong>多节点 + 双 call-leg</strong> 抓包；但若已确认 <code>LegA</code> 未建通，则可直接定位 <code>LegA</code> 故障，无需浪费时间追查 <code>LegB</code>。</li>
+</ul>
+<hr>
+<h3 id="4-2-五种呼叫类型的信令流与语音流"><a href="#4-2-五种呼叫类型的信令流与语音流" class="headerlink" title="4.2 五种呼叫类型的信令流与语音流"></a>4.2 五种呼叫类型的信令流与语音流</h3><p><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="/voip/images/01-sip-softswitch-arch/07_call_types_signaling_media.png" alt="五种呼叫类型的信令流与语音流" onerror="this.onerror=null;this.src=&quot;/images/stellar-error.491ee870f4940739.svg&quot;" width="1046" height="588" data-stellar-image-dimensions="true" data-stellar-image-color="{&quot;size&quot;:64,&quot;hsla&quot;:[249.4018,4.2488,25.6166,1]}" data-stellar-image-source="/voip/images/01-sip-softswitch-arch/07_call_types_signaling_media.png"></p>
+<blockquote>
+<p><strong>排障核心铁律</strong>：</p>
+<ul>
+<li><strong>信令流（实线）</strong>：经过 <code>FS &lt;-&gt; Core &lt;-&gt; Edge &lt;-&gt; 分机/中继</code>（注意同一通话的 LegA 和 LegB 可能经过不同的 Core 节点）。</li>
+<li><strong>语音流（虚线）</strong>：<strong>直接绕过 Core</strong>，在 <code>FS &lt;-&gt; Edge(RTPengine/RTPproxy) &lt;-&gt; 终端/中继</code> 之间双向传输。因此排查<strong>卡顿、丢包、无声</strong>等媒体问题时，只能在 <strong>FS</strong> 或 <strong>Edge</strong> 抓包，Core 上没有任何语音流量！</li>
+</ul>
+</blockquote>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th align="left">呼叫类型</th>
+<th align="left">发起入口</th>
+<th align="left">LegA 信令路径</th>
+<th align="left">LegB 信令路径</th>
+<th align="left">业务特点与排障要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>1. 手工外呼</strong></td>
+<td align="left">浏览器 <code>JS SDK</code> → CTI → FS</td>
+<td align="left"><code>FS -&gt; Core -&gt; Edge -&gt; 分机(ext)</code></td>
+<td align="left"><code>FS -&gt; Core -&gt; Edge -&gt; 中继(trunk)</code></td>
+<td align="left"><strong>先打分机，再打客户</strong>；客户振铃期间坐席需等待（5~10s），利用率相对较低</td>
+</tr>
+<tr>
+<td align="left"><strong>2. 自动外呼（预占/预测）</strong></td>
+<td align="left">外呼任务 → CTI → FS</td>
+<td align="left"><code>FS -&gt; Core -&gt; Edge -&gt; 中继(trunk)</code></td>
+<td align="left"><code>FS -&gt; Core -&gt; Edge -&gt; 分机(ext)</code></td>
+<td align="left"><strong>先打客户，接通后再转空闲坐席</strong>，大幅提升坐席利用率；FS 内置 <strong><code>DA</code></strong> 模块检测早期媒体/彩铃，1~2 秒识别空号/关机/占线并主动挂断（若外呼秒挂，需排查是否被 DA 挂断）</td>
+</tr>
+<tr>
+<td align="left"><strong>3. IVR 外呼</strong></td>
+<td align="left">外呼任务 → CTI → FS</td>
+<td align="left"><code>FS -&gt; Core -&gt; Edge -&gt; 中继(trunk)</code></td>
+<td align="left">无（单腿）</td>
+<td align="left">客户接通后直接由 FS 播放预录语音通知，无需人工坐席介入</td>
+</tr>
+<tr>
+<td align="left"><strong>4. 双呼（双手机）</strong></td>
+<td align="left">CTI → FS</td>
+<td align="left">1) <code>FS -&gt; Core</code><br>2) <code>Core -&gt; FS (302 重定向)</code><br>3) <code>FS -&gt; Core -&gt; Edge -&gt; trunk (坐席手机)</code></td>
+<td align="left"><code>FS -&gt; Core -&gt; Edge -&gt; trunk (客户手机)</code></td>
+<td align="left">坐席分机绑定手机号，Core 返回 <code>302</code> 重定向后，LegA 和 LegB 均通过中继拨打手机</td>
+</tr>
+<tr>
+<td align="left"><strong>5. 话机 / 软电话直接外呼</strong></td>
+<td align="left">分机/软电话直接拨号（不经 CTI 下发）</td>
+<td align="left"><code>ext -&gt; Edge -&gt; Core -&gt; FS</code></td>
+<td align="left"><code>FS -&gt; Core -&gt; Edge -&gt; trunk</code></td>
+<td align="left">与手工外呼本质区别在于<strong>不走 JS-SDK/CTI 触发</strong>；因安全管控，很多租户禁止分机直呼，<strong>Core 会按租户策略直接拦截拒绝</strong></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="4-3-四大经典呼叫模型时序图"><a href="#4-3-四大经典呼叫模型时序图" class="headerlink" title="4.3 四大经典呼叫模型时序图"></a>4.3 四大经典呼叫模型时序图</h3><h4 id="Inbound（呼入）核心时序（含-CTI-排队桥接）"><a href="#Inbound（呼入）核心时序（含-CTI-排队桥接）" class="headerlink" title="Inbound（呼入）核心时序（含 CTI 排队桥接）"></a>Inbound（呼入）核心时序（含 CTI 排队桥接）</h4><pre class="mermaid">sequenceDiagram
+    participant GW as 外部网关
+    participant Edge as Edge
+    participant Core as Core
+    participant FS as FreeSWITCH
+    participant CTI as CTI (CMS)
+    participant Ext as 坐席分机
+
+    Note over GW,CTI: a-leg (呼入建立与排队)
+    GW-&gt;&gt;Edge: 1. INVITE
+    Edge-&gt;&gt;Core: 2. INVITE
+    Core-&gt;&gt;FS: 3. INVITE (load_balance 选 FS)
+    FS-&gt;&gt;CTI: 4. ESL 事件通知
+    CTI-&gt;&gt;CTI: 5. 路由排队 / 选择空闲坐席
+
+    Note over CTI,Ext: b-leg (桥接坐席分机)
+    CTI-&gt;&gt;FS: 6. bridge ESL 指令
+    FS-&gt;&gt;Core: 7. INVITE (mod_distributor 选 Core)
+    Core-&gt;&gt;Edge: 8. INVITE (查注册表定位 Edge)
+    Edge-&gt;&gt;Ext: 9. INVITE
+</pre>
+
+<p>其余三种经典模型的 Leg 顺序对比：</p>
+<ul>
+<li><strong>话机/软电话直拨呼出</strong>：<code>a-leg</code> 为 <code>分机 -&gt; Edge -&gt; Core -&gt; FS</code>，<code>b-leg</code> 为 <code>FS -&gt; Core -&gt; Edge -&gt; 网关</code>。</li>
+<li><strong>手工外呼（<code>JS SDK MakeCall</code>）</strong>：CTI 下发指令给 FS，<code>a-leg</code> 为 <code>FS -&gt; Core -&gt; Edge -&gt; 分机</code>，<code>b-leg</code> 为 <code>FS -&gt; Core -&gt; Edge -&gt; 网关</code>。</li>
+<li><strong>预占预测外呼</strong>：<code>a-leg</code> 为 <code>FS -&gt; Core -&gt; Edge -&gt; 网关</code>，<code>b-leg</code> 为 <code>FS -&gt; Core -&gt; Edge -&gt; 分机</code>。</li>
+</ul>
+<hr>
+<h2 id="五、常见问题-Q-A"><a href="#五、常见问题-Q-A" class="headerlink" title="五、常见问题 Q&amp;A"></a>五、常见问题 Q&amp;A</h2><h3 id="Q1：手工外呼（类型-1）和话机-软电话直接拨打（类型-5）有什么区别？"><a href="#Q1：手工外呼（类型-1）和话机-软电话直接拨打（类型-5）有什么区别？" class="headerlink" title="Q1：手工外呼（类型 1）和话机/软电话直接拨打（类型 5）有什么区别？"></a>Q1：手工外呼（类型 1）和话机/软电话直接拨打（类型 5）有什么区别？</h3><ul>
+<li><strong>触发路径不同</strong>：手工外呼是由坐席在页面点击呼叫，经 <code>JS-SDK -&gt; CTI (CMS) -&gt; FS</code> 下发控制，由 FS 主动向分机发起 <code>LegA</code>；而话机/软电话拨打是直接在终端按号拨出，信令直接从 <code>分机 -&gt; Edge -&gt; Core -&gt; FS</code>，不经过 CTI 下发。</li>
+<li><strong>权限管控不同</strong>：生产中较少开放终端直拨，部分客户要求禁止分机直接外呼；Core 支持租户级策略拦截，对未授权的终端直呼直接拒接。</li>
+</ul>
+<h3 id="Q2：在坐席辅助等旁路抓包场景中，仅看-SIP-包能否区分呼入（Inbound）还是呼出（Outbound）？"><a href="#Q2：在坐席辅助等旁路抓包场景中，仅看-SIP-包能否区分呼入（Inbound）还是呼出（Outbound）？" class="headerlink" title="Q2：在坐席辅助等旁路抓包场景中，仅看 SIP 包能否区分呼入（Inbound）还是呼出（Outbound）？"></a>Q2：在坐席辅助等旁路抓包场景中，仅看 SIP 包能否区分呼入（Inbound）还是呼出（Outbound）？</h3><ul>
+<li><strong>SIP 协议现状</strong>：标准 SIP 报文没有强制的“呼入/呼出”方向字段（例如手工外呼的 <code>LegA</code> 和 <code>LegB</code> 都是从 FS 发出的）。</li>
+<li><strong>Core 内部判断逻辑</strong>：Core 根据被叫号码先查注册表——查得到则为已注册分机，查不到则匹配中继路由；外部网关/VoS 打进来的则统一进入 DID 呼入逻辑，因此 Core 自身非常清楚方向。</li>
+<li><strong>给旁路抓包方的工程建议</strong>：在软交换侧（Core 或 FS）向 SIP 报文中<strong>注入自定义扩展头域</strong>（如 <code>X-Call-Direction</code> 等业务标识），外部解析程序读取该自定义头即可稳定区分 Inbound 与 Outbound。</li>
+</ul>
+<hr>
+<h2 id="六、推荐学习资料"><a href="#六、推荐学习资料" class="headerlink" title="六、推荐学习资料"></a>六、推荐学习资料</h2><ol>
+<li><strong>三本核心电子书</strong>：<ul>
+<li>《理解 SIP 协议》</li>
+<li>《Building Telephony Systems with OpenSIPS》</li>
+<li>《FreeSWITCH 权威指南》</li>
+</ul>
+</li>
+<li><strong>离线抓包练习命令</strong>：<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sngrep -I pcap/0001.pcap</span><br></pre></td></tr></tbody></table></figure>
+终端示例报文关键字段参考（如 <code>487 Request Terminated</code> 抓包）：<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Call-ID: 50056067-4e12-1238-40ac-005056952bc9</span><br><span class="line">CSeq: 9486774 INVITE</span><br><span class="line">User-Agent: WSS</span><br><span class="line">Reason: Q.850;cause=16;text="NORMAL_CLEARING"</span><br><span class="line">X-FS-Display-Name: Outbound Call</span><br></pre></td></tr></tbody></table></figure></li>
+</ol>
+</article>
+<div class="article-tags slide-up"><a class="tag" href="/tags/SIP/"><svg class="icon" viewBox="0 0 1 1" data-icon="default:hashtag" aria-hidden="true"></svg>SIP</a><a class="tag" href="/tags/%E8%BD%AF%E4%BA%A4%E6%8D%A2/"><svg class="icon" viewBox="0 0 1 1" data-icon="default:hashtag" aria-hidden="true"></svg>软交换</a><a class="tag" href="/tags/FreeSWITCH/"><svg class="icon" viewBox="0 0 1 1" data-icon="default:hashtag" aria-hidden="true"></svg>FreeSWITCH</a><a class="tag" href="/tags/OpenSIPS/"><svg class="icon" viewBox="0 0 1 1" data-icon="default:hashtag" aria-hidden="true"></svg>OpenSIPS</a></div>
+
+
+  <div class="article-share slide-up" id="share">
+    <div class="body">
+      <div class="social-wrap dis-select"><a class="social share-item qrcode ui-interactive is-icon-only" onclick="util.toggle(&quot;share-qrcode&quot;)" aria-label="分享文章: QR Code" title="分享文章: QR Code"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" d="M10.553 13.447c-.424-.424-.95-.596-1.535-.675c-.553-.074-1.25-.074-2.086-.074H5.827c-.58 0-1.065 0-1.459.037c-.411.04-.795.124-1.146.34c-.345.21-.634.5-.845.844c-.216.352-.3.735-.34 1.147C2 15.459 2 15.944 2 16.525v.068c0 .884 0 1.597.055 2.17c.056.592.175 1.108.459 1.571c.288.47.682.864 1.152 1.152c.463.284.979.403 1.57.46C5.81 22 6.524 22 7.407 22h.07c.58 0 1.064 0 1.458-.037c.412-.04.795-.124 1.147-.34c.344-.21.633-.5.844-.844c.216-.352.3-.736.34-1.147c.037-.394.037-.879.037-1.46v-1.104c0-.836 0-1.533-.074-2.086c-.079-.584-.251-1.111-.675-1.535m-1.62-11.41c.412.04.795.124 1.147.34c.344.21.633.5.844.845c.216.351.3.735.34 1.146c.037.394.037.879.037 1.46v1.104c0 .836 0 1.533-.074 2.086c-.079.584-.251 1.111-.675 1.535s-.95.596-1.535.675c-.553.074-1.25.074-2.086.074H5.827c-.58 0-1.065 0-1.459-.037c-.411-.04-.795-.124-1.146-.34a2.56 2.56 0 0 1-.845-.844c-.216-.352-.3-.735-.34-1.147C2 8.54 2 8.056 2 7.475v-.068c0-.884 0-1.597.055-2.17c.056-.592.175-1.108.459-1.571c.288-.47.682-.864 1.152-1.152c.463-.284.979-.403 1.57-.46C5.81 2 6.524 2 7.407 2h.07c.58 0 1.064 0 1.458.037M16.593 2h-.068c-.58 0-1.065 0-1.46.037c-.41.04-.794.124-1.146.34c-.344.21-.633.5-.844.845c-.216.351-.3.735-.34 1.146c-.037.394-.037.879-.037 1.46v1.104c0 .836 0 1.533.074 2.086c.079.584.251 1.111.675 1.535s.95.596 1.535.675c.553.074 1.25.074 2.086.074h1.105c.58 0 1.065 0 1.459-.037c.411-.04.795-.124 1.146-.34c.345-.21.634-.5.845-.844c.216-.352.3-.735.34-1.147C22 8.54 22 8.056 22 7.475v-.068c0-.884 0-1.597-.055-2.17c-.056-.592-.175-1.108-.459-1.571a3.5 3.5 0 0 0-1.152-1.152c-.463-.284-.979-.403-1.57-.46C18.19 2 17.477 2 16.594 2" opacity=".5"></path><path fill="currentColor" d="M14.093 21.302a.698.698 0 1 1-1.396 0v-2.79h1.396z" opacity=".4"></path><path fill="currentColor" d="M21.302 12.698a.7.7 0 0 0-.697.697v3.256H22v-3.256a.7.7 0 0 0-.698-.697" opacity=".5"></path><path fill="currentColor" d="M16.076 16.617c-.076.184-.076.417-.076.883s0 .699.076.883a1 1 0 0 0 .541.54c.184.077.417.077.883.077s.699 0 .883-.076a1 1 0 0 0 .54-.541c.077-.184.077-.417.077-.883s0-.699-.076-.883a1 1 0 0 0-.541-.54C18.199 16 17.966 16 17.5 16s-.699 0-.883.076a1 1 0 0 0-.54.541"></path><path fill="currentColor" d="M22 18.535v-.023h-1.396c0 .443 0 .74-.016.97c-.015.224-.043.333-.073.405a1.16 1.16 0 0 1-.629.63c-.072.029-.18.056-.405.072c-.23.015-.527.016-.97.016h-1.86V22h1.883c.414 0 .759 0 1.042-.02a2.6 2.6 0 0 0 .844-.175a2.56 2.56 0 0 0 1.384-1.384c.112-.27.156-.549.176-.844c.02-.283.02-.628.02-1.042" opacity=".7"></path><path fill="currentColor" d="M12.697 16.616v.035h1.396c0-.668 0-1.116.035-1.458c.034-.33.093-.482.16-.583a1.2 1.2 0 0 1 .321-.32c.101-.068.254-.128.584-.161c.342-.035.79-.036 1.458-.036h1.86v-1.395h-1.896c-.623 0-1.142 0-1.563.043c-.44.044-.85.142-1.218.388c-.28.187-.519.426-.706.706c-.246.368-.343.777-.388 1.217c-.043.421-.043.94-.043 1.564" opacity=".6"></path><path fill="currentColor" d="M5.508 18.69c.219.155.528.155 1.146.155c.619 0 .928 0 1.146-.155a.8.8 0 0 0 .2-.199c.154-.218.154-.527.154-1.146s0-.927-.155-1.146A.8.8 0 0 0 7.8 16c-.218-.155-.527-.155-1.146-.155s-.927 0-1.146.155a.8.8 0 0 0-.199.2c-.155.218-.155.527-.155 1.145c0 .619 0 .928.155 1.146a.8.8 0 0 0 .2.2M6.654 8.155c-.618 0-.927 0-1.146-.155a.8.8 0 0 1-.199-.2c-.155-.217-.155-.527-.155-1.145c0-.619 0-.928.155-1.146a.8.8 0 0 1 .2-.2c.218-.154.527-.154 1.145-.154c.619 0 .928 0 1.146.155a.8.8 0 0 1 .2.199c.154.218.154.527.154 1.146s0 .928-.155 1.146A.8.8 0 0 1 7.8 8c-.218.155-.527.155-1.146.155M16.2 8c.218.155.527.155 1.146.155s.927 0 1.146-.155a.8.8 0 0 0 .199-.199c.155-.218.155-.528.155-1.146c0-.619 0-.928-.155-1.146a.8.8 0 0 0-.2-.2c-.218-.154-.527-.154-1.145-.154c-.619 0-.928 0-1.146.155a.8.8 0 0 0-.2.199c-.154.218-.154.527-.154 1.146s0 .928.155 1.146A.8.8 0 0 0 16.2 8"></path></svg></span></a><a class="social share-item weibo ui-interactive is-icon-only" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fabbyz.js.org%2Fvoip%2F01-%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E5%259F%25B9%25E8%25AE%25AD%25E7%25AC%25AC%25E4%25B8%2580%25E8%25AF%25BE-SIP%25E6%25A0%25B8%25E5%25BF%2583%25E6%25A6%2582%25E5%25BF%25B5%25E4%25B8%258E%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E6%259E%25B6%25E6%259E%2584%2F&amp;title=%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E7%AC%AC%E4%B8%80%E8%AF%BE%EF%BC%9ASIP%20%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84%20-%20%E5%B0%8F%E7%86%8A%F0%9F%90%BB&amp;summary=%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E8%AF%BE%E7%A8%8B%EF%BC%88%E7%AC%AC%E4%B8%80%E8%AF%BE%EF%BC%89%EF%BC%9ASIP%20%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84%20%E8%AF%BE%E7%A8%8B%E5%AE%9A%E4%BD%8D%EF%BC%9A%E8%BD%AF%E4%BA%A4%E6%8D%A2%E4%BD%93%E7%B3%BB%E5%9F%B9%E8%AE%AD%E7%AC%AC%201%20%E8%AF%BE%EF%BC%88%E7%B3%BB%E5%88%97%E7%AC%94%E8%AE%B0%EF%BC%89%20%E8%A6%86%E7%9B%96%E4%B8%BB%E9%A2%98%EF%BC%9ASIP%20%E5%8D%8F%E8%AE%AE%E5%9F%BA%E7%A1%80%E3%80%81%E8%BD%AF%E4%BA%A4%E6%8D%A2%E4%B8%89%E5%B1%82%E6%9E%B6%E6%9E%84%E3%80%81%E6%A0%B8%E5%BF%83%E7%BB%84%E4%BB%B6%E4%B8%8E%E5%AE%B9%E5%99%A8%E9%83%A8%E7%BD%B2%E3%80%81CTI%20%E5%AE%8C%E6%95%B4%E9%93%BE%E8%B7%AF%E4%B8%8E%E5%85%B8%E5%9E%8B%E5%91%BC%E5%8F%AB%E6%A8%A1%E5%9E%8B%20%E2%80%A6" target="_blank" rel="external nofollow noopener noreferrer" aria-label="分享文章: Weibo" title="分享文章: Weibo"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Simple Icons - https://creativecommons.org/publicdomain/zero/1.0/ --><path fill="currentColor" d="M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.737 5.439l-.002.004zM9.05 17.219c-.384.616-1.208.884-1.829.602-.612-.279-.793-.991-.406-1.593.379-.595 1.176-.861 1.793-.601.622.263.82.972.442 1.592zm1.27-1.627c-.141.237-.449.353-.689.253-.236-.09-.313-.361-.177-.586.138-.227.436-.346.672-.24.239.09.315.36.18.601l.014-.028zm.176-2.719c-1.893-.493-4.033.45-4.857 2.118-.836 1.704-.026 3.591 1.886 4.21 1.983.64 4.318-.341 5.132-2.179.8-1.793-.201-3.642-2.161-4.149zm7.563-1.224c-.346-.105-.57-.18-.405-.615.375-.977.42-1.804 0-2.404-.781-1.112-2.915-1.053-5.364-.03 0 0-.766.331-.571-.271.376-1.217.315-2.224-.27-2.809-1.338-1.337-4.869.045-7.888 3.08C1.309 10.87 0 13.273 0 15.348c0 3.981 5.099 6.395 10.086 6.395 6.536 0 10.888-3.801 10.888-6.82 0-1.822-1.547-2.854-2.915-3.284v.01zm1.908-5.092c-.766-.856-1.908-1.187-2.96-.962-.436.09-.706.511-.616.932.09.42.511.691.932.602.511-.105 1.067.044 1.442.465.376.421.466.977.316 1.473-.136.406.089.856.51.992.405.119.857-.105.992-.512.33-1.021.12-2.178-.646-3.035l.03.045zm2.418-2.195c-1.576-1.757-3.905-2.419-6.054-1.968-.496.104-.812.587-.706 1.081.104.496.586.813 1.082.707 1.532-.331 3.185.15 4.296 1.383 1.112 1.246 1.429 2.943.947 4.416-.165.48.106 1.007.586 1.157.479.165.991-.104 1.157-.586.675-2.088.241-4.478-1.338-6.235l.03.045z"></path></svg></span></a><a class="social share-item x ui-interactive is-icon-only" href="https://x.com/intent/tweet?text=%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E7%AC%AC%E4%B8%80%E8%AF%BE%EF%BC%9ASIP%20%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84%20-%20%E5%B0%8F%E7%86%8A%F0%9F%90%BB&amp;url=https%3A%2F%2Fabbyz.js.org%2Fvoip%2F01-%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E5%259F%25B9%25E8%25AE%25AD%25E7%25AC%25AC%25E4%25B8%2580%25E8%25AF%25BE-SIP%25E6%25A0%25B8%25E5%25BF%2583%25E6%25A6%2582%25E5%25BF%25B5%25E4%25B8%258E%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E6%259E%25B6%25E6%259E%2584%2F" target="_blank" rel="external nofollow noopener noreferrer" aria-label="分享文章: X" title="分享文章: X"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Simple Icons - https://creativecommons.org/publicdomain/zero/1.0/ --><path fill="currentColor" d="M14.234 10.162L22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299l-.929-1.329L3.076 1.56h3.182l5.965 8.532l.929 1.329l7.754 11.09h-3.182z"></path></svg></span></a><a class="social share-item telegram ui-interactive is-icon-only" href="https://t.me/share/url?url=https%3A%2F%2Fabbyz.js.org%2Fvoip%2F01-%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E5%259F%25B9%25E8%25AE%25AD%25E7%25AC%25AC%25E4%25B8%2580%25E8%25AF%25BE-SIP%25E6%25A0%25B8%25E5%25BF%2583%25E6%25A6%2582%25E5%25BF%25B5%25E4%25B8%258E%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E6%259E%25B6%25E6%259E%2584%2F&amp;text=%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E7%AC%AC%E4%B8%80%E8%AF%BE%EF%BC%9ASIP%20%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84%20-%20%E5%B0%8F%E7%86%8A%F0%9F%90%BB" target="_blank" rel="external nofollow noopener noreferrer" aria-label="分享文章: Telegram" title="分享文章: Telegram"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Simple Icons - https://creativecommons.org/publicdomain/zero/1.0/ --><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12a12 12 0 0 0 12-12A12 12 0 0 0 12 0zm4.962 7.224c.1-.002.321.023.465.14a.5.5 0 0 1 .171.325c.016.093.036.306.02.472c-.18 1.898-.962 6.502-1.36 8.627c-.168.9-.499 1.201-.82 1.23c-.696.065-1.225-.46-1.9-.902c-1.056-.693-1.653-1.124-2.678-1.8c-1.185-.78-.417-1.21.258-1.91c.177-.184 3.247-2.977 3.307-3.23c.007-.032.014-.15-.056-.212s-.174-.041-.249-.024q-.159.037-5.061 3.345q-.72.495-1.302.48c-.428-.008-1.252-.241-1.865-.44c-.752-.245-1.349-.374-1.297-.789q.04-.324.893-.663q5.247-2.286 6.998-3.014c3.332-1.386 4.025-1.627 4.476-1.635"></path></svg></span></a><a class="social share-item whatsapp ui-interactive is-icon-only" href="https://wa.me/?text=%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E7%AC%AC%E4%B8%80%E8%AF%BE%EF%BC%9ASIP%20%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84%20-%20%E5%B0%8F%E7%86%8A%F0%9F%90%BB%0Ahttps%3A%2F%2Fabbyz.js.org%2Fvoip%2F01-%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E5%259F%25B9%25E8%25AE%25AD%25E7%25AC%25AC%25E4%25B8%2580%25E8%25AF%25BE-SIP%25E6%25A0%25B8%25E5%25BF%2583%25E6%25A6%2582%25E5%25BF%25B5%25E4%25B8%258E%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E6%259E%25B6%25E6%259E%2584%2F" target="_blank" rel="external nofollow noopener noreferrer" aria-label="分享文章: WhatsApp" title="分享文章: WhatsApp"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Simple Icons - https://creativecommons.org/publicdomain/zero/1.0/ --><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967c-.273-.099-.471-.148-.67.15c-.197.297-.767.966-.94 1.164c-.173.199-.347.223-.644.075c-.297-.15-1.255-.463-2.39-1.475c-.883-.788-1.48-1.761-1.653-2.059c-.173-.297-.018-.458.13-.606c.134-.133.298-.347.446-.52s.198-.298.298-.497c.099-.198.05-.371-.025-.52s-.669-1.612-.916-2.207c-.242-.579-.487-.5-.669-.51a13 13 0 0 0-.57-.01c-.198 0-.52.074-.792.372c-.272.297-1.04 1.016-1.04 2.479c0 1.462 1.065 2.875 1.213 3.074s2.096 3.2 5.077 4.487c.709.306 1.262.489 1.694.625c.712.227 1.36.195 1.871.118c.571-.085 1.758-.719 2.006-1.413s.248-1.289.173-1.413c-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214l-3.741.982l.998-3.648l-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884c2.64 0 5.122 1.03 6.988 2.898a9.82 9.82 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.9 11.9 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 0 0-3.48-8.413"></path></svg></span></a><a class="social share-item email ui-interactive is-icon-only" href="mailto:?subject=%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E7%AC%AC%E4%B8%80%E8%AF%BE%EF%BC%9ASIP%20%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84%20-%20%E5%B0%8F%E7%86%8A%F0%9F%90%BB&amp;body=https%3A%2F%2Fabbyz.js.org%2Fvoip%2F01-%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E5%259F%25B9%25E8%25AE%25AD%25E7%25AC%25AC%25E4%25B8%2580%25E8%25AF%25BE-SIP%25E6%25A0%25B8%25E5%25BF%2583%25E6%25A6%2582%25E5%25BF%25B5%25E4%25B8%258E%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E6%259E%25B6%25E6%259E%2584%2F" aria-label="分享文章: Email" title="分享文章: Email"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" fill-rule="evenodd" d="M3.172 5.172C2 6.343 2 8.229 2 12s0 5.657 1.172 6.828C4.343 20 6.229 20 10 20h4c3.771 0 5.657 0 6.828-1.172C22 17.657 22 15.771 22 12s0-5.657-1.172-6.828C19.657 4 17.771 4 14 4h-4C6.229 4 4.343 4 3.172 5.172m15.404 2.348a.75.75 0 0 1-.096 1.056l-2.196 1.83c-.887.739-1.605 1.338-2.24 1.746-.66.424-1.303.693-2.044.693s-1.384-.269-2.045-.693c-.634-.408-1.352-1.007-2.239-1.745L5.52 8.576a.75.75 0 1 1 .96-1.152l2.159 1.799c.933.777 1.58 1.315 2.128 1.667.529.34.888.455 1.233.455s.704-.115 1.233-.455c.547-.352 1.195-.89 2.128-1.667l2.159-1.8a.75.75 0 0 1 1.056.097" clip-rule="evenodd"></path></svg></span></a></div>
+      <div class="share-qrcode" id="share-qrcode" style="opacity:0;height:0"><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="https://api.qrserver.com/v1/create-qr-code/?size=256x256&amp;data=https%3A%2F%2Fabbyz.js.org%2Fvoip%2F01-%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E5%259F%25B9%25E8%25AE%25AD%25E7%25AC%25AC%25E4%25B8%2580%25E8%25AF%25BE-SIP%25E6%25A0%25B8%25E5%25BF%2583%25E6%25A6%2582%25E5%25BF%25B5%25E4%25B8%258E%25E8%25BD%25AF%25E4%25BA%25A4%25E6%258D%25A2%25E6%259E%25B6%25E6%259E%2584%2F" onerror="this.onerror=null;this.src=&quot;/images/stellar-error.491ee870f4940739.svg&quot;"></div>
+    </div>
+  </div>
+
+<div class="article-footer slide-up">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section></div>
+
+<div class="related-wrap slide-up" id="read-next"><section class="body"><div class="item" id="prev"><div class="note"><svg class="icon" viewBox="0 0 1 1" data-icon="default:arrow-left" aria-hidden="true"></svg> 较新文章</div><a href="/voip/002-%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84%E4%B8%8ESIP%E4%BF%A1%E4%BB%A4%E5%8F%8ASDP%E5%AA%92%E4%BD%93%E6%B5%81%E6%8E%92%E6%9F%A5%E5%AE%9E%E6%88%98/">软交换架构与SIP信令及SDP媒体流排查实战（002）</a></div><div class="item" id="next"><div class="note">较早文章 <svg class="icon" viewBox="0 0 1 1" data-icon="default:arrow-right" aria-hidden="true"></svg></div><a href="/voip/%E9%98%B2%E7%81%AB%E5%A2%99%E6%8B%A6%E6%88%AA%E6%A1%88%E4%BE%8B%E5%88%86%E6%9E%90/">防火墙拦截案例分析：扩容 RTPEngine 导致单通排查实战</a></div></section></div>
+
+
+
+
+
+
+<footer class="page-footer slide-up footnote"><hr><div class="text"><p>© 2018–2026 小周周 · 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar">Stellar</a> 构建</p>
+</div></footer>
+</main>
+<aside data-stellar-runtime-region="" id="rightbar-region" class="site-region site-region--rightbar" data-region="rightbar" aria-label="Rightbar"><div class="site-region__surface ui-drawer-surface"><div class="site-region__viewport"><div class="widgets widget-stack widget-stack--rightbar widget-stack--rightbar"><div class="widget-instance widget-instance--toc" data-widget-id="rightbar:0:toc" data-presentation="rightbar">
+
+
+<widget class="widget-wrapper slide-up toc" id="data-toc" collapse="false">
+  
+    <div class="widget-header dis-select">
+      <span class="name">本文目录</span>
+      <button type="button" class="cap-action ui-interactive card-hover card-hover--spotlight" data-shell-action="toggle-toc" aria-label="Toggle table of contents" aria-pressed="false"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg></span></button>
+    </div>
+  
+  <div class="widget-body"><ol class="toc ui-collection-adapter"><li class="toc-item toc-level-1"><a class="toc-link ui-interactive" href="#%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E8%AF%BE%E7%A8%8B%EF%BC%88%E7%AC%AC%E4%B8%80%E8%AF%BE%EF%BC%89%EF%BC%9ASIP-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84"><span class="toc-text">软交换培训课程（第一课）：SIP 核心概念与软交换架构</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E6%A0%B8%E5%BF%83%E7%9F%A5%E8%AF%86%E7%82%B9%E9%80%9F%E8%A7%88"><span class="toc-text">核心知识点速览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%B8%80%E3%80%81%E8%AF%BE%E7%A8%8B%E7%9B%AE%E6%A0%87%E4%B8%8E%E8%83%BD%E5%8A%9B%E8%A6%81%E6%B1%82"><span class="toc-text">一、课程目标与能力要求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%BA%8C%E3%80%81SIP-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="toc-text">二、SIP 核心概念</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-1-SIP-%E5%8D%8F%E8%AE%AE%E7%89%B9%E7%82%B9%E4%B8%8E%E5%9F%BA%E6%9C%AC%E5%91%BC%E5%8F%AB%E6%B5%81%E7%A8%8B"><span class="toc-text">2.1 SIP 协议特点与基本呼叫流程</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-2-SIP-%E6%B6%88%E6%81%AF%E7%BB%84%E6%88%90%E9%83%A8%E5%88%86%E4%B8%8E%E6%A0%B8%E5%BF%83%E5%A4%B4%E5%9F%9F"><span class="toc-text">2.2 SIP 消息组成部分与核心头域</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#SIP-%E8%AF%B7%E6%B1%82%E5%BF%85%E5%A1%AB%E7%9A%84-6-%E4%B8%AA%E5%AD%97%E6%AE%B5%E4%B8%8E%E6%8E%92%E6%9F%A5%E5%AE%9E%E6%88%98%E7%94%A8%E6%B3%95"><span class="toc-text">SIP 请求必填的 6 个字段与排查实战用法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E6%8A%93%E5%8C%85%E6%8A%A5%E6%96%87%E5%AF%B9%E7%85%A7%E7%A4%BA%E4%BE%8B"><span class="toc-text">抓包报文对照示例</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-3-SIP-%E6%B6%88%E6%81%AF%E7%B1%BB%E5%9E%8B%EF%BC%88%E8%AF%B7%E6%B1%82%E6%96%B9%E6%B3%95%EF%BC%89%E4%B8%8E%E5%93%8D%E5%BA%94%E7%B1%BB%E5%9E%8B"><span class="toc-text">2.3 SIP 消息类型（请求方法）与响应类型</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E5%B8%B8%E8%A7%81%E8%AF%B7%E6%B1%82%E6%96%B9%E6%B3%95%EF%BC%88%E5%8A%A0%E7%B2%97%E4%B8%BA%E6%97%A5%E5%B8%B8%E9%AB%98%E9%A2%91%E9%87%8D%E7%82%B9%EF%BC%89"><span class="toc-text">常见请求方法（加粗为日常高频重点）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E5%93%8D%E5%BA%94%E7%A0%81%E5%88%86%E7%B1%BB"><span class="toc-text">响应码分类</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-4-%E4%BA%8B%E5%8A%A1%EF%BC%88Transaction%EF%BC%89%E4%B8%8E%E5%AF%B9%E8%AF%9D%EF%BC%88Dialog%EF%BC%89"><span class="toc-text">2.4 事务（Transaction）与对话（Dialog）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E4%BA%8B%E5%8A%A1%EF%BC%88Transaction%EF%BC%89%E6%A0%B8%E5%BF%83%E8%A7%84%E5%88%99"><span class="toc-text">事务（Transaction）核心规则</span></a></li><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E5%AE%9E%E6%88%98%E6%8A%80%E5%B7%A7%EF%BC%9A%E5%A6%82%E4%BD%95%E5%9C%A8%E5%A4%8D%E6%9D%82-sngrep-%E4%BF%A1%E4%BB%A4%E5%9B%BE%E4%B8%AD%E5%8C%BA%E5%88%86%E4%BA%8B%E5%8A%A1%EF%BC%9F"><span class="toc-text">实战技巧：如何在复杂 sngrep 信令图中区分事务？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E5%AF%B9%E8%AF%9D%EF%BC%88Dialog%EF%BC%89%E5%AE%9A%E4%B9%89"><span class="toc-text">对话（Dialog）定义</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-5-%E5%9B%9B%E5%A4%A7-SIP-%E7%BD%91%E7%BB%9C%E5%AE%9E%E4%BD%93%E8%A7%92%E8%89%B2%E4%B8%8E-call-leg"><span class="toc-text">2.5 四大 SIP 网络实体角色与 call-leg</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#call-leg%EF%BC%88LegA-%E4%B8%8E-LegB%EF%BC%89%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%8E%92%E6%9F%A5%E6%B3%95"><span class="toc-text">call-leg（LegA 与 LegB）概念与排查法</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%B8%89%E3%80%81%E8%BD%AF%E4%BA%A4%E6%8D%A2%E4%B8%89%E5%B1%82%E6%9E%B6%E6%9E%84%E4%B8%8E%E7%9B%B8%E5%85%B3%E7%BB%84%E4%BB%B6"><span class="toc-text">三、软交换三层架构与相关组件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#3-1-%E8%BD%AF%E4%BA%A4%E6%8D%A2%E4%B8%89%E5%B1%82%E6%9E%B6%E6%9E%84"><span class="toc-text">3.1 软交换三层架构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#3-2-%E5%AE%B9%E5%99%A8%EF%BC%88Pod%EF%BC%89%E9%83%A8%E7%BD%B2%E5%BD%A2%E6%80%81%E4%B8%8E%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1%E6%9C%BA%E5%88%B6"><span class="toc-text">3.2 容器（Pod）部署形态与负载均衡机制</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#Kubernetes-Pod-%E9%83%A8%E7%BD%B2%E7%BB%93%E6%9E%84"><span class="toc-text">Kubernetes Pod 部署结构</span></a></li><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#%E9%9B%86%E7%BE%A4%E8%B0%83%E5%BA%A6%E4%B8%8E%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1%E6%9C%BA%E5%88%B6"><span class="toc-text">集群调度与负载均衡机制</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#3-3-%E5%AE%8C%E6%95%B4%E4%B8%9A%E5%8A%A1%E6%9E%B6%E6%9E%84%EF%BC%88CTI-%E5%B1%82-%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%B1%82%EF%BC%89"><span class="toc-text">3.3 完整业务架构（CTI 层 + 软交换层）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E5%9B%9B%E3%80%81%E5%91%BC%E5%8F%AB%E6%A8%A1%E5%9E%8B%E4%B8%8E%E6%8E%92%E9%9A%9C%E5%AE%9E%E6%88%98"><span class="toc-text">四、呼叫模型与排障实战</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BE%88%E9%9A%BE%E5%8F%AA%E9%9D%A0%E4%B8%80%E4%B8%AA%E6%8A%93%E5%8C%85%E5%88%A4%E6%96%AD%E6%8C%82%E6%96%AD%E5%8E%9F%E5%9B%A0%EF%BC%9F"><span class="toc-text">4.1 为什么很难只靠一个抓包判断挂断原因？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-2-%E4%BA%94%E7%A7%8D%E5%91%BC%E5%8F%AB%E7%B1%BB%E5%9E%8B%E7%9A%84%E4%BF%A1%E4%BB%A4%E6%B5%81%E4%B8%8E%E8%AF%AD%E9%9F%B3%E6%B5%81"><span class="toc-text">4.2 五种呼叫类型的信令流与语音流</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-3-%E5%9B%9B%E5%A4%A7%E7%BB%8F%E5%85%B8%E5%91%BC%E5%8F%AB%E6%A8%A1%E5%9E%8B%E6%97%B6%E5%BA%8F%E5%9B%BE"><span class="toc-text">4.3 四大经典呼叫模型时序图</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#Inbound%EF%BC%88%E5%91%BC%E5%85%A5%EF%BC%89%E6%A0%B8%E5%BF%83%E6%97%B6%E5%BA%8F%EF%BC%88%E5%90%AB-CTI-%E6%8E%92%E9%98%9F%E6%A1%A5%E6%8E%A5%EF%BC%89"><span class="toc-text">Inbound（呼入）核心时序（含 CTI 排队桥接）</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%BA%94%E3%80%81%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98-Q-A"><span class="toc-text">五、常见问题 Q&amp;A</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#Q1%EF%BC%9A%E6%89%8B%E5%B7%A5%E5%A4%96%E5%91%BC%EF%BC%88%E7%B1%BB%E5%9E%8B-1%EF%BC%89%E5%92%8C%E8%AF%9D%E6%9C%BA-%E8%BD%AF%E7%94%B5%E8%AF%9D%E7%9B%B4%E6%8E%A5%E6%8B%A8%E6%89%93%EF%BC%88%E7%B1%BB%E5%9E%8B-5%EF%BC%89%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="toc-text">Q1：手工外呼（类型 1）和话机/软电话直接拨打（类型 5）有什么区别？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#Q2%EF%BC%9A%E5%9C%A8%E5%9D%90%E5%B8%AD%E8%BE%85%E5%8A%A9%E7%AD%89%E6%97%81%E8%B7%AF%E6%8A%93%E5%8C%85%E5%9C%BA%E6%99%AF%E4%B8%AD%EF%BC%8C%E4%BB%85%E7%9C%8B-SIP-%E5%8C%85%E8%83%BD%E5%90%A6%E5%8C%BA%E5%88%86%E5%91%BC%E5%85%A5%EF%BC%88Inbound%EF%BC%89%E8%BF%98%E6%98%AF%E5%91%BC%E5%87%BA%EF%BC%88Outbound%EF%BC%89%EF%BC%9F"><span class="toc-text">Q2：在坐席辅助等旁路抓包场景中，仅看 SIP 包能否区分呼入（Inbound）还是呼出（Outbound）？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E5%85%AD%E3%80%81%E6%8E%A8%E8%8D%90%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99"><span class="toc-text">六、推荐学习资料</span></a></li></ol></li></ol></div>
+  <div class="widget-footer"><a class="top ui-interactive" onclick="util.scrollTop()"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" d="M20.536 3.464C22 4.93 22 7.286 22 12s0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12s0-7.071 1.464-8.536C4.93 2 7.286 2 12 2s7.071 0 8.535 1.464" opacity=".5"></path><path fill="currentColor" d="M9.53 12.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 9.56z"></path><path fill="currentColor" d="M9.53 16.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 13.56z"></path></svg></span><span>回到顶部</span></a></div>
+</widget>
+
+
+</div></div></div></div></aside>
+</div><button type="button" class="site-scrim" data-shell-action="dismiss-drawer" aria-label="Close navigation" tabindex="-1"></button><div data-stellar-runtime-region="" class="site-dock" role="group" aria-label="Layout panels">
+  <button type="button" class="site-dock__button site-dock__button--rightbar ui-interactive" aria-label="Open rightbar" aria-controls="rightbar-region" aria-expanded="false" data-shell-action="toggle-rightbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
+  </button>
+  <button type="button" class="site-dock__button site-dock__button--leftbar ui-interactive" aria-label="Open leftbar" aria-controls="leftbar-region" aria-expanded="false" data-shell-action="toggle-leftbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"></path><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"></path></g></svg>
+  </button>
+</div>
+
+<dialog data-stellar-runtime-region="" class="search-dialog" id="site-search-dialog" aria-labelledby="site-search-title">
+  <div class="search-dialog__panel search-wrapper" id="site-search-wrapper" searching="false">
+    <div class="search-dialog__header">
+      <div class="search-form" role="search">
+        <span class="search-button" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"></path><circle cx="14" cy="11" r="4"></circle></g></svg></span>
+        <input type="search" class="search-input" id="site-search-input" aria-labelledby="site-search-title" placeholder="搜索">
+      </div>
+      <button type="button" class="search-dialog__close" data-shell-action="close-search" aria-label="关闭搜索">×</button>
+    </div>
+    
+      <div class="search-dialog__scope" role="radiogroup" aria-labelledby="site-search-title" hidden="">
+        <label class="search-dialog__scope-option" data-search-scope-option="all">
+          <input class="ui-radio" type="radio" name="site-search-scope" value="all">
+          <span>全站</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="blog" hidden="">
+          <input class="ui-radio" type="radio" name="site-search-scope" value="blog">
+          <span>博客</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="current" hidden="">
+          <input class="ui-radio" type="radio" name="site-search-scope" value="current">
+          <span data-search-scope-current-label=""></span>
+        </label>
+      </div>
+    
+    <h2 class="search-dialog__title" id="site-search-title">站内搜索</h2>
+    <div class="search-result" id="site-search-result"></div>
+    <div class="search-no-result">没有找到内容！</div>
+  </div>
+</dialog>
+</div><div class="site-scripts">
+<script data-stellar-script="core" src="/js/stellar-icons.js?v=39c6ac17e854ffe2"></script>
+
+<script data-stellar-script="defines">
+  window.canonical = window.stellarClientData.canonical;
+  const ctx = window.stellarClientData.ctx;
+  window.canonical.param = {permalink: "https://abbyz.js.org/voip/01-%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E7%AC%AC%E4%B8%80%E8%AF%BE-SIP%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84/", checklink: ctx.services.video.js};
+  ctx.date_suffix = {"just":"刚刚","min":"分钟前","hour":"小时前","day":"天前"};
+  if (ctx.search) Object.assign(ctx.search, {"more":"更多","no_more":"没有更多了"});
+  const def = window.stellarClientData.def;
+  window.ctx = ctx;
+  window.def = def;
+</script>
+
+
+<!-- core: 迁移期 DOM/资源兼容工具；Extension 注册与生命周期由 ESM runtime 所有 -->
+<script data-stellar-script="core" src="/js/utils.js?v=2.0.0"></script>
+<script data-stellar-script="core" src="/js/main.js?v=2.0.0" defer=""></script>
+<script data-stellar-script="core" defer="" src="/js/profile.js?v=2.0.0"></script>
+
+
+
+
+
+<script data-stellar-script="core" type="application/json" id="stellar-runtime-config">{"version":1,"root":"/","policy":{"cache":{"enabled":true,"defaultTtl":3600,"ttl":{"giscus":600,"waline":600,"artalk":600,"memos":600,"memos-user":86400,"sites":86400,"friends":86400,"friends_and_posts":86400,"siteinfo":86400},"maxEntries":200},"request":{"retries":2,"timeoutMs":5000,"idleTimeoutMs":3000,"maxCacheEntryBytes":204800},"features":{"codeCopyToastMs":2500},"providers":{"linkPrefetch":"flying_pages","lightbox":"fancybox","diagrams":"mermaid"}},"extensions":[{"id":"pin-slider","module":"/js/runtime/extensions/pin-slider.js","scope":"region","when":{"selector":".pin-slider"},"config":{}},{"id":"page-controls","module":"/js/runtime/extensions/page-controls.js","scope":"region","when":{"always":true},"config":{"highlight":"/js/search/highlight.js","tagtree":"/js/tagtree.js"}},{"id":"partial-navigation","module":"/js/runtime/extensions/partial-navigation.js","scope":"document","when":{"always":true},"config":{}},{"id":"search","module":"/js/runtime/extensions/search.js","scope":"document","when":{"selector":".search-input"},"config":{"provider":"local","options":{"scope":"all","includeContent":true,"cacheTtlSeconds":86400},"assets":{"client":null,"provider":"/js/search/local-search.js","shortcut":"/js/search/shortcut.js"}}},{"id":"hero-parallax","module":"/js/runtime/extensions/hero-parallax.js","scope":"region","when":{"selector":".wiki-hero"},"config":{}},{"id":"hero-effect","module":"/js/runtime/extensions/hero-effect.js","scope":"region","when":{"selector":"canvas[data-hero-effect]"},"config":{}},{"id":"lazy-loading","module":"/js/runtime/extensions/lazy-loading.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"}},{"id":"deferred-icons","module":"/js/runtime/extensions/deferred-icons.js","scope":"region","when":{"selector":"svg.icon[data-icon]"},"config":{}},{"id":"dropdown","module":"/js/runtime/extensions/dropdown.js","scope":"region","when":{"selector":"details.dropdown"},"config":{}},{"id":"services","module":"/js/runtime/extensions/services.js","scope":"region","when":{"selector":"#artalk_container, #twikoo_container, #waline_container, .data-service, [class*='ds-'], a[cardlink], a[data-md-link][data-siteinfo-api], .site-card [data-siteinfo-api], .voice\u003eaudio, .video\u003evideo, .chat-file"},"config":{"marked":"https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js"}},{"id":"settings","module":"/js/runtime/extensions/settings.js","scope":"region","when":{"selector":".settings-page"},"config":{}},{"id":"link-prefetch","module":"/js/runtime/extensions/link-prefetch.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"}},{"id":"lightbox","module":"/js/runtime/extensions/lightbox.js","scope":"region","when":{"selector":"[data-fancybox]:not(.error), .with-fancybox, .ds-memos, .timenode p\u003eimg"},"config":{"enabled":true,"selector":".timenode p\u003eimg","assets":{"localCss":"/css/plugins/fancybox.css","js":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js","css":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"}}},{"id":"reveal","module":"/js/runtime/extensions/reveal.js","scope":"region","when":{"selector":".slide-up"},"config":{"enabled":true,"duration":800,"interval":200,"distance":8,"blur":4}},{"id":"code-copy","module":"/js/runtime/extensions/code-copy.js","scope":"region","when":{"selector":".code"},"config":{"assets":{"js":"/js/plugins/copycode.js"},"messages":{"label":"复制","copied":"复制成功","denied":"未获得剪贴板权限","unsupported":"当前浏览器不支持剪贴板或页面不是 HTTPS"}}},{"id":"adaptive-text","module":"/js/runtime/extensions/adaptive-text.js","scope":"region","when":{"selector":"[data-text-adaptive]"},"config":{"assets":{"colorJs":"/js/color.js","js":"/js/plugins/adaptive-text.js"}}},{"id":"swiper","module":"/js/runtime/extensions/swiper.js","scope":"region","when":{"selector":"#swiper-api"},"config":{"assets":{"localCss":"/css/plugins/swiper.css","js":"https://unpkg.com/swiper@10.3/swiper-bundle.min.js","css":"https://unpkg.com/swiper@10.3/swiper-bundle.min.css"}}}]}</script>
+<script data-stellar-script="core" type="module" src="/js/runtime/index.js?v=2.0.0&amp;runtime=1"></script>
+
+
+<!-- inject -->
+<script src="/js/list-full-title.js" defer=""></script>
+
+<script data-stellar-script="core" defer="" src="/js/navigation-init.js?v=2.0.0"></script>
+</div>
+
+</body></html>

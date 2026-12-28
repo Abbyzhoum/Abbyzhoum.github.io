@@ -90,6 +90,17 @@ permalink: voip/
 
 - [edge侧无上行RTP流-MEDIA_TIMEOUT604挂断](/voip/rtpengine/故障排查/edge侧无上行RTP流-MEDIA-TIMEOUT604挂断/)
 - [subscribe-answer空指针崩溃-进程重启指令超时](/voip/rtpengine/故障排查/subscribe-answer空指针崩溃-进程重启指令超时/)
+- [WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查](/voip/rtpengine/故障排查/WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查/)
+- [RTPengine端口耗尽Ran-out-of-ports-OpenSIPS超时漏删与端口冲突排查](/voip/rtpengine/故障排查/RTPengine端口耗尽Ran-out-of-ports-OpenSIPS超时漏删与端口冲突排查/)
+
+<!-- cell -->
+**软交换培训与实战**
+
+软交换三层架构、SIP/SDP 抓包与防火墙单通案例实战。
+
+- [软交换培训第一课：SIP 核心概念与软交换架构](/voip/01-软交换培训第一课-SIP核心概念与软交换架构/)
+- [软交换架构与SIP信令及SDP媒体流排查实战（002）](/voip/002-软交换架构与SIP信令及SDP媒体流排查实战/)
+- [防火墙拦截案例分析：扩容 RTPEngine 导致单通排查实战](/voip/防火墙拦截案例分析/)
 
 <!-- cell -->
 **JSBC 项目**

@@ -1,0 +1,843 @@
+
+
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta name="color-scheme" content="dark">
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/2.0.0" theme-name="Stellar" theme-version="2.0.0">
+  
+  
+  <meta name="generator" content="Hexo 8.1.2">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title data-stellar-page-meta>WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查 - 小熊🐻</title>
+  <script data-stellar-script="core">
+    (function () {
+      var key = 'stellar:v2:leftbar-state';
+      var fallback = "expanded";
+      try {
+        var value = localStorage.getItem(key);
+        document.documentElement.dataset.leftbarState = value === 'collapsed' || value === 'expanded' ? value : fallback;
+      } catch (error) {
+        document.documentElement.dataset.leftbarState = fallback;
+      }
+    })();
+  </script>
+
+  <meta name="description" content="WebRTC 通话 15 分钟后单通 — RTPEngine 转码触发 SRTP 序列号回绕 ROC 异常排查 排查方向：edge-trunk1 日志/抓包排除中继侧问题与 15 分钟 UPDATE …" data-stellar-page-meta="">
+<meta property="og:type" content="article" data-stellar-page-meta="">
+<meta property="og:title" content="WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查" data-stellar-page-meta="">
+<meta property="og:url" content="https://abbyz.js.org/voip/rtpengine/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/WebRTC%E9%80%9A%E8%AF%9D15%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-RTPEngine%E8%BD%AC%E7%A0%81SRTP%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95ROC%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5/" data-stellar-page-meta="">
+<meta property="og:site_name" content="小熊🐻" data-stellar-page-meta="">
+<meta property="og:description" content="WebRTC 通话 15 分钟后单通 — RTPEngine 转码触发 SRTP 序列号回绕 ROC 异常排查 排查方向：edge-trunk1 日志/抓包排除中继侧问题与 15 分钟 UPDATE …" data-stellar-page-meta="">
+<meta property="og:locale" content="zh_CN" data-stellar-page-meta="">
+<meta property="article:author" content="小周周" data-stellar-page-meta="">
+<meta property="article:published_time" content="2026-12-15T08:11:00.000Z" data-stellar-page-meta="">
+<meta property="article:modified_time" content="2026-12-15T08:11:00.000Z" data-stellar-page-meta="">
+<meta property="article:tag" content="RTPEngine" data-stellar-page-meta="">
+<meta property="article:tag" content="SRTP" data-stellar-page-meta="">
+<meta property="article:tag" content="WebRTC" data-stellar-page-meta="">
+<meta property="article:tag" content="故障排查" data-stellar-page-meta="">
+<meta name="twitter:card" content="summary" data-stellar-page-meta=""><meta name="twitter:title" content="WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查" data-stellar-page-meta="">
+  
+  
+  <meta name="keywords" content="RTPEngine,WebRTC,SRTP,故障排查" data-stellar-page-meta="">
+
+  <!-- feed -->
+  
+
+  <link rel="preload" href="/css/main.css?v=2.0.0" as="style">
+  <link rel="stylesheet" href="/css/main.css?v=2.0.0">
+  <style>:root{--text-loading:"正在加载";--text-loading-error:"加载失败，请稍后重试。"}</style>
+
+
+  
+
+  
+
+  <script type="application/ld+json" data-stellar-page-meta="">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"小周周","sameAs":[]},"dateCreated":"2026-12-15T16:11:00+08:00","dateModified":"2026-12-15T16:11:00+08:00","datePublished":"2026-12-15T16:11:00+08:00","description":"WebRTC 通话 15 分钟后单通 — RTPEngine 转码触发 SRTP 序列号回绕 ROC 异常排查 排查方向：edge-trunk1 日志/抓包排除中继侧问题与 15 分钟 UPDATE …","headline":"WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查","mainEntityOfPage":{"@type":"WebPage","@id":"https://abbyz.js.org/voip/rtpengine/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/WebRTC%E9%80%9A%E8%AF%9D15%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-RTPEngine%E8%BD%AC%E7%A0%81SRTP%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95ROC%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5/"},"publisher":{"@type":"Organization","name":"小周周","sameAs":[]},"url":"https://abbyz.js.org/voip/rtpengine/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/WebRTC%E9%80%9A%E8%AF%9D15%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-RTPEngine%E8%BD%AC%E7%A0%81SRTP%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95ROC%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5/","image":["https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg"],"keywords":"RTPEngine, WebRTC, SRTP, 故障排查","thumbnailUrl":"https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg"}</script>
+  <link rel="stylesheet" href="/custom-theme.css?v=20261207-fullscreen">
+
+  <link rel="stylesheet" href="/css/stellar-icons.css?v=7c185ad1a9a79674">
+  <link rel="preload" as="script" href="/js/stellar-icons.js?v=39c6ac17e854ffe2">
+  
+  
+</head>
+<body data-page-type="content" data-page-layout="post" data-article-style="tech"><div data-stellar-runtime-region id="site-cover" class="site-cover"></div><div class="site-shell" id="start" data-regions="leftbar rightbar"><div class="site-workspace">
+<aside data-stellar-runtime-region id="leftbar-region" class="site-region site-region--leftbar" data-region="leftbar" aria-label="Leftbar"><div class="site-region__surface ui-surface"><div class="site-region__decoration" aria-hidden="true"></div><div class="site-region__viewport"><header class="site-region__header site-region__zone site-region__zone--top">
+    <div class="widget-instance widget-instance--brand" data-widget-id="leftbar:fixed:brand" data-presentation="leftbar" data-leftbar-rail>
+<header class="brand-header brand-header--regular brand-header--site"><div class="brand-wrap"><a class="brand-image brand-image--avatar" href="&#x2F;"><img no-lazy src="&#x2F;images&#x2F;avatar.jpg" alt="" onerror="this.onerror&#x3D;null;this.src&#x3D;&quot;&#x2F;images&#x2F;stellar-error.491ee870f4940739.svg&quot;"></a><a class="brand-title" href="&#x2F;"><div class="brand-name">小熊🐻</div><div class="brand-tagline cap">技术、探索与生活的记录</div></a></div><div class="brand-search">
+
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<button class="ui-collection__item ui-interactive card-hover card-hover--spotlight search-trigger has-hover-surface" type="button" title="搜索" aria-label="搜索" data-shell-action="open-search" data-search-instance="leftbar-brand-search" data-search-domain="blog" data-search-domain-label="博客" data-search-domain-blog="true">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"/><circle cx="14" cy="11" r="4"/></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">搜索</span>
+      
+      
+    </span>
+  
+  <kbd class="search-shortcut" aria-hidden="true">⌘K</kbd>
+
+  
+</button>
+
+  
+</div>
+
+
+</div></header>
+</div>
+  </header>
+  <div class="site-region__body site-region__zone site-region__zone--body">
+    <div class="widget-instance widget-instance--menu" data-widget-id="leftbar:fixed:menu" data-presentation="leftbar" data-leftbar-rail>
+
+
+<nav class="menu dis-select">
+<div class="ui-collection" data-layout="list" data-variant="nav" data-density="auto">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight is-active" href="&#x2F;voip&#x2F;" title="文档" aria-current="page">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.879 2.879C5 3.757 5 5.172 5 8v8c0 2.828 0 4.243.879 5.121C6.757 22 8.172 22 11 22h2c2.828 0 4.243 0 5.121-.879C19 20.243 19 18.828 19 16V8c0-2.828 0-4.243-.879-5.121C17.243 2 15.828 2 13 2h-2c-2.828 0-4.243 0-5.121.879M8.25 17a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75M9 12.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zM8.25 9A.75.75 0 0 1 9 8.25h6a.75.75 0 0 1 0 1.5H9A.75.75 0 0 1 8.25 9" clip-rule="evenodd"/><path fill="currentColor" d="M5.235 4.058C5 4.941 5 6.177 5 8v8c0 1.823 0 3.058.235 3.942L5 19.924c-.975-.096-1.631-.313-2.121-.803C2 18.243 2 16.828 2 14v-4c0-2.829 0-4.243.879-5.121c.49-.49 1.146-.707 2.121-.803zm13.53 15.884C19 19.058 19 17.822 19 16V8c0-1.823 0-3.059-.235-3.942l.235.018c.975.096 1.631.313 2.121.803C22 5.757 22 7.17 22 9.999v4c0 2.83 0 4.243-.879 5.122c-.49.49-1.146.707-2.121.803z" opacity=".5"/></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">文档</span>
+      
+      
+    </span>
+  
+  
+  <span class="ui-collection__indicator"></span>
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;posts&#x2F;" title="文章">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="currentColor"><circle cx="12" cy="12" r="10" opacity=".5"/><path d="M13.9261 14.3018C14.1711 14.1107 14.3933 13.8885 14.8377 13.4441L20.378 7.90374C20.512 7.7698 20.4507 7.53909 20.2717 7.477C19.6178 7.25011 18.767 6.82414 17.9713 6.02835C17.1755 5.23257 16.7495 4.38186 16.5226 3.72788C16.4605 3.54892 16.2298 3.48761 16.0959 3.62156L10.5555 9.16192C10.1111 9.60634 9.88888 9.82854 9.69778 10.0736C9.47235 10.3626 9.27908 10.6753 9.12139 11.0062C8.98771 11.2867 8.88834 11.5848 8.68959 12.181L8.43278 12.9515L8.02443 14.1765L7.64153 15.3252C7.54373 15.6186 7.6201 15.9421 7.8388 16.1608C8.0575 16.3795 8.38099 16.4559 8.67441 16.3581L9.82308 15.9752L11.0481 15.5668L11.8186 15.31L11.8186 15.31C12.4148 15.1113 12.7129 15.0119 12.9934 14.8782C13.3243 14.7205 13.637 14.5273 13.9261 14.3018Z"/><path d="M22.1127 6.16905C23.2952 4.98656 23.2952 3.06936 22.1127 1.88687C20.9302 0.704377 19.013 0.704377 17.8306 1.88687L17.6524 2.06499C17.4806 2.23687 17.4027 2.47695 17.4456 2.7162C17.4726 2.8667 17.5227 3.08674 17.6138 3.3493C17.796 3.87439 18.14 4.56368 18.788 5.21165C19.4359 5.85961 20.1252 6.20364 20.6503 6.38581C20.9129 6.4769 21.1329 6.52697 21.2834 6.55399C21.5227 6.59693 21.7627 6.51905 21.9346 6.34717L22.1127 6.16905Z"/></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">文章</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;categories&#x2F;" title="分类">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="currentColor"><path d="M2 6.94975C2 6.06722 2 5.62595 2.06935 5.25839C2.37464 3.64031 3.64031 2.37464 5.25839 2.06935C5.62595 2 6.06722 2 6.94975 2C7.33642 2 7.52976 2 7.71557 2.01738C8.51665 2.09229 9.27652 2.40704 9.89594 2.92051C10.0396 3.03961 10.1763 3.17633 10.4497 3.44975L11 4C11.8158 4.81578 12.2237 5.22367 12.7121 5.49543C12.9804 5.64471 13.2651 5.7626 13.5604 5.84678C14.0979 6 14.6747 6 15.8284 6H16.2021C18.8345 6 20.1506 6 21.0062 6.76946C21.0849 6.84024 21.1598 6.91514 21.2305 6.99383C22 7.84935 22 9.16554 22 11.7979V14C22 17.7712 22 19.6569 20.8284 20.8284C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.8284C2 19.6569 2 17.7712 2 14V6.94975Z" opacity=".5"/><path d="M20 6.23751C19.9992 5.94016 19.9949 5.76263 19.9746 5.60842C19.7974 4.26222 18.7381 3.2029 17.3919 3.02567C17.1969 3 16.9647 3 16.5003 3H9.98828C10.1042 3.10392 10.2347 3.23445 10.45 3.44975L11.0003 4C11.8161 4.81578 12.2239 5.22367 12.7124 5.49543C12.9807 5.64471 13.2653 5.7626 13.5606 5.84678C14.0982 6 14.675 6 15.8287 6H16.2024C17.9814 6 19.1593 6 20 6.23751Z"/><path fill-rule="evenodd" d="M12.25 10C12.25 9.58579 12.5858 9.25 13 9.25H18C18.4142 9.25 18.75 9.58579 18.75 10C18.75 10.4142 18.4142 10.75 18 10.75H13C12.5858 10.75 12.25 10.4142 12.25 10Z" clip-rule="evenodd"/></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">分类</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;tags&#x2F;" title="标签">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" fill-rule="evenodd" d="M10.7226 3.20068C10.8335 2.80158 10.5998 2.38817 10.2007 2.27731C9.80163 2.16645 9.38822 2.40011 9.27736 2.79921L7.76327 8.24995H4C3.58579 8.24995 3.25 8.58573 3.25 8.99995C3.25 9.41416 3.58579 9.74995 4 9.74995H7.3466L5.81882 15.2499H2C1.58579 15.2499 1.25 15.5857 1.25 15.9999C1.25 16.4142 1.58579 16.7499 2 16.7499H5.40216L4.27736 20.7992C4.1665 21.1983 4.40016 21.6117 4.79927 21.7226C5.19837 21.8334 5.61178 21.5998 5.72264 21.2007L6.95895 16.7499H14.4022L13.2774 20.7992C13.1665 21.1983 13.4002 21.6117 13.7993 21.7226C14.1984 21.8334 14.6118 21.5998 14.7226 21.2007L15.959 16.7499H20C20.4142 16.7499 20.75 16.4142 20.75 15.9999C20.75 15.5857 20.4142 15.2499 20 15.2499H16.3756L17.9034 9.74995H22C22.4142 9.74995 22.75 9.41416 22.75 8.99995C22.75 8.58573 22.4142 8.24995 22 8.24995H18.3201L19.7226 3.20068C19.8335 2.80158 19.5998 2.38817 19.2007 2.27731C18.8016 2.16645 18.3882 2.40011 18.2774 2.79921L16.7633 8.24995H9.32006L10.7226 3.20068ZM14.8188 15.2499L16.3466 9.74995H8.9034L7.37562 15.2499H14.8188Z" clip-rule="evenodd"/></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">标签</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;archives&#x2F;" title="归档">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="currentColor"><path d="M6.94028 2C7.35614 2 7.69326 2.32421 7.69326 2.72414V4.18487C8.36117 4.17241 9.10983 4.17241 9.95219 4.17241H13.9681C14.8104 4.17241 15.5591 4.17241 16.227 4.18487V2.72414C16.227 2.32421 16.5641 2 16.98 2C17.3958 2 17.733 2.32421 17.733 2.72414V4.24894C19.178 4.36022 20.1267 4.63333 20.8236 5.30359C21.5206 5.97385 21.8046 6.88616 21.9203 8.27586L22 9H2.92456H2V8.27586C2.11571 6.88616 2.3997 5.97385 3.09665 5.30359C3.79361 4.63333 4.74226 4.36022 6.1873 4.24894V2.72414C6.1873 2.32421 6.52442 2 6.94028 2Z"/><path d="M21.9995 14.0001V12.0001C21.9995 11.161 21.9963 9.66527 21.9834 9H2.00917C1.99626 9.66527 1.99953 11.161 1.99953 12.0001V14.0001C1.99953 17.7713 1.99953 19.6569 3.1711 20.8285C4.34267 22.0001 6.22829 22.0001 9.99953 22.0001H13.9995C17.7708 22.0001 19.6564 22.0001 20.828 20.8285C21.9995 19.6569 21.9995 17.7713 21.9995 14.0001Z" opacity=".5"/><path d="M18 17C18 17.5523 17.5523 18 17 18C16.4477 18 16 17.5523 16 17C16 16.4477 16.4477 16 17 16C17.5523 16 18 16.4477 18 17Z"/><path d="M18 13C18 13.5523 17.5523 14 17 14C16.4477 14 16 13.5523 16 13C16 12.4477 16.4477 12 17 12C17.5523 12 18 12.4477 18 13Z"/><path d="M13 17C13 17.5523 12.5523 18 12 18C11.4477 18 11 17.5523 11 17C11 16.4477 11.4477 16 12 16C12.5523 16 13 16.4477 13 17Z"/><path d="M13 13C13 13.5523 12.5523 14 12 14C11.4477 14 11 13.5523 11 13C11 12.4477 11.4477 12 12 12C12.5523 12 13 12.4477 13 13Z"/><path d="M8 17C8 17.5523 7.55228 18 7 18C6.44772 18 6 17.5523 6 17C6 16.4477 6.44772 16 7 16C7.55228 16 8 16.4477 8 17Z"/><path d="M8 13C8 13.5523 7.55228 14 7 14C6.44772 14 6 13.5523 6 13C6 12.4477 6.44772 12 7 12C7.55228 12 8 12.4477 8 13Z"/></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">归档</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" target="_blank" rel="noopener" href="https:&#x2F;&#x2F;github.com&#x2F;Abbyzhoum" title="GitHub">
+  
+  <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"/><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"/></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"/></g></svg></span>
+  
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">GitHub</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div>
+
+</nav>
+
+</div>
+    <div class="widgets widget-stack widget-stack--leftbar widget-stack--body"><div class="widget-instance widget-instance--recent" data-widget-id="leftbar:1:recent" data-presentation="leftbar">
+
+<widget class="widget-wrapper slide-up recent-widget">
+  
+    <div class="widget-header dis-select">
+      <span class="name">最近更新</span>
+      
+    </div>
+  
+  <div class="widget-body"><div class="ui-collection" data-layout="list" data-variant="nav" data-density="compact">
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;002-%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84%E4%B8%8ESIP%E4%BF%A1%E4%BB%A4%E5%8F%8ASDP%E5%AA%92%E4%BD%93%E6%B5%81%E6%8E%92%E6%9F%A5%E5%AE%9E%E6%88%98&#x2F;" title="软交换架构与SIP信令及SDP媒体流排查实战（002）">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">软</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">软交换架构与SIP信令及SDP媒体流排查实战（002）</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;01-%E8%BD%AF%E4%BA%A4%E6%8D%A2%E5%9F%B9%E8%AE%AD%E7%AC%AC%E4%B8%80%E8%AF%BE-SIP%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E8%BD%AF%E4%BA%A4%E6%8D%A2%E6%9E%B6%E6%9E%84&#x2F;" title="软交换培训第一课：SIP 核心概念与软交换架构">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">软</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">软交换培训第一课：SIP 核心概念与软交换架构</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;%E9%98%B2%E7%81%AB%E5%A2%99%E6%8B%A6%E6%88%AA%E6%A1%88%E4%BE%8B%E5%88%86%E6%9E%90&#x2F;" title="防火墙拦截案例分析：扩容 RTPEngine 导致单通排查实战">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">防</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">防火墙拦截案例分析：扩容 RTPEngine 导致单通排查实战</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;rtpengine&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;RTPengine%E7%AB%AF%E5%8F%A3%E8%80%97%E5%B0%BDRan-out-of-ports-OpenSIPS%E8%B6%85%E6%97%B6%E6%BC%8F%E5%88%A0%E4%B8%8E%E7%AB%AF%E5%8F%A3%E5%86%B2%E7%AA%81%E6%8E%92%E6%9F%A5&#x2F;" title="RTPengine端口耗尽Ran-out-of-ports-OpenSIPS超时漏删与端口冲突排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">R</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">RTPengine端口耗尽Ran-out-of-ports-OpenSIPS超时漏删与端口冲突排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;rtpengine&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;WebRTC%E9%80%9A%E8%AF%9D15%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-RTPEngine%E8%BD%AC%E7%A0%81SRTP%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95ROC%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5&#x2F;" title="WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">W</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;402-no-trunk-group&#x2F;" title="OpenSIPS 故障排查：402 No Trunk Group">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">O</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">OpenSIPS 故障排查：402 No Trunk Group</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;FS%E4%B8%BB%E5%8A%A8%E5%8F%91%E8%B5%B7%E6%8C%82%E6%96%AD-EMS%E9%80%9A%E8%AF%9D%E8%AF%86%E5%88%AB%E9%80%9A%E8%AF%9D%E4%B8%AD&#x2F;" title="FS主动发起挂断-EMS通话识别通话中">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">FS主动发起挂断-EMS通话识别通话中</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;fs&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;%E6%9C%89%E9%80%9A%E8%AF%9D%E6%97%B6%E9%95%BF%E6%97%A0%E5%BD%95%E9%9F%B3-%E7%9F%AD%E5%BD%95%E9%9F%B3%E8%A2%AB%E4%B8%A2%E5%BC%83&#x2F;" title="有通话时长无录音-短录音被丢弃">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">有</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">有通话时长无录音-短录音被丢弃</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;rtpengine&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;subscribe-answer%E7%A9%BA%E6%8C%87%E9%92%88%E5%B4%A9%E6%BA%83-%E8%BF%9B%E7%A8%8B%E9%87%8D%E5%90%AF%E6%8C%87%E4%BB%A4%E8%B6%85%E6%97%B6&#x2F;" title="subscribe-answer空指针崩溃-进程重启指令超时">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">S</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">subscribe-answer空指针崩溃-进程重启指令超时</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+    
+<a class="ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;voip&#x2F;opensips&#x2F;%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5&#x2F;fs-%E8%BF%94%E5%9B%9ENO-ROUTE-DESTINATION-%E8%BD%AC%E6%8E%A5B%E8%AE%BE%E5%A4%87%E5%8F%B7%E4%B8%8D%E5%AD%98%E5%9C%A8&#x2F;" title="fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在">
+  
+  
+  <span class="ui-collection__initial" aria-hidden="true">F</span>
+  
+    <span class="ui-collection__content">
+      
+      <span class="ui-collection__title">fs 返回NO_ROUTE_DESTINATION-转接B设备号不存在</span>
+      
+      
+    </span>
+  
+  
+  
+</a>
+
+  
+</div></div>
+  
+</widget>
+
+
+</div></div>
+  </div>
+  <footer class="site-region__footer">
+    
+    <div class="site-region__system ui-collection" data-layout="inline" data-variant="nav" data-density="compact">
+      <div class="site-region__settings"><div class="widget-instance widget-instance--settings" data-widget-id="leftbar:fixed:settings" data-presentation="leftbar" data-leftbar-rail>
+<a class="settings-widget ui-collection__item ui-interactive card-hover card-hover--spotlight" href="&#x2F;settings&#x2F;" data-profile-provider="" data-profile-identity-enabled="false" data-profile-fallback-avatar="https:&#x2F;&#x2F;gcore.jsdelivr.net&#x2F;gh&#x2F;cdn-x&#x2F;placeholder@1.0.12&#x2F;avatar&#x2F;round&#x2F;3442075.svg" data-settings-placement="leftbar" data-settings-label="设置" aria-label="设置" title="设置">
+  <span class="settings-widget__avatar" aria-hidden="true">
+    <span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M12.4277 2C11.3139 2 10.2995 2.6007 8.27081 3.80211L7.58466 4.20846C5.55594 5.40987 4.54158 6.01057 3.98466 7C3.42773 7.98943 3.42773 9.19084 3.42773 11.5937V12.4063C3.42773 14.8092 3.42773 16.0106 3.98466 17C4.54158 17.9894 5.55594 18.5901 7.58466 19.7915L8.27081 20.1979C10.2995 21.3993 11.3139 22 12.4277 22C13.5416 22 14.5559 21.3993 16.5847 20.1979L17.2708 19.7915C19.2995 18.5901 20.3139 17.9894 20.8708 17C21.4277 16.0106 21.4277 14.8092 21.4277 12.4063V11.5937C21.4277 9.19084 21.4277 7.98943 20.8708 7C20.3139 6.01057 19.2995 5.40987 17.2708 4.20846L16.5847 3.80211C14.5559 2.6007 13.5416 2 12.4277 2Z" clip-rule="evenodd" opacity=".5"/><path d="M12.4277 8.25C10.3567 8.25 8.67773 9.92893 8.67773 12C8.67773 14.0711 10.3567 15.75 12.4277 15.75C14.4988 15.75 16.1777 14.0711 16.1777 12C16.1777 9.92893 14.4988 8.25 12.4277 8.25Z"/></g></svg></span>
+  </span>
+  <span class="settings-widget__name ui-collection__title">设置</span>
+</a>
+</div></div>
+      <button type="button" class="leftbar-state-toggle ui-collection__item ui-interactive card-hover card-hover--spotlight is-icon-only" aria-label="Collapse leftbar" aria-expanded="true" data-shell-action="toggle-leftbar"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M3.172 4.172C2 5.343 2 7.229 2 11v2c0 3.771 0 5.657 1.172 6.828S6.229 21 10 21h5V3h-5C6.229 3 4.343 3 3.172 4.172" clip-rule="evenodd" opacity=".5"/><path fill="currentColor" d="M5.5 9.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zm1 4a.75.75 0 0 0 0 1.5h4a.75.75 0 0 0 0-1.5zM22 13v-2c0-3.771 0-5.657-1.172-6.828c-.974-.975-3.192-1.139-5.828-1.166v17.988c2.636-.027 4.854-.191 5.828-1.166C22 18.657 22 16.771 22 13"/></svg></span></button>
+    </div>
+  </footer></div></div></aside>
+<main data-stellar-runtime-region class="site-main" id="main">
+
+
+<div class="article-banner-wrap slide-up"><div class="article banner top">
+  <div class="content">
+    
+    <div class="top bread-nav footnote"><div class="top-row"><div class="left" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/posts/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/VoIP/">VoIP</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/VoIP/RTPEngine/">RTPEngine</a>
+</div></div><div class="meta-row">
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-12-15T08:11:00.000Z">2026-12-15</time></span><span class="sep updated"></span><span class="text updated">更新于：<time datetime="2026-12-15T08:11:00.000Z">2026-12-15</time></span></div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div></div>
+<article class="md-text content slide-up"><h1 id="WebRTC-通话-15-分钟后单通-—-RTPEngine-转码触发-SRTP-序列号回绕-ROC-异常排查"><a href="#WebRTC-通话-15-分钟后单通-—-RTPEngine-转码触发-SRTP-序列号回绕-ROC-异常排查" class="headerlink" title="WebRTC 通话 15 分钟后单通 — RTPEngine 转码触发 SRTP 序列号回绕 ROC 异常排查"></a>WebRTC 通话 15 分钟后单通 — RTPEngine 转码触发 SRTP 序列号回绕 ROC 异常排查</h1><blockquote>
+<p><strong>排查方向</strong>：<strong><code>edge-trunk_1</code> 日志/抓包排除中继侧问题与 15 分钟 <code>UPDATE</code> 干扰（<code>FS_2</code> 在 <code>20:03:40.688</code> 停发 RTP）→ 追踪 <code>core_2</code> 与 <code>edge-webrtc_1</code> 抓包发现坐席持续发送 SRTP 但 <code>edge-webrtc_1</code> 在 <code>seq=65535→0→1→2</code> 后于 <code>seq=3</code>（<code>20:03:40.707</code>）永久中断转发 → <code>edge-webrtc_1</code> RTPEngine 日志实锤 <code>Discarded SRTP packet: decryption failed</code>（<code>5984 e</code>）→ 结合 NG <code>delete</code> 统计（上行 <code>ROC=3</code>、下行 <code>ROC=3954</code>）与 <code>rtpcommand-go</code> 旁路订阅日志，锁定 RTPEngine <code>mr12.4.1</code> <code>lib/codeclib.c</code> 转码排序器 <code>ext_seq/ROC</code> 累加 Bug（上游 commit <code>84b2d2c30e</code> 已修复）</strong></p>
+<p><strong>涉及环境与日志</strong>（以下 IP、号码、标识均已脱敏）</p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>故障时间</td>
+<td>2026-12-13 19:47:14 ～ 20:05:39（坐席 <code>19:48:48</code> 接听，<code>20:03:40.687</code> 起单通）</td>
+</tr>
+<tr>
+<td>故障现象</td>
+<td>通话约 15 分钟后，客户侧完全听不到坐席声音，坐席侧全程能听到客户声音</td>
+</tr>
+<tr>
+<td>业务 CallID</td>
+<td><code>21459f3e-ae87-4b84-8d4b-ad699c680eea</code>（主叫 <code>13900000001</code> → 被叫 <code>950000</code> → 分机 <code>8001</code> / 坐席 <code>AGENT001</code>）</td>
+</tr>
+<tr>
+<td>SIP Call-ID</td>
+<td>中继侧：<code>isbc4nhgdz774ri473qxgmkimxhizhhkmxn4@UAC</code>；坐席侧：<code>ffedc636-718d-1240-d4bf-fa163eb5af18</code></td>
+</tr>
+<tr>
+<td>故障节点</td>
+<td><code>k8s-phoneedge-1</code>（<code>edge-webrtc_1</code>，<code>10.0.1.12</code>，OpenSIPS + RTPEngine 同机）</td>
+</tr>
+<tr>
+<td>RTPEngine 版本</td>
+<td><code>mr12.4.1</code> 系列（缺陷存在于 <code>mr12.4.1.x</code> 全分支，上游 <code>mr12.5.1+</code> 修复）</td>
+</tr>
+<tr>
+<td>旁路推流服务</td>
+<td><code>rtpcommand-go</code>（<code>10.0.1.29</code>，现网配置环境变量 <code>Codec=PCMU</code>，推流目标 <code>10.0.1.81:55475 / 57017</code>）</td>
+</tr>
+<tr>
+<td>证据来源</td>
+<td><code>edge-trunk_1</code> / <code>edge-webrtc_1</code> / <code>core_2</code> 抓包（pcap）+ OpenSIPS/RTPEngine 日志 + <code>rtpcommand-go</code> 日志 + 双声道录音 <code>.wav</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>① <code>edge-webrtc_1</code> RTPEngine 核心报错日志</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"># 19:48:48 坐席接听后，rtpcommand-go (10.0.1.29) 下发两条旁路订阅（要求 PCMA -&gt; PCMU 转码）</span><br><span class="line">Dec 13 19:48:48.969427 k8s-phoneedge-1 rtpengine[1]: INFO: [ffedc636-...]: [control] Received command 'subscribe request' from 10.0.1.29:5673</span><br><span class="line">Dec 13 19:48:48.973004 k8s-phoneedge-1 rtpengine[1]: INFO: [ffedc636-...]: [control] Received command 'subscribe request' from 10.0.1.29:36011</span><br><span class="line"></span><br><span class="line"># 19:48:49 坐席 WebRTC 完成 DTLS-SRTP 加密协商（AEAD_AES_256_GCM）</span><br><span class="line">Dec 13 19:48:49.302750 k8s-phoneedge-1 rtpengine[1]: INFO: [ffedc636-.../076r7imb10/1 port 23084]: [crypto] DTLS-SRTP successfully negotiated using AEAD_AES_256_GCM</span><br><span class="line"></span><br><span class="line"># ★ 20:03:40.707360（坐席接听 14 分 51 秒后，恰好 seq=3 到达）：坐席端口开始持续报 SRTP 解密失败丢包</span><br><span class="line">Dec 13 20:03:40.707360 k8s-phoneedge-1 rtpengine[1]: WARNING: [ffedc636-.../076r7imb10/1 port 23084]: [core] Discarded SRTP packet: decryption failed</span><br><span class="line">Dec 13 20:03:55.007305 k8s-phoneedge-1 rtpengine[1]: WARNING: [ffedc636-.../076r7imb10/1 port 23084]: [core] Discarded SRTP packet: decryption failed</span><br><span class="line">...（受 LOG_FLAG_LIMIT 15 秒限频，每 15 秒打印一次，实际每秒丢弃 50 个语音包，直至 20:05:39 挂断）...</span><br><span class="line">Dec 13 20:05:25.008162 k8s-phoneedge-1 rtpengine[1]: WARNING: [ffedc636-.../076r7imb10/1 port 23084]: [core] Discarded SRTP packet: decryption failed</span><br><span class="line"></span><br><span class="line"># 20:05:49 挂断汇总统计：坐席口 23084 累计 5984 个错误丢包，发往 FS 和旁路均卡死在 44566 包</span><br><span class="line">Dec 13 20:05:49.850303 ... Port 10.0.1.12:31746 &lt;&gt; 10.0.1.35:17062, SSRC 9325e0d8, in 50537 p, 8692364 b, 0 e, 10 ts, out 44566 p, 7665352 b, 0 e</span><br><span class="line">Dec 13 20:05:49.850341 ... Port 10.0.1.12:23084 &lt;&gt; 10.0.2.69:65450, SSRC 59a0349,  in 44970 p, 7683200 b, 5984 e, 14 ts, out 51497 p, 9627268 b, 0 e</span><br><span class="line">Dec 13 20:05:49.850396 ... Port 10.0.1.12:34658 &lt;&gt; 10.0.1.81:55475, SSRC 0,        in 0 p, 0 b, 0 e, 1021 ts, out 44566 p, 7665352 b, 0 e</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>② <code>rtpcommand-go</code> 侧日志</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">13/19:48:48.968 INFO [service.monitorCall] 复制媒体流 {"callid": "21459f3e-ae87-4b84-8d4b-ad699c680eea", "proxy-address": "10.0.1.12", "a-rtp": "udp:10.0.1.81:55475", "c-rtp": "udp:10.0.1.81:57017"}</span><br><span class="line">13/19:48:48.977 INFO [service.monitorCall] 发送rtpproxy指令成功</span><br><span class="line">13/20:05:40.217 INFO [service.monitorCall] 停止复制媒体流</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>关键观察</strong></p>
+<ol>
+<li><strong>排除中继侧与 15 分钟 <code>UPDATE</code></strong>：<code>edge-trunk_1</code> 在 <code>20:02:14.686</code>（整 15 分钟）收到的 <code>UPDATE</code> 报文 <code>Content-Length: 0</code>，仅为 RFC 4028 Session Timer 刷新，无 SDP 变更；<code>edge-trunk_1</code> 对 <code>FS_2</code> 发来的 <code>49,140</code> 个包 100% 透传零丢包，真正断流点在 <code>edge-webrtc_1</code>（<code>20:03:40.687</code> 之后不再输出坐席 RTP）。</li>
+<li><strong>三条件同时满足 100% 必现</strong>：① RTPEngine <code>mr12.4.1</code> + ② <code>rtpcommand-go</code> 开启异编码转码旁路（主路 <code>PCMA/8000</code>、旁路要求 <code>PCMU/8000</code>）+ ③ 坐席 WebRTC 上行 SRTP 发生 16 位序列号回绕（<code>65535 → 0</code>）。</li>
+<li><strong>为什么是“15 分钟左右”而非固定 15 分钟</strong>：20ms 一包（50 包/秒），16 位 <code>seq</code> 一满圈为 <code>65536 / 50 = 1310.72s</code>（约 21.8 分钟）。浏览器随机选择初始 <code>seq</code>（本例为 <code>20973</code>），剩下 <code>44,563</code> 包约 <strong>14 分 51 秒</strong>撞上 <code>65535 → 0</code> 回绕。</li>
+<li><strong>为什么仅单通（坐席仍能听见客户）</strong>：下行 <code>FS_2 → edge-webrtc_1</code> 为明文 RTP（不依赖 ROC 解密），虽然同样触发了 <code>ROC</code> 暴涨（<code>ROC=3954</code>）但不影响收包；<code>edge-webrtc_1 → 坐席</code> 加密使用独立的 <code>egress SSRC</code>（<code>ROC=1</code> 正常）。</li>
+</ol>
+</blockquote>
+<hr>
+<h2 id="一、呼叫链路与媒体编码拓扑"><a href="#一、呼叫链路与媒体编码拓扑" class="headerlink" title="一、呼叫链路与媒体编码拓扑"></a>一、呼叫链路与媒体编码拓扑</h2><figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">信令/媒体全链路：</span><br><span class="line">sbc_2 (10.0.1.16)</span><br><span class="line">  ↕ RTP (PCMA/8000)</span><br><span class="line">edge_trunk_1 (10.0.1.11)  ──▶ core_1 (10.0.1.4)</span><br><span class="line">  ↕ RTP (PCMA/8000)</span><br><span class="line">FS_2 (10.0.1.35)          ──▶ core_2 (10.0.1.84)</span><br><span class="line">  ↕ RTP (PCMA/8000)</span><br><span class="line">edge_webrtc_1 (10.0.1.12, RTPEngine mr12.4.1)</span><br><span class="line">  ├── 主路：SRTP (AEAD_AES_256_GCM, PCMA/8000, PT=8) ◀──▶ 坐席浏览器 (10.0.2.69:65450)</span><br><span class="line">  └── 旁路：RTP  (明文,             PCMU/8000, PT=0) ───▶ 推流接收端 (10.0.1.81:55475 / 57017)</span><br><span class="line">                                                           ▲</span><br><span class="line">                                             由 rtpcommand-go (10.0.1.29)</span><br><span class="line">                                           通过 subscribe request (transcode: PCMU) 发起</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li><strong>坐席主路信令（SIP/SDP）</strong>：<code>FS_2</code> ↔ <code>edge-webrtc_1</code> ↔ 坐席浏览器，双方协商均为 <strong><code>PCMA/8000</code>（PT=8）</strong>。</li>
+<li><strong><code>rtpcommand-go</code> 旁路订阅（NG 协议）</strong>：现网 <code>rtpcommand-go</code> 配置了环境变量 <code>Codec=PCMU</code>，在 <code>19:48:48.969 ~ .976</code> 对客户流（<code>yXt4401v7tFjB</code>）和坐席流（<code>076r7imb10</code>）均下发了 <code>subscribe request (transcode: ["PCMU"])</code> 与 <code>subscribe answer (allow transcoding, m=audio ... RTP/AVP 0 / PCMU/8000)</code>，强制让坐席上行流进入 RTPEngine 转码排序链路。</li>
+</ul>
+<hr>
+<h2 id="二、全链路抓包与录音证据链"><a href="#二、全链路抓包与录音证据链" class="headerlink" title="二、全链路抓包与录音证据链"></a>二、全链路抓包与录音证据链</h2><h3 id="2-1-各节点-RTP-SRTP-统计对比"><a href="#2-1-各节点-RTP-SRTP-统计对比" class="headerlink" title="2.1 各节点 RTP/SRTP 统计对比"></a>2.1 各节点 RTP/SRTP 统计对比</h3><div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th align="left">节点 / 方向</th>
+<th align="left">媒体五元组</th>
+<th align="left">实际包数与时间范围</th>
+<th align="left">状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">客户 → <code>edge-trunk_1</code></td>
+<td align="left"><code>10.0.1.16:27032 → 10.0.1.11:28040</code></td>
+<td align="left">55,234 包 (<code>19:47:14.971 ~ 20:05:39.905</code>)</td>
+<td align="left">正常</td>
+</tr>
+<tr>
+<td align="left"><code>edge-trunk_1</code> → <code>FS_2</code></td>
+<td align="left"><code>10.0.1.11:35976 → 10.0.1.35:22290</code></td>
+<td align="left">55,234 包 (<code>19:47:14.971 ~ 20:05:39.905</code>)</td>
+<td align="left">正常</td>
+</tr>
+<tr>
+<td align="left"><code>FS_2</code> → <code>edge-trunk_1</code></td>
+<td align="left"><code>10.0.1.35:22290 → 10.0.1.11:35976</code></td>
+<td align="left">49,140 包 (<code>19:47:14.903 ~ 20:03:40.688</code>)</td>
+<td align="left"><strong><code>20:03:40.688</code> 断流</strong>（RTCP 从 SR 切为 RR）</td>
+</tr>
+<tr>
+<td align="left"><code>edge-trunk_1</code> → 客户</td>
+<td align="left"><code>10.0.1.11:28040 → 10.0.1.16:27032</code></td>
+<td align="left">49,140 包 (<code>19:47:14.903 ~ 20:03:40.688</code>)</td>
+<td align="left">100% 透传，零丢包</td>
+</tr>
+<tr>
+<td align="left"><strong>坐席 → <code>edge-webrtc_1</code></strong></td>
+<td align="left"><code>10.0.2.69:65450 → 10.0.1.12:23084</code> (SRTP)</td>
+<td align="left"><strong>50,531 包</strong> (<code>19:48:49.374 ~ 20:05:39.989</code>)</td>
+<td align="left"><strong>持续发送，无丢包、无乱序</strong></td>
+</tr>
+<tr>
+<td align="left"><strong><code>edge-webrtc_1</code> → <code>FS_2</code></strong></td>
+<td align="left"><code>10.0.1.12:31746 → 10.0.1.35:17062</code> (RTP)</td>
+<td align="left"><strong>44,566 包</strong> (<code>19:48:49.374 ~ 20:03:40.687</code>)</td>
+<td align="left"><strong><code>20:03:40.687</code> (<code>seq=2</code>) 后完全中断</strong></td>
+</tr>
+<tr>
+<td align="left"><strong><code>edge-webrtc_1</code> → 旁路</strong></td>
+<td align="left"><code>10.0.1.12:34658 → 10.0.1.81:55475</code> (PCMU)</td>
+<td align="left"><strong>44,566 包</strong> (<code>~ 20:03:40.689</code>)</td>
+<td align="left"><strong>同步在 <code>seq=2</code> 后完全中断</strong></td>
+</tr>
+<tr>
+<td align="left"><code>FS_2</code> → <code>edge-webrtc_1</code> → 坐席</td>
+<td align="left"><code>10.0.1.35:17062 → 10.0.1.12 → 10.0.2.69:65450</code></td>
+<td align="left">50,537 / 50,518 包 (<code>~ 20:05:39.923</code>)</td>
+<td align="left">全程正常（坐席一直能听见客户）</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>双声道录音交叉验证</strong>：录音文件（总长 <code>1010.46s</code>，从坐席接听开始录）中，坐席声道在第 <code>14:51</code>（对应 <code>20:03:40</code>）起 RMS 能量跌为精确 <code>0.0</code>，客户声道全程有正常语音能量。</li>
+</ul>
+<h3 id="2-2-故障时刻逐包还原（edge-webrtc-pcap）"><a href="#2-2-故障时刻逐包还原（edge-webrtc-pcap）" class="headerlink" title="2.2 故障时刻逐包还原（edge-webrtc.pcap）"></a>2.2 故障时刻逐包还原（<code>edge-webrtc.pcap</code>）</h3><p>坐席上行流 <code>SSRC = 0x059a0349</code>（<code>93979465</code>），初始 <code>seq = 20973</code>（<code>19:48:49.374</code>），加密套件 <code>AEAD_AES_256_GCM</code>（SRTP 长度 188B，解密后明文 RTP 172B）：</p>
+<figure class="highlight text"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">20:03:40.606  坐席 → edge-webrtc_1  SRTP seq=65534 (188B)  ──▶  转发 FS_2 (seq=65534, 172B, 正常 A-law 静音 d5d5...) &amp; 旁路 PCMU</span><br><span class="line">20:03:40.626  坐席 → edge-webrtc_1  SRTP seq=65535 (188B)  ──▶  转发 FS_2 (seq=65535, 172B, 正常 A-law 静音 d5d5...) &amp; 旁路 PCMU</span><br><span class="line">20:03:40.646  坐席 → edge-webrtc_1  SRTP seq=0     (188B)  ──▶  转发 FS_2 (seq=0,     172B, 正常 A-law 静音 d555...) &amp; 旁路 PCMU  [★ 回绕]</span><br><span class="line">20:03:40.666  坐席 → edge-webrtc_1  SRTP seq=1     (188B)  ──▶  转发 FS_2 (seq=1,     172B, 正常 A-law 静音 d5d5...) &amp; 旁路 PCMU</span><br><span class="line">20:03:40.687  坐席 → edge-webrtc_1  SRTP seq=2     (188B)  ──▶  转发 FS_2 (seq=2,     172B, 正常 A-law 静音 d5d5...) &amp; 旁路 PCMU</span><br><span class="line">20:03:40.707  坐席 → edge-webrtc_1  SRTP seq=3     (188B)  ──▶  [★ 解密失败丢弃! 对应日志 20:03:40.707360 第一条 WARNING]</span><br><span class="line">20:03:40.727  坐席 → edge-webrtc_1  SRTP seq=4     (188B)  ──▶  [丢弃! 后续 5,965 包直至 seq=5967 全部丢弃]</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="2-3-NG-delete-响应中的-ROC-异常铁证（20-05-39-937）"><a href="#2-3-NG-delete-响应中的-ROC-异常铁证（20-05-39-937）" class="headerlink" title="2.3 NG delete 响应中的 ROC 异常铁证（20:05:39.937）"></a>2.3 NG <code>delete</code> 响应中的 ROC 异常铁证（<code>20:05:39.937</code>）</h3><p>在 <code>edge-webrtc.pcap</code> 端口 <code>7890</code> 捕获到的 <code>delete</code> 响应直接暴露了 RTPEngine 内部损坏的扩展序列号（<code>last RTP seq</code>）：</p>
+<ul>
+<li><strong>坐席上行流（Tag <code>076r7imb10</code>，port <code>23084</code>，SRTP）</strong>：<ul>
+<li><code>stats.packets = 44970</code>（= 44,566 SRTP + 404 SRTCP），<strong><code>stats.errors = 5981</code></strong>（挂断后延迟清理期间再丢 3 包至 <code>5984 e</code>）。</li>
+<li><code>ingress SSRC 93979465 (0x059a0349)</code>：<strong><code>last RTP seq = 202572</code></strong><ul>
+<li>计算：<code>202,572 = 3 × 65536 + 5964</code> → <strong><code>ROC = 3</code></strong>（实际仅回绕 1 次，正确 ROC 应为 <strong><code>1</code></strong>！）</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>FS 下行流（Tag <code>yXt4401v7tFjB</code>，port <code>31746</code>，明文 RTP，同样开启了 <code>PCMU</code> 转码订阅）</strong>：<ul>
+<li><code>20:04:20.863</code> 同样发生 <code>65535 → 0</code> 回绕，之后收到 <code>seq = 0..3953</code> 共 <code>3,954</code> 个包。</li>
+<li><code>ingress SSRC 2468733144 (0x9325e0d8)</code>：<strong><code>last RTP seq = 259133297</code></strong><ul>
+<li>计算：<code>259,133,297 = 3954 × 65536 + 3953</code> → <strong><code>ROC = 3954</code></strong>，<strong>回绕后每一个包都将 ROC 错误加了 1！</strong></li>
+</ul>
+</li>
+<li>而发送给坐席的 <code>egress SSRC 2468733144</code>：<code>last RTP seq = 69489 = 1 × 65536 + 3953</code>（<code>ROC = 1</code> 完全正常），因此坐席始终能听到客户声音。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="三、通俗原理与源码级根因定位"><a href="#三、通俗原理与源码级根因定位" class="headerlink" title="三、通俗原理与源码级根因定位"></a>三、通俗原理与源码级根因定位</h2><h3 id="3-1-大白话理解：为什么回绕后就会解密失败？"><a href="#3-1-大白话理解：为什么回绕后就会解密失败？" class="headerlink" title="3.1 大白话理解：为什么回绕后就会解密失败？"></a>3.1 大白话理解：为什么回绕后就会解密失败？</h3><ul>
+<li><strong>“页码” + “圈数”决定 SRTP 密钥</strong>：每个 RTP 包头只有 16 位序列号 <code>seq</code>（好比“页码”，<code>0 ~ 65535</code>），数满 65535 后归 0；SRTP（RFC 3711 / RFC 7714）用隐藏的 32 位 <strong>Rollover Counter（<code>ROC</code>，好比“圈数”）</strong> 与 <code>seq</code> 拼接成 48 位包索引参与 AES-GCM 密钥流与认证标签计算。</li>
+<li><strong>双方对“圈数”理解必须一致</strong>：坐席浏览器在 <code>20:03:40.646</code> 跨过 <code>65535 → 0</code> 后，以 <strong><code>ROC = 1</code></strong> 加密所有后续包；一旦 RTPEngine 内部把 <code>ROC</code> 算错成 <code>3</code>，算出的 IV 与认证标签不匹配，就会触发 <code>Discarded SRTP packet: decryption failed</code> 并丢包。</li>
+</ul>
+<h3 id="3-2-RTPEngine-mr12-4-1-缺陷代码"><a href="#3-2-RTPEngine-mr12-4-1-缺陷代码" class="headerlink" title="3.2 RTPEngine mr12.4.1 缺陷代码"></a>3.2 RTPEngine <code>mr12.4.1</code> 缺陷代码</h3><ol>
+<li><p><strong>缺陷点：<code>lib/codeclib.c:1759</code> (<code>__packet_sequencer_next_packet</code>)</strong></p>
+<figure class="highlight c"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// mr12.4.1 lib/codeclib.c</span></span><br><span class="line">	g_tree_steal(ps-&gt;packets, GINT_TO_POINTER(packet-&gt;seq));</span><br><span class="line">	ps-&gt;seq = (packet-&gt;seq + <span class="number">1</span>) &amp; <span class="number">0xffff</span>;</span><br><span class="line"></span><br><span class="line">	<span class="keyword">if</span> (packet-&gt;seq &lt; ps-&gt;ext_seq)   <span class="comment">// ★ <span class="doctag">BUG:</span> 16 位 seq (&lt;=65535) 直接与 32 位 ext_seq 比较</span></span><br><span class="line">		ps-&gt;roc++;                   <span class="comment">// 回绕后 ext_seq &gt;= 65536，此后每包恒成立，每包 roc++！</span></span><br><span class="line">	ps-&gt;ext_seq = ps-&gt;roc &lt;&lt; <span class="number">16</span> | packet-&gt;seq;</span><br></pre></td></tr></tbody></table></figure></li>
+<li><p><strong>污染共享 SRTP 状态：<code>daemon/codec.c:1974</code></strong></p>
+<figure class="highlight c"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 转码线程将算错的 seq-&gt;ext_seq 回写到共享 SSRC 统计结构</span></span><br><span class="line">atomic_set_na(&amp;ssrc_in-&gt;stats-&gt;ext_seq, seq-&gt;ext_seq);</span><br></pre></td></tr></tbody></table></figure></li>
+<li><p><strong>为什么恰好 <code>seq=0, 1, 2</code> 能过，从 <code>seq=3</code> 起永久死掉？（<code>daemon/rtp.c:46, 223</code>）</strong>
+<code>rtp_savp2avp()</code> 对 AEAD 解密失败有 3 次 ROC 容错猜测：<code>guess=0</code> 试 <code>ROC</code>、<code>guess=1</code> 试 <code>ROC+1</code>（<code>+0x10000</code>）、<code>guess=2</code> 试 <code>ROC-1</code>（<code>-0x20000</code>）、<code>guess=3</code> 试 <code>0</code>（<code>&amp; 0xffff</code>）。</p>
+<div class="md-table-scroll"><table>
+<thead>
+<tr>
+<th align="left">到达包</th>
+<th align="center">解密前 <code>ext_seq</code> 里的 ROC</th>
+<th align="left"><code>rtp_savp2avp()</code> 尝试顺序</th>
+<th align="left">解密结果</th>
+<th align="center"><code>codeclib.c</code> 写回的 <code>ps-&gt;roc</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>seq=65535</code></td>
+<td align="center"><code>0</code></td>
+<td align="left"><code>0</code></td>
+<td align="left">成功</td>
+<td align="center"><code>0</code> (<code>ext_seq = 65535</code>)</td>
+</tr>
+<tr>
+<td align="left"><code>seq=0</code></td>
+<td align="center"><code>0</code> → 回绕算得 <code>1</code></td>
+<td align="left"><code>1</code></td>
+<td align="left">成功</td>
+<td align="center"><code>0 &lt; 65535</code> → <strong><code>1</code></strong> (<code>65536</code>)</td>
+</tr>
+<tr>
+<td align="left"><code>seq=1</code></td>
+<td align="center"><code>1</code></td>
+<td align="left"><code>1</code></td>
+<td align="left">成功</td>
+<td align="center"><code>1 &lt; 65536</code> → <strong><code>2</code></strong> (<code>131073</code>)</td>
+</tr>
+<tr>
+<td align="left"><code>seq=2</code></td>
+<td align="center"><strong><code>2</code></strong></td>
+<td align="left"><code>2</code>(败) → <code>3</code>(败) → <strong><code>1</code>(胜)</strong></td>
+<td align="left">靠回退 <code>ROC-1</code> 侥幸成功</td>
+<td align="center"><code>2 &lt; 131073</code> → <strong><code>3</code></strong> (<code>196610</code>)</td>
+</tr>
+<tr>
+<td align="left"><strong><code>seq=3</code></strong></td>
+<td align="center"><strong><code>3</code></strong></td>
+<td align="left"><code>3</code>(败) → <code>4</code>(败) → <code>2</code>(败) → <code>0</code>(败)</td>
+<td align="left"><strong>全部失败！丢弃</strong>（不再进入 <code>codec.c</code>）</td>
+<td align="center">永久卡死在 <strong><code>ROC = 3</code></strong></td>
+</tr>
+</tbody></table></div>
+</li>
+</ol>
+<hr>
+<h2 id="四、rtpcommand-go-关联分析与顺带发现的隐患"><a href="#四、rtpcommand-go-关联分析与顺带发现的隐患" class="headerlink" title="四、rtpcommand-go 关联分析与顺带发现的隐患"></a>四、<code>rtpcommand-go</code> 关联分析与顺带发现的隐患</h2><h3 id="4-1-与本次故障的关联"><a href="#4-1-与本次故障的关联" class="headerlink" title="4.1 与本次故障的关联"></a>4.1 与本次故障的关联</h3><ul>
+<li><code>rtpcommand-go/pkg/msg/msg.go</code> 默认 <code>Codec=PCMA</code>，但现网部署时配置了环境变量 <strong><code>Codec=PCMU</code></strong>，且 <code>ARTPSubscribeRequestMsg</code> / <code>CRTPSubscribeRequestMsg</code> 固定下发 <code>Transcode: [codec]</code>、<code>subscribe answer</code> 固定下发 <code>allow transcoding</code>。</li>
+<li><strong>注意</strong>：<code>rtpcommand-go</code> 在通话中途（<code>19:48:48.977 ~ 20:05:40.217</code>）没有任何误操作，它只是因为触发了 <code>PCMA → PCMU</code> 转码而踩中了 RTPEngine <code>mr12.4.1</code> 的 Bug。</li>
+</ul>
+<h3 id="4-2-代码与日志顺带实锤的-2-个隐藏问题（与本次无声无关，建议后续修复）"><a href="#4-2-代码与日志顺带实锤的-2-个隐藏问题（与本次无声无关，建议后续修复）" class="headerlink" title="4.2 代码与日志顺带实锤的 2 个隐藏问题（与本次无声无关，建议后续修复）"></a>4.2 代码与日志顺带实锤的 2 个隐藏问题（与本次无声无关，建议后续修复）</h3><ol>
+<li><strong><code>unsubscribe</code> 的 <code>to-tag</code> 不匹配，通话中提前停流会失效</strong><ul>
+<li><code>pkg/msg/msg.go</code> 中 <code>ARTPSubscribeRequestMsg</code> / <code>CRTPSubscribeRequestMsg</code> 形参接收了 <code>totag</code> 但未赋给 <code>RtpengineRequest.ToTag</code>，导致 RTPEngine 随机生成 64 位哈希 <code>to-tag</code>（如 <code>b1240454...</code> / <code>8485bbee...</code>）。</li>
+<li>后续调 <code>StopMonitorCall</code> 发 <code>unsubscribe</code> 时传入的是请求里的 UUID（<code>a-tag</code> / <code>c-tag</code>），导致无法匹配原订阅。本次 <code>edge-webrtc_1</code> 日志末尾直接出现实证：<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Dec 13 20:05:49.850384 ... --- Tag 'b124045484c61a7d8e8af35c4e8dad533112606447de25eca63a8d8d0d95d5ae', created 17:01 ago</span><br><span class="line">Dec 13 20:05:49.850407 ... --- Tag '071200a6-9798-4125-a839-34fb274c7ba4', created 0:09 ago   ← 未匹配原订阅，新建了空 Tag</span><br><span class="line">Dec 13 20:05:49.850411 ... --- Tag '1a175d4f-524b-4a02-8fca-456b93ccfb6c', created 0:09 ago   ← 未匹配原订阅，新建了空 Tag</span><br></pre></td></tr></tbody></table></figure></li>
+<li><strong>修复建议</strong>：在 <code>ARTPSubscribeRequestMsg</code> / <code>CRTPSubscribeRequestMsg</code> 补上 <code>ToTag: totag</code>（或将 <code>res.ToTag</code> 回填给 <code>req.CTag</code> / <code>req.ATag</code> 返回调用方）。</li>
+</ul>
+</li>
+<li><strong><code>Cancel()</code> 漏检错误 &amp; <code>RecvLength</code> 默认值偏小</strong><ul>
+<li><code>pkg/udpClient/udp_client.go:174</code>：<code>CreateStopMonitorCallRequestMsg</code> 返回的 <code>err</code> 未检查即发送。</li>
+<li><code>pkg/udpClient/udp_client.go:34</code>：<code>RecvLength</code> 默认 <code>1024</code>，而 WebRTC 侧 <code>subscribe request</code> 响应含 11 条 <code>a=crypto</code> 可达 ~2000B，需确保部署环境变量已调大（如 <code>4096</code>/<code>8192</code>）。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="五、修复方案与发布流程"><a href="#五、修复方案与发布流程" class="headerlink" title="五、修复方案与发布流程"></a>五、修复方案与发布流程</h2><h3 id="5-1-根治补丁（上游-Sipwise-commit-84b2d2c30e）"><a href="#5-1-根治补丁（上游-Sipwise-commit-84b2d2c30e）" class="headerlink" title="5.1 根治补丁（上游 Sipwise commit 84b2d2c30e）"></a>5.1 根治补丁（上游 Sipwise commit <code>84b2d2c30e</code>）</h3><p>上游 Sipwise RTPEngine 在 commit <strong><code>84b2d2c30e89573111bf75b2904a93ffc3468ab5</code></strong>（<code>MT#55283 fix ext_seq math booboo</code>，已合入 <code>mr12.5.1+</code>，未合入 <code>mr12.4.1</code>）中修复了该数学错误：</p>
+<figure class="highlight diff"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">--- a/lib/codeclib.c</span></span><br><span class="line"><span class="comment">+++ b/lib/codeclib.c</span></span><br><span class="line"><span class="meta">@@ -1756,9 +1756,12 @@</span> out:</span><br><span class="line"> 	g_tree_steal(ps-&gt;packets, GINT_TO_POINTER(packet-&gt;seq));</span><br><span class="line"> 	ps-&gt;seq = (packet-&gt;seq + 1) &amp; 0xffff;</span><br><span class="line"> </span><br><span class="line"><span class="deletion">-	if (packet-&gt;seq &lt; ps-&gt;ext_seq)</span></span><br><span class="line"><span class="addition">+	unsigned int ext_seq = ps-&gt;roc &lt;&lt; 16 | packet-&gt;seq;</span></span><br><span class="line"><span class="addition">+	while (ext_seq &lt; ps-&gt;ext_seq) {</span></span><br><span class="line"> 		ps-&gt;roc++;</span><br><span class="line"><span class="deletion">-	ps-&gt;ext_seq = ps-&gt;roc &lt;&lt; 16 | packet-&gt;seq;</span></span><br><span class="line"><span class="addition">+		ext_seq += 0x10000;</span></span><br><span class="line"><span class="addition">+	}</span></span><br><span class="line"><span class="addition">+	ps-&gt;ext_seq = ext_seq;</span></span><br><span class="line"> </span><br><span class="line"> 	return packet;</span><br><span class="line"> }</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li><strong>修复原理</strong>：比较前先拼上当前 <code>ps-&gt;roc &lt;&lt; 16</code>，用同量纲的 32 位扩展序列号比较。回绕后 <code>seq=1</code> 计算 <code>ext_seq = (1 &lt;&lt; 16) | 1 = 65537</code>，<code>65537 &lt; 65536</code> 为假，不再误增 <code>ps-&gt;roc</code>；无论经历多少次 <code>65535 → 0</code> 回绕均严格同步。</li>
+</ul>
+<h3 id="5-2-补丁合入与发布顺序"><a href="#5-2-补丁合入与发布顺序" class="headerlink" title="5.2 补丁合入与发布顺序"></a>5.2 补丁合入与发布顺序</h3><ol>
+<li><strong>源码仓库合入补丁</strong>：基于 <code>mr12.4.1</code> 合入上述 <code>lib/codeclib.c</code> 修复补丁（<code>fix/srtp-ext-seq-roc-rollover</code>）。</li>
+<li><strong>镜像构建与发布顺序</strong>：<strong>必须先将补丁合入 <code>rtpengine</code> 的 <code>mr12.4.1</code> 分支</strong>，再更新构建镜像版本（如 <code>mr12.4.1-21</code>），最后滚动升级 <code>edge-webrtc</code>（及 <code>edge-trunk</code>）节点。</li>
+<li><strong>业务无感</strong>：升级后无需改动坐席 <code>PCMA</code> 信令，也无需改动 <code>rtpcommand-go</code> 与下游的 <code>PCMU</code> 协议。</li>
+</ol>
+<h3 id="5-3-临时止血方案（仅用于无法立即升级镜像时）"><a href="#5-3-临时止血方案（仅用于无法立即升级镜像时）" class="headerlink" title="5.3 临时止血方案（仅用于无法立即升级镜像时）"></a>5.3 临时止血方案（仅用于无法立即升级镜像时）</h3><p>若旁路接收端支持接收 <code>PCMA</code>，将 <code>rtpcommand-go</code> 环境变量 <code>Codec</code> 改为 <code>PCMA</code>，避免触发 <code>PCMA → PCMU</code> 转码路径即可临时绕过。</p>
+<hr>
+<h2 id="六、升级后回归验证手册"><a href="#六、升级后回归验证手册" class="headerlink" title="六、升级后回归验证手册"></a>六、升级后回归验证手册</h2><ol>
+<li><strong>确认新镜像已包含新编译二进制</strong>：<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">docker run --<span class="built_in">rm</span> &lt;registry&gt;/rtpengine:mr12.4.1-21 sh -c <span class="string">'ls -l /usr/bin/rtpengine &amp;&amp; rtpengine -v'</span></span><br></pre></td></tr></tbody></table></figure></li>
+<li><strong>发起必现回归测试</strong>：<ul>
+<li>保持坐席 WebRTC（<code>PCMA</code>）与 <code>rtpcommand-go</code>（<code>Codec=PCMU</code> 转码旁路）不变，<strong>持续通话 ≥ 23 分钟</strong>（确保 100% 跨越至少一次 <code>65535 → 0</code> 回绕），验证第 23 分钟客户侧能清晰听到坐席声音。</li>
+</ul>
+</li>
+<li><strong>核对 <code>edge-webrtc</code> RTPEngine 日志</strong>：<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">grep <span class="string">"&lt;坐席侧SIP_Call-ID&gt;"</span> /var/log/rtpengine*.<span class="built_in">log</span></span><br></pre></td></tr></tbody></table></figure>
+<ul>
+<li>确认存在 <code>subscribe request / answer</code>；</li>
+<li><strong>全程无 <code>Discarded SRTP packet: decryption failed</code></strong>；</li>
+<li><code>Final packet stats</code> 中坐席口 <code>e</code>（errors）为 <code>0</code>，且坐席 <code>in</code> 包数 ≈ 发给 FS 与旁路接收端的 <code>out</code> 包数。</li>
+</ul>
+</li>
+<li><strong>抓包硬核核对（确认确实跨过回绕且转码不断流）</strong>：<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1) 验证发往旁路接收端 (10.0.1.81) 的 PCMU(PT=0) 流跨过 65535-&gt;0-&gt;1-&gt;2-&gt;3... 不断流</span></span><br><span class="line">tshark -r test.pcap -Y <span class="string">'ip.dst == 10.0.1.81 and rtp and (rtp.seq &gt;= 65533 or rtp.seq &lt;= 5)'</span> \</span><br><span class="line">  -T fields -e frame.time -e rtp.p_type -e rtp.ssrc -e rtp.seq | <span class="built_in">head</span> -n 30</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2) 验证发往 FS 主路 (10.0.1.35) 的 PCMA(PT=8) 流跨过 65535-&gt;0-&gt;1-&gt;2-&gt;3... 不断流</span></span><br><span class="line">tshark -r test.pcap -Y <span class="string">'ip.dst == 10.0.1.35 and rtp and (rtp.seq &gt;= 65533 or rtp.seq &lt;= 5)'</span> \</span><br><span class="line">  -T fields -e frame.time -e rtp.p_type -e rtp.ssrc -e rtp.seq | <span class="built_in">head</span> -n 30</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3) 验证挂断 delete 响应中的 last RTP seq：1 次回绕后应满足 1*65536 + 末尾seq (ROC=1)</span></span><br><span class="line">tshark -r test.pcap -Y <span class="string">'udp.port == 7890 and frame contains "&lt;坐席侧SIP_Call-ID&gt;" and frame contains "last RTP seq"'</span> \</span><br><span class="line">  -T fields -e data.text</span><br></pre></td></tr></tbody></table></figure></li>
+</ol>
+<hr>
+<h2 id="七、权威参考文档"><a href="#七、权威参考文档" class="headerlink" title="七、权威参考文档"></a>七、权威参考文档</h2><ul>
+<li><strong>RFC 3711</strong> — <em>The Secure Real-time Transport Protocol (SRTP)</em>（§3.3.1 Packet Index Determination &amp; Appendix A ROC Algorithm）: <a target="_blank" rel="noopener" href="https://datatracker.ietf.org/doc/html/rfc3711" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>https://datatracker.ietf.org/doc/html/rfc3711</a></li>
+<li><strong>RFC 7714</strong> — <em>AES-GCM Authenticated Encryption in the Secure Real-time Transport Protocol (SRTP)</em>: <a target="_blank" rel="noopener" href="https://datatracker.ietf.org/doc/html/rfc7714" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>https://datatracker.ietf.org/doc/html/rfc7714</a></li>
+<li><strong>RFC 3550</strong> — <em>RTP: A Transport Protocol for Real-Time Applications</em>（16-bit Sequence Number &amp; Extended Sequence Number）: <a target="_blank" rel="noopener" href="https://datatracker.ietf.org/doc/html/rfc3550" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>https://datatracker.ietf.org/doc/html/rfc3550</a></li>
+<li><strong>RFC 5764</strong> — <em>Datagram Transport Layer Security (DTLS) Extension to Establish Keys for the Secure Real-time Transport Protocol (DTLS-SRTP)</em>: <a target="_blank" rel="noopener" href="https://datatracker.ietf.org/doc/html/rfc5764" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>https://datatracker.ietf.org/doc/html/rfc5764</a></li>
+<li><strong>RFC 4028</strong> — <em>Session Timers in the Session Initiation Protocol (SIP)</em>: <a target="_blank" rel="noopener" href="https://datatracker.ietf.org/doc/html/rfc4028" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>https://datatracker.ietf.org/doc/html/rfc4028</a></li>
+<li><strong>Sipwise RTPEngine Commit <code>84b2d2c30e</code></strong> — <em>MT#55283 fix ext_seq math booboo</em>: <a target="_blank" rel="noopener" href="https://github.com/sipwise/rtpengine/commit/84b2d2c30e89573111bf75b2904a93ffc3468ab5" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>https://github.com/sipwise/rtpengine/commit/84b2d2c30e89573111bf75b2904a93ffc3468ab5</a></li>
+<li><strong>Sipwise RTPEngine 官方文档（NG Control Protocol <code>subscribe request</code> / Transcoding）</strong>: <a target="_blank" rel="noopener" href="https://rtpengine.readthedocs.io/en/latest/ng-control-protocol.html" data-md-link=""><span class="md-link-icon ui-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="currentColor"><g opacity=".5"><path d="M19.7388 4.26118C17.0572 1.57961 12.7095 1.57961 10.0279 4.26118L9.30707 4.98203C9.01418 5.27492 9.01418 5.7498 9.30707 6.04269C9.59997 6.33558 10.0748 6.33558 10.3677 6.04269L11.0886 5.32184C13.1844 3.22605 16.5823 3.22605 18.6781 5.32184C20.7739 7.41763 20.7739 10.8156 18.6781 12.9114L17.9573 13.6322C17.6644 13.9251 17.6644 14.4 17.9573 14.6929C18.2502 14.9858 18.725 14.9858 19.0179 14.6929L19.7388 13.972C22.4203 11.2905 22.4203 6.94276 19.7388 4.26118Z"></path><path d="M6.04269 9.30707C6.33558 9.59997 6.33558 10.0748 6.04269 10.3677L5.32184 11.0886C3.22605 13.1844 3.22605 16.5823 5.32184 18.6781C7.41763 20.7739 10.8156 20.7739 12.9114 18.6781L13.6322 17.9573C13.9251 17.6644 14.4 17.6644 14.6929 17.9573C14.9858 18.2501 14.9858 18.725 14.6929 19.0179L13.972 19.7388C11.2905 22.4203 6.94276 22.4203 4.26118 19.7388C1.57961 17.0572 1.57961 12.7095 4.26118 10.0279L4.98203 9.30707C5.27492 9.01418 5.7498 9.01418 6.04269 9.30707Z"></path></g><path d="M14.6933 9.30707C14.9862 9.59997 14.9862 10.0748 14.6933 10.3677L10.3682 14.6928C10.0753 14.9857 9.60045 14.9857 9.30756 14.6928C9.01467 14.3999 9.01467 13.9251 9.30756 13.6322L13.6327 9.30707C13.9255 9.01418 14.4004 9.01418 14.6933 9.30707Z"></path></g></svg></span>https://rtpengine.readthedocs.io/en/latest/ng-control-protocol.html</a></li>
+</ul>
+</article>
+<div class="article-tags slide-up"><a class="tag" href="/tags/RTPEngine/"><svg class="icon" viewBox="0 0 1 1" data-icon="default:hashtag" aria-hidden="true"></svg>RTPEngine</a><a class="tag" href="/tags/WebRTC/"><svg class="icon" viewBox="0 0 1 1" data-icon="default:hashtag" aria-hidden="true"></svg>WebRTC</a><a class="tag" href="/tags/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/"><svg class="icon" viewBox="0 0 1 1" data-icon="default:hashtag" aria-hidden="true"></svg>故障排查</a><a class="tag" href="/tags/SRTP/"><svg class="icon" viewBox="0 0 1 1" data-icon="default:hashtag" aria-hidden="true"></svg>SRTP</a></div>
+
+
+  <div class="article-share slide-up" id="share">
+    <div class="body">
+      <div class="social-wrap dis-select"><a class="social share-item qrcode ui-interactive is-icon-only" onclick="util.toggle(&quot;share-qrcode&quot;)" aria-label="分享文章: QR Code" title="分享文章: QR Code"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" d="M10.553 13.447c-.424-.424-.95-.596-1.535-.675c-.553-.074-1.25-.074-2.086-.074H5.827c-.58 0-1.065 0-1.459.037c-.411.04-.795.124-1.146.34c-.345.21-.634.5-.845.844c-.216.352-.3.735-.34 1.147C2 15.459 2 15.944 2 16.525v.068c0 .884 0 1.597.055 2.17c.056.592.175 1.108.459 1.571c.288.47.682.864 1.152 1.152c.463.284.979.403 1.57.46C5.81 22 6.524 22 7.407 22h.07c.58 0 1.064 0 1.458-.037c.412-.04.795-.124 1.147-.34c.344-.21.633-.5.844-.844c.216-.352.3-.736.34-1.147c.037-.394.037-.879.037-1.46v-1.104c0-.836 0-1.533-.074-2.086c-.079-.584-.251-1.111-.675-1.535m-1.62-11.41c.412.04.795.124 1.147.34c.344.21.633.5.844.845c.216.351.3.735.34 1.146c.037.394.037.879.037 1.46v1.104c0 .836 0 1.533-.074 2.086c-.079.584-.251 1.111-.675 1.535s-.95.596-1.535.675c-.553.074-1.25.074-2.086.074H5.827c-.58 0-1.065 0-1.459-.037c-.411-.04-.795-.124-1.146-.34a2.56 2.56 0 0 1-.845-.844c-.216-.352-.3-.735-.34-1.147C2 8.54 2 8.056 2 7.475v-.068c0-.884 0-1.597.055-2.17c.056-.592.175-1.108.459-1.571c.288-.47.682-.864 1.152-1.152c.463-.284.979-.403 1.57-.46C5.81 2 6.524 2 7.407 2h.07c.58 0 1.064 0 1.458.037M16.593 2h-.068c-.58 0-1.065 0-1.46.037c-.41.04-.794.124-1.146.34c-.344.21-.633.5-.844.845c-.216.351-.3.735-.34 1.146c-.037.394-.037.879-.037 1.46v1.104c0 .836 0 1.533.074 2.086c.079.584.251 1.111.675 1.535s.95.596 1.535.675c.553.074 1.25.074 2.086.074h1.105c.58 0 1.065 0 1.459-.037c.411-.04.795-.124 1.146-.34c.345-.21.634-.5.845-.844c.216-.352.3-.735.34-1.147C22 8.54 22 8.056 22 7.475v-.068c0-.884 0-1.597-.055-2.17c-.056-.592-.175-1.108-.459-1.571a3.5 3.5 0 0 0-1.152-1.152c-.463-.284-.979-.403-1.57-.46C18.19 2 17.477 2 16.594 2" opacity=".5"/><path fill="currentColor" d="M14.093 21.302a.698.698 0 1 1-1.396 0v-2.79h1.396z" opacity=".4"/><path fill="currentColor" d="M21.302 12.698a.7.7 0 0 0-.697.697v3.256H22v-3.256a.7.7 0 0 0-.698-.697" opacity=".5"/><path fill="currentColor" d="M16.076 16.617c-.076.184-.076.417-.076.883s0 .699.076.883a1 1 0 0 0 .541.54c.184.077.417.077.883.077s.699 0 .883-.076a1 1 0 0 0 .54-.541c.077-.184.077-.417.077-.883s0-.699-.076-.883a1 1 0 0 0-.541-.54C18.199 16 17.966 16 17.5 16s-.699 0-.883.076a1 1 0 0 0-.54.541"/><path fill="currentColor" d="M22 18.535v-.023h-1.396c0 .443 0 .74-.016.97c-.015.224-.043.333-.073.405a1.16 1.16 0 0 1-.629.63c-.072.029-.18.056-.405.072c-.23.015-.527.016-.97.016h-1.86V22h1.883c.414 0 .759 0 1.042-.02a2.6 2.6 0 0 0 .844-.175a2.56 2.56 0 0 0 1.384-1.384c.112-.27.156-.549.176-.844c.02-.283.02-.628.02-1.042" opacity=".7"/><path fill="currentColor" d="M12.697 16.616v.035h1.396c0-.668 0-1.116.035-1.458c.034-.33.093-.482.16-.583a1.2 1.2 0 0 1 .321-.32c.101-.068.254-.128.584-.161c.342-.035.79-.036 1.458-.036h1.86v-1.395h-1.896c-.623 0-1.142 0-1.563.043c-.44.044-.85.142-1.218.388c-.28.187-.519.426-.706.706c-.246.368-.343.777-.388 1.217c-.043.421-.043.94-.043 1.564" opacity=".6"/><path fill="currentColor" d="M5.508 18.69c.219.155.528.155 1.146.155c.619 0 .928 0 1.146-.155a.8.8 0 0 0 .2-.199c.154-.218.154-.527.154-1.146s0-.927-.155-1.146A.8.8 0 0 0 7.8 16c-.218-.155-.527-.155-1.146-.155s-.927 0-1.146.155a.8.8 0 0 0-.199.2c-.155.218-.155.527-.155 1.145c0 .619 0 .928.155 1.146a.8.8 0 0 0 .2.2M6.654 8.155c-.618 0-.927 0-1.146-.155a.8.8 0 0 1-.199-.2c-.155-.217-.155-.527-.155-1.145c0-.619 0-.928.155-1.146a.8.8 0 0 1 .2-.2c.218-.154.527-.154 1.145-.154c.619 0 .928 0 1.146.155a.8.8 0 0 1 .2.199c.154.218.154.527.154 1.146s0 .928-.155 1.146A.8.8 0 0 1 7.8 8c-.218.155-.527.155-1.146.155M16.2 8c.218.155.527.155 1.146.155s.927 0 1.146-.155a.8.8 0 0 0 .199-.199c.155-.218.155-.528.155-1.146c0-.619 0-.928-.155-1.146a.8.8 0 0 0-.2-.2c-.218-.154-.527-.154-1.145-.154c-.619 0-.928 0-1.146.155a.8.8 0 0 0-.2.199c-.154.218-.154.527-.154 1.146s0 .928.155 1.146A.8.8 0 0 0 16.2 8"/></svg></span></a><a class="social share-item weibo ui-interactive is-icon-only" href="https:&#x2F;&#x2F;service.weibo.com&#x2F;share&#x2F;share.php?url&#x3D;https%3A%2F%2Fabbyz.js.org%2Fvoip%2Frtpengine%2F%25E6%2595%2585%25E9%259A%259C%25E6%258E%2592%25E6%259F%25A5%2FWebRTC%25E9%2580%259A%25E8%25AF%259D15%25E5%2588%2586%25E9%2592%259F%25E5%2590%258E%25E5%258D%2595%25E9%2580%259A-RTPEngine%25E8%25BD%25AC%25E7%25A0%2581SRTP%25E5%25BA%258F%25E5%2588%2597%25E5%258F%25B7%25E5%259B%259E%25E7%25BB%2595ROC%25E5%25BC%2582%25E5%25B8%25B8%25E6%258E%2592%25E6%259F%25A5%2F&amp;title&#x3D;WebRTC%E9%80%9A%E8%AF%9D15%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-RTPEngine%E8%BD%AC%E7%A0%81SRTP%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95ROC%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5%20-%20%E5%B0%8F%E7%86%8A%F0%9F%90%BB&amp;summary&#x3D;WebRTC%20%E9%80%9A%E8%AF%9D%2015%20%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A%20%E2%80%94%20RTPEngine%20%E8%BD%AC%E7%A0%81%E8%A7%A6%E5%8F%91%20SRTP%20%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95%20ROC%20%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5%20%E6%8E%92%E6%9F%A5%E6%96%B9%E5%90%91%EF%BC%9Aedge-trunk1%20%E6%97%A5%E5%BF%97%2F%E6%8A%93%E5%8C%85%E6%8E%92%E9%99%A4%E4%B8%AD%E7%BB%A7%E4%BE%A7%E9%97%AE%E9%A2%98%E4%B8%8E%2015%20%E5%88%86%E9%92%9F%20UPDATE%20%E2%80%A6" target="_blank" rel="external nofollow noopener noreferrer" aria-label="分享文章: Weibo" title="分享文章: Weibo"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Simple Icons - https://creativecommons.org/publicdomain/zero/1.0/ --><path fill="currentColor" d="M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.737 5.439l-.002.004zM9.05 17.219c-.384.616-1.208.884-1.829.602-.612-.279-.793-.991-.406-1.593.379-.595 1.176-.861 1.793-.601.622.263.82.972.442 1.592zm1.27-1.627c-.141.237-.449.353-.689.253-.236-.09-.313-.361-.177-.586.138-.227.436-.346.672-.24.239.09.315.36.18.601l.014-.028zm.176-2.719c-1.893-.493-4.033.45-4.857 2.118-.836 1.704-.026 3.591 1.886 4.21 1.983.64 4.318-.341 5.132-2.179.8-1.793-.201-3.642-2.161-4.149zm7.563-1.224c-.346-.105-.57-.18-.405-.615.375-.977.42-1.804 0-2.404-.781-1.112-2.915-1.053-5.364-.03 0 0-.766.331-.571-.271.376-1.217.315-2.224-.27-2.809-1.338-1.337-4.869.045-7.888 3.08C1.309 10.87 0 13.273 0 15.348c0 3.981 5.099 6.395 10.086 6.395 6.536 0 10.888-3.801 10.888-6.82 0-1.822-1.547-2.854-2.915-3.284v.01zm1.908-5.092c-.766-.856-1.908-1.187-2.96-.962-.436.09-.706.511-.616.932.09.42.511.691.932.602.511-.105 1.067.044 1.442.465.376.421.466.977.316 1.473-.136.406.089.856.51.992.405.119.857-.105.992-.512.33-1.021.12-2.178-.646-3.035l.03.045zm2.418-2.195c-1.576-1.757-3.905-2.419-6.054-1.968-.496.104-.812.587-.706 1.081.104.496.586.813 1.082.707 1.532-.331 3.185.15 4.296 1.383 1.112 1.246 1.429 2.943.947 4.416-.165.48.106 1.007.586 1.157.479.165.991-.104 1.157-.586.675-2.088.241-4.478-1.338-6.235l.03.045z"/></svg></span></a><a class="social share-item x ui-interactive is-icon-only" href="https:&#x2F;&#x2F;x.com&#x2F;intent&#x2F;tweet?text&#x3D;WebRTC%E9%80%9A%E8%AF%9D15%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-RTPEngine%E8%BD%AC%E7%A0%81SRTP%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95ROC%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5%20-%20%E5%B0%8F%E7%86%8A%F0%9F%90%BB&amp;url&#x3D;https%3A%2F%2Fabbyz.js.org%2Fvoip%2Frtpengine%2F%25E6%2595%2585%25E9%259A%259C%25E6%258E%2592%25E6%259F%25A5%2FWebRTC%25E9%2580%259A%25E8%25AF%259D15%25E5%2588%2586%25E9%2592%259F%25E5%2590%258E%25E5%258D%2595%25E9%2580%259A-RTPEngine%25E8%25BD%25AC%25E7%25A0%2581SRTP%25E5%25BA%258F%25E5%2588%2597%25E5%258F%25B7%25E5%259B%259E%25E7%25BB%2595ROC%25E5%25BC%2582%25E5%25B8%25B8%25E6%258E%2592%25E6%259F%25A5%2F" target="_blank" rel="external nofollow noopener noreferrer" aria-label="分享文章: X" title="分享文章: X"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Simple Icons - https://creativecommons.org/publicdomain/zero/1.0/ --><path fill="currentColor" d="M14.234 10.162L22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299l-.929-1.329L3.076 1.56h3.182l5.965 8.532l.929 1.329l7.754 11.09h-3.182z"/></svg></span></a><a class="social share-item telegram ui-interactive is-icon-only" href="https:&#x2F;&#x2F;t.me&#x2F;share&#x2F;url?url&#x3D;https%3A%2F%2Fabbyz.js.org%2Fvoip%2Frtpengine%2F%25E6%2595%2585%25E9%259A%259C%25E6%258E%2592%25E6%259F%25A5%2FWebRTC%25E9%2580%259A%25E8%25AF%259D15%25E5%2588%2586%25E9%2592%259F%25E5%2590%258E%25E5%258D%2595%25E9%2580%259A-RTPEngine%25E8%25BD%25AC%25E7%25A0%2581SRTP%25E5%25BA%258F%25E5%2588%2597%25E5%258F%25B7%25E5%259B%259E%25E7%25BB%2595ROC%25E5%25BC%2582%25E5%25B8%25B8%25E6%258E%2592%25E6%259F%25A5%2F&amp;text&#x3D;WebRTC%E9%80%9A%E8%AF%9D15%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-RTPEngine%E8%BD%AC%E7%A0%81SRTP%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95ROC%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5%20-%20%E5%B0%8F%E7%86%8A%F0%9F%90%BB" target="_blank" rel="external nofollow noopener noreferrer" aria-label="分享文章: Telegram" title="分享文章: Telegram"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Simple Icons - https://creativecommons.org/publicdomain/zero/1.0/ --><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12a12 12 0 0 0 12-12A12 12 0 0 0 12 0zm4.962 7.224c.1-.002.321.023.465.14a.5.5 0 0 1 .171.325c.016.093.036.306.02.472c-.18 1.898-.962 6.502-1.36 8.627c-.168.9-.499 1.201-.82 1.23c-.696.065-1.225-.46-1.9-.902c-1.056-.693-1.653-1.124-2.678-1.8c-1.185-.78-.417-1.21.258-1.91c.177-.184 3.247-2.977 3.307-3.23c.007-.032.014-.15-.056-.212s-.174-.041-.249-.024q-.159.037-5.061 3.345q-.72.495-1.302.48c-.428-.008-1.252-.241-1.865-.44c-.752-.245-1.349-.374-1.297-.789q.04-.324.893-.663q5.247-2.286 6.998-3.014c3.332-1.386 4.025-1.627 4.476-1.635"/></svg></span></a><a class="social share-item whatsapp ui-interactive is-icon-only" href="https:&#x2F;&#x2F;wa.me&#x2F;?text&#x3D;WebRTC%E9%80%9A%E8%AF%9D15%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-RTPEngine%E8%BD%AC%E7%A0%81SRTP%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95ROC%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5%20-%20%E5%B0%8F%E7%86%8A%F0%9F%90%BB%0Ahttps%3A%2F%2Fabbyz.js.org%2Fvoip%2Frtpengine%2F%25E6%2595%2585%25E9%259A%259C%25E6%258E%2592%25E6%259F%25A5%2FWebRTC%25E9%2580%259A%25E8%25AF%259D15%25E5%2588%2586%25E9%2592%259F%25E5%2590%258E%25E5%258D%2595%25E9%2580%259A-RTPEngine%25E8%25BD%25AC%25E7%25A0%2581SRTP%25E5%25BA%258F%25E5%2588%2597%25E5%258F%25B7%25E5%259B%259E%25E7%25BB%2595ROC%25E5%25BC%2582%25E5%25B8%25B8%25E6%258E%2592%25E6%259F%25A5%2F" target="_blank" rel="external nofollow noopener noreferrer" aria-label="分享文章: WhatsApp" title="分享文章: WhatsApp"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Simple Icons - https://creativecommons.org/publicdomain/zero/1.0/ --><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967c-.273-.099-.471-.148-.67.15c-.197.297-.767.966-.94 1.164c-.173.199-.347.223-.644.075c-.297-.15-1.255-.463-2.39-1.475c-.883-.788-1.48-1.761-1.653-2.059c-.173-.297-.018-.458.13-.606c.134-.133.298-.347.446-.52s.198-.298.298-.497c.099-.198.05-.371-.025-.52s-.669-1.612-.916-2.207c-.242-.579-.487-.5-.669-.51a13 13 0 0 0-.57-.01c-.198 0-.52.074-.792.372c-.272.297-1.04 1.016-1.04 2.479c0 1.462 1.065 2.875 1.213 3.074s2.096 3.2 5.077 4.487c.709.306 1.262.489 1.694.625c.712.227 1.36.195 1.871.118c.571-.085 1.758-.719 2.006-1.413s.248-1.289.173-1.413c-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214l-3.741.982l.998-3.648l-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884c2.64 0 5.122 1.03 6.988 2.898a9.82 9.82 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.9 11.9 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 0 0-3.48-8.413"/></svg></span></a><a class="social share-item email ui-interactive is-icon-only" href="mailto:?subject&#x3D;WebRTC%E9%80%9A%E8%AF%9D15%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-RTPEngine%E8%BD%AC%E7%A0%81SRTP%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95ROC%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5%20-%20%E5%B0%8F%E7%86%8A%F0%9F%90%BB&amp;body&#x3D;https%3A%2F%2Fabbyz.js.org%2Fvoip%2Frtpengine%2F%25E6%2595%2585%25E9%259A%259C%25E6%258E%2592%25E6%259F%25A5%2FWebRTC%25E9%2580%259A%25E8%25AF%259D15%25E5%2588%2586%25E9%2592%259F%25E5%2590%258E%25E5%258D%2595%25E9%2580%259A-RTPEngine%25E8%25BD%25AC%25E7%25A0%2581SRTP%25E5%25BA%258F%25E5%2588%2597%25E5%258F%25B7%25E5%259B%259E%25E7%25BB%2595ROC%25E5%25BC%2582%25E5%25B8%25B8%25E6%258E%2592%25E6%259F%25A5%2F" aria-label="分享文章: Email" title="分享文章: Email"><span class="share-item__icon ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" fill-rule="evenodd" d="M3.172 5.172C2 6.343 2 8.229 2 12s0 5.657 1.172 6.828C4.343 20 6.229 20 10 20h4c3.771 0 5.657 0 6.828-1.172C22 17.657 22 15.771 22 12s0-5.657-1.172-6.828C19.657 4 17.771 4 14 4h-4C6.229 4 4.343 4 3.172 5.172m15.404 2.348a.75.75 0 0 1-.096 1.056l-2.196 1.83c-.887.739-1.605 1.338-2.24 1.746-.66.424-1.303.693-2.044.693s-1.384-.269-2.045-.693c-.634-.408-1.352-1.007-2.239-1.745L5.52 8.576a.75.75 0 1 1 .96-1.152l2.159 1.799c.933.777 1.58 1.315 2.128 1.667.529.34.888.455 1.233.455s.704-.115 1.233-.455c.547-.352 1.195-.89 2.128-1.667l2.159-1.8a.75.75 0 0 1 1.056.097" clip-rule="evenodd"/></svg></span></a></div>
+      <div class="share-qrcode" id="share-qrcode" style="opacity:0;height:0"><img class="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAABGdBTUEAALGPC/xhBQAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAADa6r/EAAAAC0lEQVQIHWNgAAIAAAUAAY27m/MAAAAASUVORK5CYII=" data-src="https://api.qrserver.com/v1/create-qr-code/?size=256x256&amp;data=https%3A%2F%2Fabbyz.js.org%2Fvoip%2Frtpengine%2F%25E6%2595%2585%25E9%259A%259C%25E6%258E%2592%25E6%259F%25A5%2FWebRTC%25E9%2580%259A%25E8%25AF%259D15%25E5%2588%2586%25E9%2592%259F%25E5%2590%258E%25E5%258D%2595%25E9%2580%259A-RTPEngine%25E8%25BD%25AC%25E7%25A0%2581SRTP%25E5%25BA%258F%25E5%2588%2597%25E5%258F%25B7%25E5%259B%259E%25E7%25BB%2595ROC%25E5%25BC%2582%25E5%25B8%25B8%25E6%258E%2592%25E6%259F%25A5%2F" onerror="this.onerror&#x3D;null;this.src&#x3D;&quot;&#x2F;images&#x2F;stellar-error.491ee870f4940739.svg&quot;"/></div>
+    </div>
+  </div>
+
+<div class="article-footer slide-up">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section></div>
+
+<div class="related-wrap slide-up" id="read-next"><section class="body"><div class="item" id="prev"><div class="note"><svg class="icon" viewBox="0 0 1 1" data-icon="default:arrow-left" aria-hidden="true"></svg> 较新文章</div><a href="/voip/rtpengine/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/RTPengine%E7%AB%AF%E5%8F%A3%E8%80%97%E5%B0%BDRan-out-of-ports-OpenSIPS%E8%B6%85%E6%97%B6%E6%BC%8F%E5%88%A0%E4%B8%8E%E7%AB%AF%E5%8F%A3%E5%86%B2%E7%AA%81%E6%8E%92%E6%9F%A5/">RTPengine端口耗尽Ran-out-of-ports-OpenSIPS超时漏删与端口冲突排查</a></div><div class="item" id="next"><div class="note">较早文章 <svg class="icon" viewBox="0 0 1 1" data-icon="default:arrow-right" aria-hidden="true"></svg></div><a href="/voip/opensips/402-no-trunk-group/">OpenSIPS 故障排查：402 No Trunk Group</a></div></section></div>
+
+
+
+
+
+
+<footer class="page-footer slide-up footnote"><hr><div class="text"><p>© 2018–2026 小周周 · 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar">Stellar</a> 构建</p>
+</div></footer>
+</main>
+<aside data-stellar-runtime-region id="rightbar-region" class="site-region site-region--rightbar" data-region="rightbar" aria-label="Rightbar"><div class="site-region__surface ui-drawer-surface"><div class="site-region__viewport"><div class="widgets widget-stack widget-stack--rightbar widget-stack--rightbar"><div class="widget-instance widget-instance--toc" data-widget-id="rightbar:0:toc" data-presentation="rightbar">
+
+
+<widget class="widget-wrapper slide-up toc" id="data-toc" collapse="false">
+  
+    <div class="widget-header dis-select">
+      <span class="name">本文目录</span>
+      <button type="button" class="cap-action ui-interactive card-hover card-hover--spotlight" data-shell-action="toggle-toc" aria-label="Toggle table of contents" aria-pressed="false"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></span></button>
+    </div>
+  
+  <div class="widget-body"><ol class="toc ui-collection-adapter"><li class="toc-item toc-level-1"><a class="toc-link ui-interactive" href="#WebRTC-%E9%80%9A%E8%AF%9D-15-%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-%E2%80%94-RTPEngine-%E8%BD%AC%E7%A0%81%E8%A7%A6%E5%8F%91-SRTP-%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95-ROC-%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5"><span class="toc-text">WebRTC 通话 15 分钟后单通 — RTPEngine 转码触发 SRTP 序列号回绕 ROC 异常排查</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%B8%80%E3%80%81%E5%91%BC%E5%8F%AB%E9%93%BE%E8%B7%AF%E4%B8%8E%E5%AA%92%E4%BD%93%E7%BC%96%E7%A0%81%E6%8B%93%E6%89%91"><span class="toc-text">一、呼叫链路与媒体编码拓扑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%BA%8C%E3%80%81%E5%85%A8%E9%93%BE%E8%B7%AF%E6%8A%93%E5%8C%85%E4%B8%8E%E5%BD%95%E9%9F%B3%E8%AF%81%E6%8D%AE%E9%93%BE"><span class="toc-text">二、全链路抓包与录音证据链</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-1-%E5%90%84%E8%8A%82%E7%82%B9-RTP-SRTP-%E7%BB%9F%E8%AE%A1%E5%AF%B9%E6%AF%94"><span class="toc-text">2.1 各节点 RTP&#x2F;SRTP 统计对比</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-2-%E6%95%85%E9%9A%9C%E6%97%B6%E5%88%BB%E9%80%90%E5%8C%85%E8%BF%98%E5%8E%9F%EF%BC%88edge-webrtc-pcap%EF%BC%89"><span class="toc-text">2.2 故障时刻逐包还原（edge-webrtc.pcap）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#2-3-NG-delete-%E5%93%8D%E5%BA%94%E4%B8%AD%E7%9A%84-ROC-%E5%BC%82%E5%B8%B8%E9%93%81%E8%AF%81%EF%BC%8820-05-39-937%EF%BC%89"><span class="toc-text">2.3 NG delete 响应中的 ROC 异常铁证（20:05:39.937）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%B8%89%E3%80%81%E9%80%9A%E4%BF%97%E5%8E%9F%E7%90%86%E4%B8%8E%E6%BA%90%E7%A0%81%E7%BA%A7%E6%A0%B9%E5%9B%A0%E5%AE%9A%E4%BD%8D"><span class="toc-text">三、通俗原理与源码级根因定位</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#3-1-%E5%A4%A7%E7%99%BD%E8%AF%9D%E7%90%86%E8%A7%A3%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E5%9B%9E%E7%BB%95%E5%90%8E%E5%B0%B1%E4%BC%9A%E8%A7%A3%E5%AF%86%E5%A4%B1%E8%B4%A5%EF%BC%9F"><span class="toc-text">3.1 大白话理解：为什么回绕后就会解密失败？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#3-2-RTPEngine-mr12-4-1-%E7%BC%BA%E9%99%B7%E4%BB%A3%E7%A0%81"><span class="toc-text">3.2 RTPEngine mr12.4.1 缺陷代码</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E5%9B%9B%E3%80%81rtpcommand-go-%E5%85%B3%E8%81%94%E5%88%86%E6%9E%90%E4%B8%8E%E9%A1%BA%E5%B8%A6%E5%8F%91%E7%8E%B0%E7%9A%84%E9%9A%90%E6%82%A3"><span class="toc-text">四、rtpcommand-go 关联分析与顺带发现的隐患</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-1-%E4%B8%8E%E6%9C%AC%E6%AC%A1%E6%95%85%E9%9A%9C%E7%9A%84%E5%85%B3%E8%81%94"><span class="toc-text">4.1 与本次故障的关联</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#4-2-%E4%BB%A3%E7%A0%81%E4%B8%8E%E6%97%A5%E5%BF%97%E9%A1%BA%E5%B8%A6%E5%AE%9E%E9%94%A4%E7%9A%84-2-%E4%B8%AA%E9%9A%90%E8%97%8F%E9%97%AE%E9%A2%98%EF%BC%88%E4%B8%8E%E6%9C%AC%E6%AC%A1%E6%97%A0%E5%A3%B0%E6%97%A0%E5%85%B3%EF%BC%8C%E5%BB%BA%E8%AE%AE%E5%90%8E%E7%BB%AD%E4%BF%AE%E5%A4%8D%EF%BC%89"><span class="toc-text">4.2 代码与日志顺带实锤的 2 个隐藏问题（与本次无声无关，建议后续修复）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%BA%94%E3%80%81%E4%BF%AE%E5%A4%8D%E6%96%B9%E6%A1%88%E4%B8%8E%E5%8F%91%E5%B8%83%E6%B5%81%E7%A8%8B"><span class="toc-text">五、修复方案与发布流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#5-1-%E6%A0%B9%E6%B2%BB%E8%A1%A5%E4%B8%81%EF%BC%88%E4%B8%8A%E6%B8%B8-Sipwise-commit-84b2d2c30e%EF%BC%89"><span class="toc-text">5.1 根治补丁（上游 Sipwise commit 84b2d2c30e）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#5-2-%E8%A1%A5%E4%B8%81%E5%90%88%E5%85%A5%E4%B8%8E%E5%8F%91%E5%B8%83%E9%A1%BA%E5%BA%8F"><span class="toc-text">5.2 补丁合入与发布顺序</span></a></li><li class="toc-item toc-level-3"><a class="toc-link ui-interactive" href="#5-3-%E4%B8%B4%E6%97%B6%E6%AD%A2%E8%A1%80%E6%96%B9%E6%A1%88%EF%BC%88%E4%BB%85%E7%94%A8%E4%BA%8E%E6%97%A0%E6%B3%95%E7%AB%8B%E5%8D%B3%E5%8D%87%E7%BA%A7%E9%95%9C%E5%83%8F%E6%97%B6%EF%BC%89"><span class="toc-text">5.3 临时止血方案（仅用于无法立即升级镜像时）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E5%85%AD%E3%80%81%E5%8D%87%E7%BA%A7%E5%90%8E%E5%9B%9E%E5%BD%92%E9%AA%8C%E8%AF%81%E6%89%8B%E5%86%8C"><span class="toc-text">六、升级后回归验证手册</span></a></li><li class="toc-item toc-level-2"><a class="toc-link ui-interactive" href="#%E4%B8%83%E3%80%81%E6%9D%83%E5%A8%81%E5%8F%82%E8%80%83%E6%96%87%E6%A1%A3"><span class="toc-text">七、权威参考文档</span></a></li></ol></li></ol></div>
+  <div class="widget-footer"><a class="top ui-interactive" onclick="util.scrollTop()"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" d="M20.536 3.464C22 4.93 22 7.286 22 12s0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12s0-7.071 1.464-8.536C4.93 2 7.286 2 12 2s7.071 0 8.535 1.464" opacity=".5"/><path fill="currentColor" d="M9.53 12.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 9.56z"/><path fill="currentColor" d="M9.53 16.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 13.56z"/></svg></span><span>回到顶部</span></a></div>
+</widget>
+
+
+</div></div></div></div></aside>
+</div><button type="button" class="site-scrim" data-shell-action="dismiss-drawer" aria-label="Close navigation" tabindex="-1"></button><div data-stellar-runtime-region class="site-dock" role="group" aria-label="Layout panels">
+  <button type="button" class="site-dock__button site-dock__button--rightbar ui-interactive" aria-label="Open rightbar" aria-controls="rightbar-region" aria-expanded="false" data-shell-action="toggle-rightbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type="button" class="site-dock__button site-dock__button--leftbar ui-interactive" aria-label="Open leftbar" aria-controls="leftbar-region" aria-expanded="false" data-shell-action="toggle-leftbar-drawer">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+
+<dialog data-stellar-runtime-region class="search-dialog" id="site-search-dialog" aria-labelledby="site-search-title">
+  <div class="search-dialog__panel search-wrapper" id="site-search-wrapper" searching="false">
+    <div class="search-dialog__header">
+      <div class="search-form" role="search">
+        <span class="search-button" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Adapted from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE --><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3M3 13h3M3 18h8M16.83 13.83l3.76 3.76"/><circle cx="14" cy="11" r="4"/></g></svg></span>
+        <input type="search" class="search-input" id="site-search-input" aria-labelledby="site-search-title" placeholder="搜索">
+      </div>
+      <button type="button" class="search-dialog__close" data-shell-action="close-search" aria-label="关闭搜索">×</button>
+    </div>
+    
+      <div class="search-dialog__scope" role="radiogroup" aria-labelledby="site-search-title" hidden>
+        <label class="search-dialog__scope-option" data-search-scope-option="all">
+          <input class="ui-radio" type="radio" name="site-search-scope" value="all">
+          <span>全站</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="blog" hidden>
+          <input class="ui-radio" type="radio" name="site-search-scope" value="blog">
+          <span>博客</span>
+        </label>
+        <label class="search-dialog__scope-option" data-search-scope-option="current" hidden>
+          <input class="ui-radio" type="radio" name="site-search-scope" value="current">
+          <span data-search-scope-current-label></span>
+        </label>
+      </div>
+    
+    <h2 class="search-dialog__title" id="site-search-title">站内搜索</h2>
+    <div class="search-result" id="site-search-result"></div>
+    <div class="search-no-result">没有找到内容！</div>
+  </div>
+</dialog>
+</div><div class="site-scripts">
+<script data-stellar-script="core" src="/js/stellar-icons.js?v=39c6ac17e854ffe2"></script>
+
+<script data-stellar-script="defines">
+  window.canonical = window.stellarClientData.canonical;
+  const ctx = window.stellarClientData.ctx;
+  window.canonical.param = {permalink: "https://abbyz.js.org/voip/rtpengine/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/WebRTC%E9%80%9A%E8%AF%9D15%E5%88%86%E9%92%9F%E5%90%8E%E5%8D%95%E9%80%9A-RTPEngine%E8%BD%AC%E7%A0%81SRTP%E5%BA%8F%E5%88%97%E5%8F%B7%E5%9B%9E%E7%BB%95ROC%E5%BC%82%E5%B8%B8%E6%8E%92%E6%9F%A5/", checklink: ctx.services.video.js};
+  ctx.date_suffix = {"just":"刚刚","min":"分钟前","hour":"小时前","day":"天前"};
+  if (ctx.search) Object.assign(ctx.search, {"more":"更多","no_more":"没有更多了"});
+  const def = window.stellarClientData.def;
+  window.ctx = ctx;
+  window.def = def;
+</script>
+
+
+<!-- core: 迁移期 DOM/资源兼容工具；Extension 注册与生命周期由 ESM runtime 所有 -->
+<script data-stellar-script="core" src="/js/utils.js?v=2.0.0"></script>
+<script data-stellar-script="core" src="/js/main.js?v=2.0.0" defer></script>
+<script data-stellar-script="core" defer src="/js/profile.js?v=2.0.0"></script>
+
+
+
+
+
+<script data-stellar-script="core" type="application/json" id="stellar-runtime-config">{"version":1,"root":"/","policy":{"cache":{"enabled":true,"defaultTtl":3600,"ttl":{"giscus":600,"waline":600,"artalk":600,"memos":600,"memos-user":86400,"sites":86400,"friends":86400,"friends_and_posts":86400,"siteinfo":86400},"maxEntries":200},"request":{"retries":2,"timeoutMs":5000,"idleTimeoutMs":3000,"maxCacheEntryBytes":204800},"features":{"codeCopyToastMs":2500},"providers":{"linkPrefetch":"flying_pages","lightbox":"fancybox","diagrams":"mermaid"}},"extensions":[{"id":"pin-slider","module":"/js/runtime/extensions/pin-slider.js","scope":"region","when":{"selector":".pin-slider"},"config":{}},{"id":"page-controls","module":"/js/runtime/extensions/page-controls.js","scope":"region","when":{"always":true},"config":{"highlight":"/js/search/highlight.js","tagtree":"/js/tagtree.js"}},{"id":"partial-navigation","module":"/js/runtime/extensions/partial-navigation.js","scope":"document","when":{"always":true},"config":{}},{"id":"search","module":"/js/runtime/extensions/search.js","scope":"document","when":{"selector":".search-input"},"config":{"provider":"local","options":{"scope":"all","includeContent":true,"cacheTtlSeconds":86400},"assets":{"client":null,"provider":"/js/search/local-search.js","shortcut":"/js/search/shortcut.js"}}},{"id":"hero-parallax","module":"/js/runtime/extensions/hero-parallax.js","scope":"region","when":{"selector":".wiki-hero"},"config":{}},{"id":"hero-effect","module":"/js/runtime/extensions/hero-effect.js","scope":"region","when":{"selector":"canvas[data-hero-effect]"},"config":{}},{"id":"lazy-loading","module":"/js/runtime/extensions/lazy-loading.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"}},{"id":"deferred-icons","module":"/js/runtime/extensions/deferred-icons.js","scope":"region","when":{"selector":"svg.icon[data-icon]"},"config":{}},{"id":"dropdown","module":"/js/runtime/extensions/dropdown.js","scope":"region","when":{"selector":"details.dropdown"},"config":{}},{"id":"services","module":"/js/runtime/extensions/services.js","scope":"region","when":{"selector":"#artalk_container, #twikoo_container, #waline_container, .data-service, [class*='ds-'], a[cardlink], a[data-md-link][data-siteinfo-api], .site-card [data-siteinfo-api], .voice\u003eaudio, .video\u003evideo, .chat-file"},"config":{"marked":"https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js"}},{"id":"settings","module":"/js/runtime/extensions/settings.js","scope":"region","when":{"selector":".settings-page"},"config":{}},{"id":"link-prefetch","module":"/js/runtime/extensions/link-prefetch.js","scope":"document","when":{"always":true},"config":{"asset":"https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"}},{"id":"lightbox","module":"/js/runtime/extensions/lightbox.js","scope":"region","when":{"selector":"[data-fancybox]:not(.error), .with-fancybox, .ds-memos, .timenode p\u003eimg"},"config":{"enabled":true,"selector":".timenode p\u003eimg","assets":{"localCss":"/css/plugins/fancybox.css","js":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js","css":"https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"}}},{"id":"reveal","module":"/js/runtime/extensions/reveal.js","scope":"region","when":{"selector":".slide-up"},"config":{"enabled":true,"duration":800,"interval":200,"distance":8,"blur":4}},{"id":"code-copy","module":"/js/runtime/extensions/code-copy.js","scope":"region","when":{"selector":".code"},"config":{"assets":{"js":"/js/plugins/copycode.js"},"messages":{"label":"复制","copied":"复制成功","denied":"未获得剪贴板权限","unsupported":"当前浏览器不支持剪贴板或页面不是 HTTPS"}}},{"id":"adaptive-text","module":"/js/runtime/extensions/adaptive-text.js","scope":"region","when":{"selector":"[data-text-adaptive]"},"config":{"assets":{"colorJs":"/js/color.js","js":"/js/plugins/adaptive-text.js"}}},{"id":"swiper","module":"/js/runtime/extensions/swiper.js","scope":"region","when":{"selector":"#swiper-api"},"config":{"assets":{"localCss":"/css/plugins/swiper.css","js":"https://unpkg.com/swiper@10.3/swiper-bundle.min.js","css":"https://unpkg.com/swiper@10.3/swiper-bundle.min.css"}}}]}</script>
+<script data-stellar-script="core" type="module" src="/js/runtime/index.js?v=2.0.0&runtime=1"></script>
+
+
+<!-- inject -->
+<script src="/js/list-full-title.js" defer></script>
+
+<script data-stellar-script="core" defer src="/js/navigation-init.js?v=2.0.0"></script>
+</div></body></html>
+

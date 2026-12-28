@@ -78,6 +78,12 @@ navigation:
     RTPEngine:
       - voip/rtpengine/故障排查/edge侧无上行RTP流-MEDIA-TIMEOUT604挂断
       - voip/rtpengine/故障排查/subscribe-answer空指针崩溃-进程重启指令超时
+      - voip/rtpengine/故障排查/WebRTC通话15分钟后单通-RTPEngine转码SRTP序列号回绕ROC异常排查
+      - voip/rtpengine/故障排查/RTPengine端口耗尽Ran-out-of-ports-OpenSIPS超时漏删与端口冲突排查
+    软交换培训与实战:
+      - voip/01-软交换培训第一课-SIP核心概念与软交换架构
+      - voip/002-软交换架构与SIP信令及SDP媒体流排查实战
+      - voip/防火墙拦截案例分析
     JSBC 项目:
       - voip/project/jsbc/504-Outbound-Forbidden（被禁呼）
       - voip/project/jsbc/jsbc-新增监控
