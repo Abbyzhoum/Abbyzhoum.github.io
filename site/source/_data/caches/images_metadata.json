@@ -41,14 +41,14 @@
       }
     },
     "https://abbyz.js.org/images/vi.png": {
-      "updatedAt": "2026-12-01T02:52:04.540Z",
+      "updatedAt": "2026-12-28T07:40:10.873Z",
       "error": "Local image route not found: images/vi.png",
-      "retryAfter": 1796179924540
+      "retryAfter": 1798530010873
     },
     "https://abbyz.js.org/images/vi1.png": {
-      "updatedAt": "2026-12-01T02:52:04.540Z",
+      "updatedAt": "2026-12-28T07:40:10.874Z",
       "error": "Local image route not found: images/vi1.png",
-      "retryAfter": 1796179924540
+      "retryAfter": 1798530010874
     },
     "https://abbyz.js.org/images/vscode-my-background.png": {
       "updatedAt": "2026-11-24T06:17:14.854Z",
@@ -84,6 +84,120 @@
           36.4489,
           2.0221,
           16.8415,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/002_sip_sdp_troubleshooting/01_softswitch_architecture.png": {
+      "updatedAt": "2026-12-28T07:40:10.860Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 316,
+        "height": 229
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          296.7719,
+          2.3793,
+          94.5891,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/01-sip-softswitch-arch/01_sip_basic_callflow.png": {
+      "updatedAt": "2026-12-28T07:40:10.865Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1046,
+        "height": 588
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          63.5262,
+          0.6449,
+          56.2144,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/01-sip-softswitch-arch/03_sip_methods_responses.png": {
+      "updatedAt": "2026-12-28T07:40:10.870Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1046,
+        "height": 588
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          238.4565,
+          14.3493,
+          22.7318,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/01-sip-softswitch-arch/04_sip_transaction_cseq.png": {
+      "updatedAt": "2026-12-28T07:40:10.874Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1046,
+        "height": 588
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          225.8182,
+          18.3255,
+          20.6969,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/01-sip-softswitch-arch/05_softswitch_3tier_arch.png": {
+      "updatedAt": "2026-12-28T07:40:10.872Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1046,
+        "height": 588
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          204.5077,
+          4.985,
+          37.9713,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/01-sip-softswitch-arch/07_call_types_signaling_media.png": {
+      "updatedAt": "2026-12-28T07:40:10.877Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1046,
+        "height": 588
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          249.4018,
+          4.2488,
+          25.6166,
           1
         ]
       }
@@ -274,6 +388,25 @@
           34.7338,
           1.5946,
           94.9468,
+          1
+        ]
+      }
+    },
+    "https://abbyz.js.org/voip/images/firewall_case/05_wireshark_rtp_player.png": {
+      "updatedAt": "2026-12-28T07:40:10.864Z",
+      "dimensions": {
+        "status": "ready",
+        "width": 1280,
+        "height": 720
+      },
+      "color": {
+        "status": "ready",
+        "algorithm": "hsla-mean-v1",
+        "size": 64,
+        "hsla": [
+          154.0882,
+          3.4041,
+          97.5049,
           1
         ]
       }
